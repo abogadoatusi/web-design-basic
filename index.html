@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webデザイン基礎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#f3f6f8;--panel:#ffffff;--ink:#14212b;--muted:#56667a;--line:#d6dfe6;--edge:#66788c;
+  --accent:#0a6c8c;--accent-ink:#ffffff;--soft:#e2f1f6;
+  --good:#17703f;--good-bg:#e1f3e8;--bad:#a4312b;--bad-bg:#fbe7e5;
+  --ok:var(--good);--ng:var(--bad);--ok-soft:var(--good-bg);--ng-soft:var(--bad-bg);--accent-soft:var(--soft);--code:#e8eef2;
+  --font:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f171d;--panel:#16222b;--ink:#e6eef3;--muted:#9fb1c0;--line:#2a3b48;--edge:#7f93a5;
+    --accent:#4fb8d8;--accent-ink:#06222c;--soft:#173341;
+    --good:#6bd197;--good-bg:#143324;--bad:#ff9d94;--bad-bg:#3b1d1b;--code:#0f1a21;color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.8;font-size:16px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header.top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 20px}
+.top-inner{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;line-height:1.3;margin:0;font-weight:900}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{width:160px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.shell{max-width:1080px;margin:0 auto;padding:24px 20px 40px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px}
+nav.list{position:sticky;top:16px;align-self:start}
+nav.list ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+nav.list button{width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;display:flex;gap:10px;align-items:baseline;line-height:1.4}
+nav.list button:hover{background:var(--soft)}
+nav.list button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.num{font-variant-numeric:tabular-nums;font-weight:700;min-width:1.4em}
+.tick{margin-left:auto;font-size:13px;opacity:0}
+nav.list button.done .tick{opacity:1}
+main{min-width:0}
+article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px clamp(18px,4vw,36px)}
+.kicker{font-size:13px;color:var(--accent);font-weight:700;margin:0}
+article h2{font-size:clamp(24px,4vw,30px);line-height:1.3;margin:2px 0 6px;font-weight:900}
+.lead{font-size:17px;color:var(--muted);margin:0 0 4px}
+article h3{font-size:18px;margin:28px 0 6px;padding-left:12px;border-left:5px solid var(--accent);line-height:1.4}
+article h4{font-size:16px;margin:14px 0 4px}
+article p{margin:8px 0;max-width:66ch}
+article ul.plain,article ol.plain{max-width:66ch;padding-left:1.3em;margin:6px 0}
+code{font-family:var(--mono);font-size:.92em;background:var(--soft);padding:1px 6px;border-radius:5px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.65}
+.try{border:2px solid var(--accent);border-radius:12px;padding:16px clamp(14px,3vw,22px);margin:12px 0;background:var(--panel)}
+.try>.tag{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;padding:1px 10px;border-radius:99px;margin-bottom:6px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--edge);background:var(--panel);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:14px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"],.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.note{font-size:14px;color:var(--muted);max-width:66ch;background:var(--soft);border-radius:8px;padding:8px 14px}
+.src1{font-size:13px;color:var(--muted);margin:2px 0 8px;max-width:none}
+.table-wrap,.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;min-width:480px;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top;line-height:1.6}
+th{background:var(--soft)}
+.quiz{margin-top:32px;border-top:2px dashed var(--line);padding-top:4px}
+.q{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.q p.qt{margin:0 0 8px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--edge);background:var(--panel);border-radius:10px;padding:9px 14px;cursor:pointer;line-height:1.55}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.opt.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.fb{margin:8px 0 0;font-size:14.5px;max-width:none}
+.fb.ok{color:var(--good)}.fb.ng{color:var(--bad)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 20px;cursor:pointer;font-weight:700}
+.btn.ghost{background:none;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.status{font-size:14px;margin-top:8px}
+.status.ok{color:var(--good);font-weight:700}
+.refs{margin-top:24px;padding:2px 16px 6px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+.refs h3{font-size:14px;margin:10px 0 2px;padding:0;border:0}
+.refs ul{margin:2px 0;padding-left:1.2em}
+.refs a,footer.site a,article a{color:var(--accent)}
+footer.site{max-width:1080px;margin:0 auto;padding:0 20px 40px;font-size:13px;color:var(--muted)}
+footer.site p{margin:2px 0;max-width:80ch}
+footer.site details{margin:8px 0;max-width:80ch}
+.explain{background:var(--soft);border-radius:10px;padding:10px 14px;min-height:3.4em;margin-top:6px}
+.finish{text-align:center;padding:22px 12px;border-radius:12px;background:var(--soft);margin-bottom:18px}
+.finish h2{margin:0 0 4px;font-size:22px}
+.ws label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.ws input[type=file]{font:inherit;width:100%;padding:7px 10px;border:2px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink)}
+.ws input[type=text],.ws select,.ws textarea{font:inherit;width:100%;padding:7px 10px;border:2px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink)}
+.ws textarea{resize:vertical;line-height:1.6}.req{color:var(--bad);font-weight:700}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:14px;padding-top:16px}
+  nav.list{position:static;overflow-x:auto;margin:0 -20px;padding:0 20px 4px}
+  nav.list ol{flex-direction:row;gap:6px;width:max-content}
+  nav.list button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px}
+  .tick{margin-left:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header.top,nav.list,footer.site,.quiz,.refs,.pager,.btnrow,.kicker{display:none!important}.shell{display:block!important}article{border:0!important;padding:0!important}body{background:#fff!important;color:#000!important}}
+
+/* 実例 */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+.flow .step{flex:1 1 140px;border:2px solid var(--edge);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;line-height:1.5;background:var(--bg)}
+.flow .step span{font-size:14px;color:var(--muted)}
+.flow .arrow{align-self:center;color:var(--muted)}
+.cap{font-size:14px;color:var(--muted);max-width:70ch}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);min-width:0}
+.card h4{margin:0 0 6px}
+.card p{margin:6px 0 0;font-size:15px;line-height:1.6}
+.card.ng{border-left:5px solid var(--ng)}
+.card.ok{border-left:5px solid var(--ok)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}
+.pair3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:15px}
+.fakebtn{display:inline-block;padding:8px 18px;border:2px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;margin:6px 0}
+.fld.bad{border:2px solid #c0392b;padding:2px 10px;border-radius:4px}
+.swatch{display:inline-block;padding:6px 14px;border-radius:6px;border:1px solid var(--line);font-weight:700}
+.pick{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0}
+.pick label{display:flex;gap:8px;align-items:center;min-height:44px}
+.pick input[type=color]{width:56px;height:44px;padding:0;border:2px solid var(--edge);border-radius:6px;background:none}
+.sample{padding:16px;border-radius:8px;border:1px solid var(--line);font-size:18px;margin:6px 0}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+
+.tight{margin:6px 0;padding-left:1.2em}.tight li{margin:2px 0}
+.ngt{color:var(--ng)}.okt{color:var(--ok)}
+.outline{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.9;margin-top:8px}
+.inp{display:block;width:100%;min-height:44px;font:inherit;padding:8px 10px;border:2px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink);margin:6px 0}
+.errp{margin:6px 0 0;color:var(--ng);font-weight:700}
+.targets{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
+.targets>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;text-align:center}
+.tbtn{border:2px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:0;cursor:pointer}
+.menuarea{border:1px dashed var(--edge);border-radius:10px;padding:12px;margin:8px 0;min-height:70px}
+.menubox{display:flex;flex-wrap:wrap;gap:6px}
+.mbtn{font:inherit;min-height:44px;padding:4px 12px;border:2px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.arena{position:relative;height:220px;border:2px solid var(--edge);border-radius:10px;margin:8px 0;background:var(--bg);overflow:hidden}
+.dot{position:absolute;border-radius:50%;border:0;background:var(--accent);cursor:pointer;padding:0}
+.gap1,.gap2,.gap3{margin:4px 0}.gap1{margin-bottom:46px}.gap2{margin-bottom:46px}
+.near{display:block;margin:8px 0}
+.persona{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);margin:10px 0}
+.avatar{flex:none;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px}
+.journey th,.journey td{font-size:14px;text-align:center}
+.journey tbody th{background:var(--bg);white-space:nowrap}
+.tree{list-style:none;padding-left:1em;margin:6px 0;border-left:2px solid var(--edge)}.tree ul{list-style:none;padding-left:1em;border-left:2px solid var(--edge);margin:2px 0}
+.navdemo{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.navdemo span{padding:8px 14px;border:2px solid var(--accent);border-radius:8px;font-weight:700}
+.sl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:44px}
+.sl input{width:min(320px,60vw)}
+.rwdhold{overflow-x:auto;padding:4px 0}
+.rwd{container-type:inline-size;border:2px solid var(--edge);border-radius:10px;padding:10px;background:var(--bg);max-width:100%}
+.rwdnav{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.rwdnav span{padding:8px 12px;border:2px solid var(--accent);border-radius:8px;text-align:center;font-weight:700}
+.rwdbody{display:grid;grid-template-columns:1fr;gap:8px}
+.rwdcard{padding:20px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;text-align:center}
+@container (min-width:520px){.rwdnav{flex-direction:row}.rwdnav span{flex:1}.rwdbody{grid-template-columns:repeat(3,1fr)}}
+.stagebox{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);max-width:500px;overflow:hidden}
+.stagebox canvas{max-width:100%;height:auto!important;display:block}
+.aibox{border:2px solid var(--edge);border-radius:10px;padding:12px;max-width:340px;background:#fff;color:#16213a}
+.quiz-ai{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.quiz-ai label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 4px;cursor:pointer}
+.quiz-ai input{margin-top:9px;width:18px;height:18px;flex:none}
+
+
+
+
+
+
+
+
+
+
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1>Webデザイン基礎<small id="sub">大学生向け</small></h1>
+    <div class="progress" aria-live="polite"><span id="pcount"></span><div class="bar"><i id="pbar"></i></div></div>
+  </div>
+</header>
+<div class="shell">
+  <nav class="list" aria-label="レッスン一覧"><ol id="nav"></ol></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<footer class="site">
+  <p>各回の説明の下と、各回の末尾に、根拠のページへのリンクを付けています。文章はこの教材のために書いたもので、原文の転載ではありません。</p>
+  <details><summary>未確認の項目（この教材には入れていません）</summary>
+   <ul>
+    <li>Meta のタッチターゲット 60dp（検索結果の要約のみで、ページ本体で確認できていません）。</li>
+    <li>Material Design 3 のレイアウト・ウィンドウサイズクラスの数値。</li>
+    <li>NN/g の「ユーザーシナリオ」の記事。</li>
+    <li>Android のコントラスト 4.5:1 を述べたページ。</li>
+    <li>ミラーの法則の発表年（資料により異なる）、各法則の原論文の書誌。</li>
+    <li>ゲシュタルトの「閉合」「連続」の定義ページ。</li>
+    <li>Google による「AI生成コード」の公式文書、Karpathy の元の投稿。</li>
+    <li>ファイルを直接開いたページ（index.html をダブルクリックで開いたもの）で、Lighthouse が使えるか。</li>
+    <li>VS Code で「フォルダを開く」操作の手順。</li>
+    <li>「HTMLのサイトマップページ」が、実際のサイトでどれくらい使われているか。</li>
+  </ul></details>
+</footer>
+<script>
+"use strict";
+/* ===== 実例（デモ）と要点 ===== */
+var PTS={
+ 1:["頼む → 動かす → 検査 → 手動で確認、の順に進める。","返ってきたコードを、見直さずに使わない。","自分で説明できる範囲だけを、提出する。"],
+ 2:["WCAGの4原則は、知覚可能・操作可能・理解可能・堅牢。","企業も国も、デザインシステムに基準をまとめている。","どれかが欠けると、使えなくなる人が出る。"],
+ 3:["通常の文字は 4.5:1 以上、大きな文字は 3:1 以上（AA）。","ボタンの枠など、UI部品も 3:1 以上。","色だけで伝えない。形や文字を足す。"],
+ 4:["見出しは、主題や目的を説明する。","代替テキストは、画像と同等の目的を果たす内容にする。","Tab キーだけで操作でき、フォーカスの位置が見える。"],
+ 5:["入力欄にはラベル。エラーは、箇所と内容を文字で伝える。","ターゲットは 24×24 CSS pixels 以上（AA）。44×44 は AAA。","自動検査のあとに、手動で確認する。"],
+ 6:["ヤコブ: 知っているサイトと同じ動きを期待される。","ヒック: 選択肢が増えるほど、決めるのに時間がかかる。","フィッツ: 遠くて小さいほど、押すのに時間がかかる。"],
+ 7:["近接・類同・共通領域・連結で、まとまりを作る。","ミラー: 一度に覚えられる量には限りがある。","ポステル: 受け取るものに寛容に、送り出すものに保守的に。"],
+ 8:["10のヒューリスティクスで、画面を点検する。","評価者3〜5人が、それぞれ独立に評価する。","違反は、必ず直す問題とは限らない。"],
+ 9:["ペルソナは、想定ターゲットを表す架空の人物像。","ジャーニーマップは、行動・思考・感情の時系列。","情報設計が土台で、ナビゲーションはその上にある。"],
+ 10:["3要素は、流動的なグリッド、柔軟な画像、メディアクエリ。","viewport の meta 要素を、head に入れる。","ブレークポイントは、rem などの相対単位で決める。"],
+ 13:["指示に、目的・利用者・守る基準を書く。","自動検査と手動の確認を、両方行う。","指示とコードと結果を、記録する。"],
+ 14:["8つの観点で、自己チェックする。","満たせなかった項目は、理由と対応を書く。","AIを使った部分は、検証の記録を添える。"],
+ 15:["発表は、5つの項目で話す。","意見には、基準や法則を根拠として添える。","見たこと（事実）と、感想を分ける。"]
+};
+
+function lum(hex){
+  var c=[1,3,5].map(function(i){var v=parseInt(hex.substr(i,2),16)/255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+}
+function ratio(a,b){var x=lum(a),y=lum(b);var hi=Math.max(x,y),lo=Math.min(x,y);return (hi+0.05)/(lo+0.05);}
+function fl(r){return (Math.floor(r*100)/100).toFixed(2);}
+function loadScript(src,cb,err){
+  var s=document.createElement("script");s.src=src;s.onload=cb;s.onerror=err||function(){};document.head.appendChild(s);
+}
+var cleanup=null;
+function $(sel){return content.querySelector(sel);}
+function $$(sel){return [].slice.call(content.querySelectorAll(sel));}
+function reduced(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}}
+
+var DEMOS={};
+
+/* 1 検証の流れ */
+DEMOS[1]={html:`
+ <div class="flow" role="list">
+  <div class="step" role="listitem"><b>1 頼む</b><span>目的・利用者・守る基準を書く</span></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="step" role="listitem"><b>2 動かす</b><span>ブラウザで表示と操作を見る</span></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="step" role="listitem"><b>3 検査する</b><span>Lighthouse、axe</span></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="step" role="listitem"><b>4 手で確かめる</b><span>Tab操作、色、幅、動き</span></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="step" role="listitem"><b>5 記録する</b><span>指示・コード・結果</span></div>
+ </div>
+ <p class="cap">第11回で、この流れを実際に行います。第11回の「AIの出力を検査してみよう」で、間違い探しもできます。</p>`};
+
+/* 2 4原則 */
+DEMOS[2]={html:`
+ <div class="cards4">
+  <div class="card"><h4>知覚可能</h4><div class="mini" style="color:#b5b5b5;background:#fff">薄い文字は読めない</div><p>情報を、感じ取れる形で示す。</p></div>
+  <div class="card"><h4>操作可能</h4><div class="mini"><span class="fakebtn">マウスだけで押せる</span></div><p>キーボードでも操作できる。</p></div>
+  <div class="card"><h4>理解可能</h4><div class="mini"><span class="fld bad">入力欄</span> エラー</div><p>どこが、なぜ誤りかが分かる。</p></div>
+  <div class="card"><h4>堅牢</h4><div class="mini">&lt;div&gt;押す&lt;/div&gt;</div><p>支援技術が、正しく解釈できる。</p></div>
+ </div>
+ <p class="cap">各カードの上の部分は、その原則が守られていない例です。</p>
+ <div class="cards3">
+  <div class="card"><h4>Apple</h4><p>直感的・知覚可能・適応可能</p></div>
+  <div class="card"><h4>Microsoft</h4><p>排除を認識する／多様性から学ぶ／1人のために解いて多数に広げる</p></div>
+  <div class="card"><h4>デジタル庁</h4><p>使い勝手・探しやすさ・アクセシビリティの向上を目指すデザインシステム</p></div>
+ </div>`};
+
+/* 3 コントラスト */
+DEMOS[3]={html:`
+ <h4>文字と背景の組み合わせ（比率はその場で計算）</h4>
+ <div class="tablewrap"><table id="cTable"><thead><tr><th>見た目</th><th>比率</th><th>通常の文字 4.5:1</th><th>大きな文字 3:1</th></tr></thead><tbody></tbody></table></div>
+ <h4>自分で試す</h4>
+ <div class="pick">
+  <label>文字の色 <input type="color" id="cFg" value="#767676"></label>
+  <label>背景の色 <input type="color" id="cBg" value="#ffffff"></label>
+ </div>
+ <div class="sample" id="cSample">文字の見え方をここで確かめます。Sample Text</div>
+ <p id="cOut" class="out" aria-live="polite"></p>
+ <h4>色だけで伝えていないか</h4>
+ <div class="chips">
+  <span class="chip" style="background:#d9f2e0;color:#14532d">成功</span>
+  <span class="chip" style="background:#fbdada;color:#7f1d1d">失敗</span>
+  <span class="chip" style="background:#fdf0c8;color:#6b4e00">注意</span>
+ </div>
+ <div class="chips">
+  <span class="chip" style="background:#d9f2e0;color:#14532d">✓ 成功</span>
+  <span class="chip" style="background:#fbdada;color:#7f1d1d">✕ 失敗</span>
+  <span class="chip" style="background:#fdf0c8;color:#6b4e00">! 注意</span>
+ </div>
+ <div class="btnrow"><button class="btn ghost" type="button" id="grayBtn" aria-pressed="false">白黒で見る</button></div>
+ <p class="cap">上の段は色だけ、下の段は記号も付けています。白黒で見て、違いを確かめてください。</p>`,
+ init:function(){
+  var pairs=[["#16213a","#ffffff"],["#767676","#ffffff"],["#999999","#ffffff"],["#ffffff","#e05a00"],["#ffffff","#2563eb"],["#f2c94c","#ffffff"]];
+  var tb=$("#cTable tbody");
+  pairs.forEach(function(p){
+    var r=ratio(p[0],p[1]);
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><span class="swatch" style="color:'+p[0]+';background:'+p[1]+'">文字の例 Aa</span><br><small>'+p[0]+' / '+p[1]+'</small></td><td>'+fl(r)+':1</td><td>'+(r>=4.5?"✓ 合格":"✕ 不合格")+'</td><td>'+(r>=3?"✓ 合格":"✕ 不合格")+'</td>';
+    tb.appendChild(tr);
+  });
+  function upd(){
+    var f=$("#cFg").value,b=$("#cBg").value,r=ratio(f,b);
+    var s=$("#cSample");s.style.color=f;s.style.background=b;
+    $("#cOut").textContent="比率 "+fl(r)+":1　通常の文字（AA 4.5）"+(r>=4.5?"✓":"✕")+"　拡張（AAA 7）"+(r>=7?"✓":"✕")+"　大きな文字（AA 3）"+(r>=3?"✓":"✕")+"　UI部品（3）"+(r>=3?"✓":"✕");
+  }
+  $("#cFg").addEventListener("input",upd);$("#cBg").addEventListener("input",upd);upd();
+  var g=$("#grayBtn");
+  g.addEventListener("click",function(){
+    var on=g.getAttribute("aria-pressed")!=="true";g.setAttribute("aria-pressed",String(on));
+    $$(".chips").forEach(function(c){c.style.filter=on?"grayscale(1)":"none";});
+    g.textContent=on?"色に戻す":"白黒で見る";
+  });
+ }};
+
+/* 4 見出し・代替テキスト・キーボード */
+DEMOS[4]={html:`
+ <h4>押してみよう：Tab キーで、2つのボタンを順に選ぶ</h4>
+ <div class="pair">
+  <div class="card ng"><b>✕ div で作ったボタン</b>
+   <div class="fakebtn" id="badBtn" onclick="this.textContent='押しました'">送信する</div>
+   <p>Tab キーを押しても、ここには止まりません。</p></div>
+  <div class="card ok"><b>✓ button で作ったボタン</b>
+   <button class="btn" type="button" id="goodBtn">送信する</button>
+   <p>Tab で止まり、Enter で押せて、フォーカスが見えます。</p></div>
+ </div>
+ <pre><code>&lt;div onclick="..."&gt;送信する&lt;/div&gt;      ← 止まらない
+&lt;button type="button"&gt;送信する&lt;/button&gt;   ← 止まる</code></pre>
+ <h4>代替テキストを比べる</h4>
+ <div class="pair">
+  <div class="card"><svg viewBox="0 0 160 90" width="160" height="90" role="img" aria-label="夕焼けの海に立つ白い灯台"><rect width="160" height="90" fill="#f4a261"/><rect y="62" width="160" height="28" fill="#264653"/><rect x="72" y="22" width="14" height="44" fill="#fff"/><polygon points="72,22 86,22 79,12" fill="#e63946"/></svg>
+   <ul class="tight"><li class="ngt">✕ 「画像1」「写真」</li><li class="okt">✓ 「夕焼けの海に立つ白い灯台」</li></ul></div>
+  <div class="card"><svg viewBox="0 0 160 40" width="160" height="40" aria-hidden="true"><rect width="160" height="40" fill="none"/><path d="M0 20 Q20 0 40 20 T80 20 T120 20 T160 20" stroke="#a8390a" fill="none" stroke-width="3"/></svg>
+   <ul class="tight"><li>飾りだけの線は、読み上げの対象から外す（aria-hidden や空の alt）。</li></ul></div>
+ </div>
+ <h4>見出しの構造</h4>
+ <div class="pair">
+  <div class="card ng"><b>✕ 大きさだけで見出しに見せる</b><p style="font-size:22px;font-weight:700;margin:6px 0">お知らせ</p><p style="font-size:22px;font-weight:700;margin:6px 0">会社について</p></div>
+  <div class="card ok"><b>✓ h1 → h2 → h3 の順</b><div id="hOutline" class="outline"></div></div>
+ </div>`,
+ init:function(){
+  $("#hOutline").innerHTML='<div>h1 サイト名</div><div style="padding-left:16px">h2 お知らせ</div><div style="padding-left:32px">h3 2026年11月の更新</div><div style="padding-left:16px">h2 会社について</div>';
+ }};
+
+/* 5 フォーム・ターゲット */
+DEMOS[5]={html:`
+ <h4>フォーム：送信を押してみよう</h4>
+ <div class="pair">
+  <form class="card ng" id="fBad" novalidate><b>✕ 入力欄だけ（ラベルなし）</b>
+   <input type="text" placeholder="お名前" aria-label="" class="inp" id="fBadIn">
+   <button class="btn ghost" type="submit">送信</button>
+   <p class="errp" id="fBadErr" hidden>エラー</p></form>
+  <form class="card ok" id="fGood" novalidate><b>✓ ラベルとエラーの文</b>
+   <label for="fGoodIn">お名前（必須）</label>
+   <input type="text" id="fGoodIn" class="inp" aria-describedby="fGoodErr">
+   <button class="btn" type="submit">送信</button>
+   <p class="errp" id="fGoodErr" hidden>✕ お名前が入力されていません。お名前を入力してください。</p></form>
+ </div>
+ <h4>ターゲットのサイズ（画面で見える大きさ）</h4>
+ <div class="targets">
+  <div><button type="button" class="tbtn" style="width:16px;height:16px" aria-label="16ピクセルのボタン"></button><span>16px<br>未満</span></div>
+  <div><button type="button" class="tbtn" style="width:24px;height:24px" aria-label="24ピクセルのボタン"></button><span>24px<br>AA</span></div>
+  <div><button type="button" class="tbtn" style="width:44px;height:44px" aria-label="44ピクセルのボタン"></button><span>44px<br>AAA</span></div>
+  <div><button type="button" class="tbtn" style="width:48px;height:48px" aria-label="48ピクセルのボタン"></button><span>48px<br>Android</span></div>
+ </div>
+ <p class="cap">スマートフォンで、指で押し比べてみてください。CSS pixel と、Android の dp、Apple の pt は、単位が違います。</p>`,
+ init:function(){
+  function wire(form,inp,err){
+    $(form).addEventListener("submit",function(e){e.preventDefault();var v=$(inp).value.trim();$(err).hidden=!!v;});
+  }
+  wire("#fBad","#fBadIn","#fBadErr");wire("#fGood","#fGoodIn","#fGoodErr");
+ }};
+
+/* 6 ヒック・フィッツ */
+DEMOS[6]={html:`
+ <h4>ヒックの法則：「ヘルプ」を探して押す</h4>
+ <div class="btnrow"><button class="btn ghost" type="button" id="hk3">3項目のメニューで試す</button><button class="btn ghost" type="button" id="hk24">24項目のメニューで試す</button></div>
+ <div id="hkArea" class="menuarea" aria-live="polite">試すボタンを押してください。</div>
+ <p id="hkOut" class="out"></p>
+ <h4>フィッツの法則：丸を、できるだけ速く押す（9回）</h4>
+ <div class="btnrow"><button class="btn" type="button" id="ftStart">はじめる</button><span class="status" id="ftMsg"></span></div>
+ <div id="ftArena" class="arena"></div>
+ <div class="tablewrap"><table id="ftRes" hidden><thead><tr><th>丸の大きさ</th><th>平均の時間</th></tr></thead><tbody></tbody></table></div>
+ <p class="cap">位置は毎回ランダムです。あなたの端末での簡易な計測で、論文の実験ではありません。</p>`,
+ init:function(){
+  var words=["ホーム","お知らせ","会社概要","製品","サービス","事例","採用","ブログ","FAQ","ヘルプ","料金","ダウンロード","イベント","ニュース","プレス","投資家情報","サステナビリティ","パートナー","サポート","お問い合わせ","地図","言語","検索","ログイン"];
+  var t0=0,mode=0;
+  function run(n){
+    var list=n===3?["ホーム","ヘルプ","お問い合わせ"]:words.slice();
+    if(n===3){list=["ホーム","お知らせ","ヘルプ"];}
+    for(var i=list.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=list[i];list[i]=list[j];list[j]=t;}
+    var a=$("#hkArea");a.innerHTML="";
+    var q=document.createElement("p");q.textContent="「ヘルプ」を押してください。";a.appendChild(q);
+    var box=document.createElement("div");box.className="menubox";
+    list.forEach(function(w){var b=document.createElement("button");b.type="button";b.className="mbtn";b.textContent=w;b.addEventListener("click",function(){
+      if(w==="ヘルプ"){var ms=Math.round(performance.now()-t0);$("#hkOut").textContent=n+"項目: "+(ms/1000).toFixed(2)+" 秒";a.textContent="押しました。もう一度試せます。";}
+    });box.appendChild(b);});
+    a.appendChild(box);t0=performance.now();
+  }
+  $("#hk3").addEventListener("click",function(){run(3);});
+  $("#hk24").addEventListener("click",function(){run(24);});
+  // fitts
+  var sizes=[18,36,72],order=[],res={18:[],36:[],72:[]},k=0,last=0,arena=$("#ftArena");
+  function next(){
+    arena.innerHTML="";
+    if(k>=order.length){
+      $("#ftMsg").textContent="終わりました。";
+      var tb=$("#ftRes tbody");tb.innerHTML="";
+      sizes.forEach(function(s){var a=res[s],avg=a.reduce(function(x,y){return x+y;},0)/a.length;tb.insertAdjacentHTML("beforeend","<tr><td>"+s+"px</td><td>"+(avg/1000).toFixed(2)+" 秒</td></tr>");});
+      $("#ftRes").hidden=false;$("#ftStart").disabled=false;return;
+    }
+    var s=order[k],W=arena.clientWidth,H=arena.clientHeight;
+    var d=document.createElement("button");d.type="button";d.className="dot";d.setAttribute("aria-label","丸");
+    d.style.width=d.style.height=s+"px";
+    d.style.left=Math.random()*(W-s)+"px";d.style.top=Math.random()*(H-s)+"px";
+    d.addEventListener("click",function(){var now=performance.now();if(k>0||last)res[s].push(now-last);k++;last=performance.now();next();});
+    arena.appendChild(d);last=performance.now();
+    $("#ftMsg").textContent=(k+1)+" / "+order.length;
+  }
+  $("#ftStart").addEventListener("click",function(){
+    order=[];sizes.forEach(function(s){for(var i=0;i<3;i++)order.push(s);});
+    for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t;}
+    res={18:[],36:[],72:[]};k=0;$("#ftRes").hidden=true;this.disabled=true;next();
+  });
+ }};
+
+/* 7 ゲシュタルト */
+DEMOS[7]={html:`
+ <div class="pair3">
+  <div class="card"><b>近接</b><svg viewBox="0 0 180 80" width="100%" role="img" aria-label="近い点同士が3つのまとまりに見える図"><g fill="#a8390a"><circle cx="14" cy="20" r="6"/><circle cx="30" cy="20" r="6"/><circle cx="14" cy="38" r="6"/><circle cx="30" cy="38" r="6"/><circle cx="82" cy="20" r="6"/><circle cx="98" cy="20" r="6"/><circle cx="82" cy="38" r="6"/><circle cx="98" cy="38" r="6"/><circle cx="150" cy="20" r="6"/><circle cx="166" cy="20" r="6"/><circle cx="150" cy="38" r="6"/><circle cx="166" cy="38" r="6"/></g></svg><p>間隔で、3つのグループに見える。</p></div>
+  <div class="card"><b>類同</b><svg viewBox="0 0 180 80" width="100%" role="img" aria-label="丸と四角が色と形で列にまとまって見える図"><g><circle cx="20" cy="20" r="7" fill="#a8390a"/><rect x="53" y="13" width="14" height="14" fill="#264653"/><circle cx="100" cy="20" r="7" fill="#a8390a"/><rect x="133" y="13" width="14" height="14" fill="#264653"/><circle cx="20" cy="50" r="7" fill="#a8390a"/><rect x="53" y="43" width="14" height="14" fill="#264653"/><circle cx="100" cy="50" r="7" fill="#a8390a"/><rect x="133" y="43" width="14" height="14" fill="#264653"/></g></svg><p>形と色が同じものが、まとまって見える。</p></div>
+  <div class="card"><b>共通領域</b><svg viewBox="0 0 180 80" width="100%" role="img" aria-label="枠で囲まれた点同士が同じグループに見える図"><rect x="8" y="10" width="76" height="56" rx="8" fill="none" stroke="#264653" stroke-width="2"/><rect x="96" y="10" width="76" height="56" rx="8" fill="none" stroke="#264653" stroke-width="2"/><g fill="#a8390a"><circle cx="30" cy="28" r="6"/><circle cx="62" cy="48" r="6"/><circle cx="118" cy="28" r="6"/><circle cx="150" cy="48" r="6"/></g></svg><p>同じ枠の中のものが、同じグループに見える。</p></div>
+ </div>
+ <h4>同じフォームを、近接で直す</h4>
+ <div class="pair">
+  <div class="card ng"><b>✕ ラベルと入力欄が離れている</b>
+   <div class="gap1"><span>お名前</span></div><div class="gap2"><span>メール</span></div><div class="gap3"><input class="inp" type="text" aria-label="お名前（例）"></div><div class="gap3"><input class="inp" type="text" aria-label="メール（例）"></div></div>
+  <div class="card ok"><b>✓ ラベルと入力欄を近づける</b>
+   <label class="near">お名前<input class="inp" type="text"></label><label class="near">メール<input class="inp" type="text"></label></div>
+ </div>
+ <p class="cap">離れた状態では、どのラベルがどの入力欄のものか、読み取るのに手間がかかります。</p>`};
+
+/* 8 ヒューリスティクス */
+DEMOS[8]={html:`
+ <p class="cap">架空の画面を使った例です。授業用に作った例で、NN/g の記事の例ではありません。</p>
+ <div class="tablewrap"><table><thead><tr><th>#</th><th>ヒューリスティクス</th><th>✕ 反している例</th><th>✓ 守っている例</th></tr></thead><tbody>
+ <tr><td>1</td><td>システム状態の視認性</td><td>送信を押しても何も変わらない</td><td>「送信中…」と表示し、終わったら「送信しました」と出る</td></tr>
+ <tr><td>2</td><td>現実世界との一致</td><td>「エンティティを永続化」</td><td>「保存する」</td></tr>
+ <tr><td>3</td><td>制御と自由</td><td>削除の取り消しができない</td><td>削除のあと「元に戻す」が出る</td></tr>
+ <tr><td>4</td><td>一貫性と標準</td><td>ページごとに「決定」「OK」「送信」が混在</td><td>同じ動作は、同じ名前のボタン</td></tr>
+ <tr><td>5</td><td>エラーの予防</td><td>日付を自由入力させて、形式の誤りで失敗させる</td><td>日付を選ぶ部品にする、確定前に確認を出す</td></tr>
+ <tr><td>6</td><td>想起よりも再認</td><td>前の画面の注文番号を覚えておくよう求める</td><td>入力欄の横に、注文番号を表示する</td></tr>
+ <tr><td>7</td><td>柔軟性と効率性</td><td>熟練者でも毎回5画面を経由する</td><td>よく使う操作にショートカットがある</td></tr>
+ <tr><td>8</td><td>美的で最小限のデザイン</td><td>広告と案内が、本題より目立つ</td><td>本題が最も目立つ</td></tr>
+ <tr><td>9</td><td>エラーの認識と回復</td><td>「エラー E-4021」</td><td>「パスワードは8文字以上にしてください」</td></tr>
+ <tr><td>10</td><td>ヘルプとドキュメント</td><td>説明がPDF1冊で、検索できない</td><td>作業ごとに、検索できる短いヘルプ</td></tr>
+ </tbody></table></div>
+ <h4>1番を、触って比べる</h4>
+ <div class="pair">
+  <div class="card ng"><b>✕ 反応がない</b><button class="btn ghost" type="button" id="h1bad">送信</button><p id="h1badT" class="status"></p></div>
+  <div class="card ok"><b>✓ 状態が分かる</b><button class="btn" type="button" id="h1good">送信</button><p id="h1goodT" class="status" aria-live="polite"></p></div>
+ </div>`,
+ init:function(){
+  $("#h1bad").addEventListener("click",function(){});
+  $("#h1good").addEventListener("click",function(){
+    var t=$("#h1goodT");t.textContent="送信中…";setTimeout(function(){t.textContent="送信しました。";},1200);
+  });
+ }};
+
+/* 9 ペルソナ・ジャーニー・情報設計 */
+DEMOS[9]={html:`
+ <p class="cap">架空の例です。</p>
+ <div class="persona">
+  <div class="avatar" aria-hidden="true">M</div>
+  <div>
+   <b>ペルソナ（例）　三浦さん、19歳、大学1年</b>
+   <ul class="tight"><li>目的: 学内サークルの活動を調べ、2つ見学したい。</li><li>困りごと: スマートフォンで、日時と場所を探すのに手間がかかる。</li><li>使う場面: 通学の電車の中。片手で操作する。</li></ul>
+  </div>
+ </div>
+ <h4>ジャーニーマップ（例）</h4>
+ <div class="tablewrap"><table class="journey"><thead><tr><th></th><th>知る</th><th>探す</th><th>決める</th><th>申し込む</th><th>参加する</th></tr></thead><tbody>
+ <tr><th>行動</th><td>先輩に聞く</td><td>サイトを開く</td><td>日時を比べる</td><td>フォームに入力</td><td>会場へ行く</td></tr>
+ <tr><th>考え</th><td>面白そう</td><td>どこにある？</td><td>被っていないか</td><td>何を書けばいい？</td><td>場所は合っている？</td></tr>
+ <tr><th>感情</th><td>期待</td><td>不安</td><td>迷い</td><td>面倒</td><td>安心</td></tr>
+ </tbody></table></div>
+ <h4>情報設計 → ナビゲーション</h4>
+ <div class="pair">
+  <div class="card"><b>情報設計（構造）</b><ul class="tree"><li>トップ<ul><li>活動を知る<ul><li>サークル一覧</li><li>日程</li></ul></li><li>申し込む</li><li>問い合わせ</li></ul></li></ul></div>
+  <div class="card"><b>ナビゲーション（見える部品）</b><div class="navdemo"><span>活動を知る</span><span>申し込む</span><span>問い合わせ</span></div><p class="status">構造が決まっていれば、タブバーでもサイドバーでも作れる。</p></div>
+ </div>`};
+
+/* 10 レスポンシブ */
+DEMOS[10]={html:`
+ <h4>画面の幅を変えて、レイアウトの変化を見る</h4>
+ <label class="sl">幅 <input type="range" id="rwdW" min="260" max="760" value="480" step="10"> <output id="rwdO">480</output> px</label>
+ <div class="rwdhold"><div class="rwd" id="rwd">
+  <div class="rwdnav"><span>ホーム</span><span>活動</span><span>申込</span></div>
+  <div class="rwdbody"><div class="rwdcard">サークル A</div><div class="rwdcard">サークル B</div><div class="rwdcard">サークル C</div></div>
+ </div></div>
+ <p class="cap">幅 560px 以上で、ナビゲーションが横の列に、カードが3列になります（デモ用の設定で、基準の値ではありません）。</p>
+ <h4>viewport がないと</h4>
+ <pre><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></pre>
+ <p class="cap">モバイルのブラウザは、既定で約980pxの幅とみなして縮小表示します（MDN）。そのため、狭い画面向けの設定が効きません。</p>`,
+ init:function(){
+  var s=$("#rwdW"),o=$("#rwdO"),r=$("#rwd");
+  function u(){o.textContent=s.value;r.style.width=s.value+"px";}
+  s.addEventListener("input",u);u();
+ }};
+
+/* 13 AIの出力を検査 */
+DEMOS[13]={html:`
+ <h4>AIの出力を検査してみよう</h4>
+ <p>AIが作った、とする「申し込みカード」です。問題を見つけて、チェックを入れてください。</p>
+ <div class="aibox" id="aiBox">
+  <div style="font-size:14px;color:#aaa;background:#fff;padding:4px 8px">サークル見学の申し込み</div>
+  <img alt="" width="120" height="40" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Crect width='120' height='40' fill='%23ccc'/%3E%3C/svg%3E">
+  <input class="inp" type="text" placeholder="お名前" style="margin-top:8px">
+  <div class="fakebtn" style="width:28px;height:20px;padding:0;font-size:11px">OK</div>
+ </div>
+ <fieldset class="quiz-ai"><legend>見つけた問題にチェック</legend>
+  <label><input type="checkbox" data-a="1"><span>文字が薄く、読みにくい</span></label>
+  <label><input type="checkbox" data-a="0"><span>タイトルが長すぎる</span></label>
+  <label><input type="checkbox" data-a="1"><span>入力欄にラベルがない</span></label>
+  <label><input type="checkbox" data-a="1"><span>ボタンが div で、Tab で止まらない。大きさも小さい</span></label>
+  <label><input type="checkbox" data-a="1"><span>画像の代替テキストが、空のまま（内容があるなら必要）</span></label>
+ </fieldset>
+ <div class="btnrow"><button class="btn" type="button" id="aiCheck">答え合わせ</button></div>
+ <p class="out" id="aiOut" aria-live="polite"></p>`,
+ init:function(){
+  $("#aiCheck").addEventListener("click",function(){
+    var cs=$$(".quiz-ai input"),ok=0,bad=0;
+    cs.forEach(function(c){var ans=c.getAttribute("data-a")==="1";if(c.checked&&ans)ok++;if(c.checked&&!ans)bad++;});
+    $("#aiOut").textContent="問題は4つあります（薄い文字、ラベルなし、div のボタン、代替テキスト）。見つけた問題: "+ok+" 個。問題ではない項目にチェック: "+bad+" 個。タイトルの長さは、この授業の基準には含まれていません。";
+  });
+ }};
+
+/* 14 期末チェックリスト */
+DEMOS[14]={html:`
+ <h4>自己チェック（チェックはこのブラウザに保存）</h4>
+ <fieldset class="quiz-ai" id="fin"><legend>期末制作の確認項目</legend>
+  <label><input type="checkbox" data-f="0"><span>文字のコントラストが 4.5:1 以上（大きな文字は 3:1）。色だけで伝えていない</span></label>
+  <label><input type="checkbox" data-f="1"><span>見出しの順序、代替テキスト、キーボード操作、フォーカスの表示</span></label>
+  <label><input type="checkbox" data-f="2"><span>フォームにラベルがあり、エラーが文字で伝わる</span></label>
+  <label><input type="checkbox" data-f="3"><span>操作部品が 24×24 CSS pixels 以上（できれば 44×44）</span></label>
+  <label><input type="checkbox" data-f="4"><span>選択肢の数、まとまり、ヒューリスティクスを点検した</span></label>
+  <label><input type="checkbox" data-f="5"><span>viewport の設定、狭い画面、ライトとダークを確認した</span></label>
+  <label><input type="checkbox" data-f="6"><span>閃光、一時停止、動きを減らす設定を確認した</span></label>
+  <label><input type="checkbox" data-f="7"><span>AIを使った部分は、指示と検証の記録がある</span></label>
+ </fieldset>
+ <p class="out" id="finOut" aria-live="polite"></p>`,
+ init:function(){
+  var cs=$$("#fin input"),st=store.fin=store.fin||{};
+  function upd(){var n=cs.filter(function(c){return c.checked;}).length;$("#finOut").textContent=n+" / 8 項目を確認しました。";}
+  cs.forEach(function(c){c.checked=!!st[c.getAttribute("data-f")];c.addEventListener("change",function(){st[c.getAttribute("data-f")]=c.checked;save();upd();});});
+  upd();
+ }};
+
+const Q=(q,o,a,e)=>({q:q,o:o,a:a,e:e});
+const U={"ttl": ["W3C 2.4.2 ページタイトル","https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html"], "lpc": ["W3C 2.4.4 リンクの目的（文脈内）","https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"], "mbtn": ["MDN: button 要素","https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button"], "dtm": ["Chrome DevTools: デバイスモード","https://developer.chrome.com/docs/devtools/device-mode"], "ssm": ["Apple: Mac でスクリーンショットを撮る","https://support.apple.com/en-us/102646"], "ssw": ["Microsoft: Snipping Tool","https://support.microsoft.com/en-us/windows/use-snipping-tool-to-capture-screenshots-00246869-1843-655f-f220-97299b865f6b"], "vsc": ["VS Code: ユーザーインターフェース","https://code.visualstudio.com/docs/getstarted/userinterface"], "vss": ["VS Code: 基本的な編集（保存）","https://code.visualstudio.com/docs/editing/codebasics"],"gh": ["GitHub Docs: Copilot のベストプラクティス", "https://docs.github.com/en/copilot/using-github-copilot/best-practices-for-using-github-copilot"], "cc": ["Claude Code セキュリティ", "https://code.claude.com/docs/en/security"], "axe": ["axe-core（GitHub）", "https://github.com/dequelabs/axe-core"], "wil": ["Simon Willison の記事", "https://simonwillison.net/2025/Mar/19/vibe-coding/"], "wcag": ["W3C WAI: WCAG 2.2", "https://www.w3.org/WAI/standards-guidelines/wcag/"], "wint": ["W3C: 4原則の解説", "https://www.w3.org/WAI/WCAG22/Understanding/intro#understanding-the-four-principles-of-accessibility"], "apple": ["Apple HIG: Accessibility", "https://developer.apple.com/design/human-interface-guidelines/accessibility"], "ms": ["Microsoft Inclusive Design", "https://inclusive.microsoft.design/"], "meta": ["Design at Meta", "https://www.meta.com/design-at-meta/blog/accessibility-and-design-systems/"], "dg": ["デジタル庁: デザインシステム", "https://www.digital.go.jp/policies/servicedesign/designsystem"], "c143": ["W3C 1.4.3 コントラスト（最低限）", "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"], "c1411": ["W3C 1.4.11 非テキストのコントラスト", "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"], "andp": ["Android: アクセシビリティの原則", "https://developer.android.com/guide/topics/ui/accessibility/principles"], "metaa": ["Meta Horizon: アクセシビリティ", "https://developers.meta.com/vr/design/accessibility"], "dev": ["Chrome DevTools: アクセシビリティ機能", "https://developer.chrome.com/docs/devtools/accessibility/reference"], "k211": ["W3C 2.1.1 キーボード", "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"], "k247": ["W3C 2.4.7 フォーカスの可視化", "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html"], "k111": ["W3C 1.1.1 非テキストコンテンツ", "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"], "k246": ["W3C 2.4.6 見出しとラベル", "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html"], "f331": ["W3C 3.3.1 エラーの特定", "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"], "f332": ["W3C 3.3.2 ラベルまたは説明", "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"], "t258": ["W3C 2.5.8 ターゲットのサイズ", "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"], "lh": ["Lighthouse のスコア", "https://developer.chrome.com/docs/lighthouse/accessibility/scoring"], "lhov": ["Lighthouse の概要", "https://developer.chrome.com/docs/lighthouse/overview"], "jk": ["Laws of UX: ヤコブ", "https://lawsofux.com/jakobs-law/"], "hk": ["Laws of UX: ヒック", "https://lawsofux.com/hicks-law/"], "ft": ["Laws of UX: フィッツ", "https://lawsofux.com/fittss-law/"], "and48": ["Android: アクセシビリティ（48dp）", "https://developer.android.com/guide/topics/ui/accessibility/apps"], "prox": ["Laws of UX: 近接", "https://lawsofux.com/law-of-proximity/"], "sim": ["Laws of UX: 類同", "https://lawsofux.com/law-of-similarity/"], "reg": ["Laws of UX: 共通領域", "https://lawsofux.com/law-of-common-region/"], "mil": ["Laws of UX: ミラー", "https://lawsofux.com/millers-law/"], "pos": ["Laws of UX: ポステル", "https://lawsofux.com/postels-law/"], "heu": ["NN/g: 10 Usability Heuristics", "https://www.nngroup.com/articles/ten-usability-heuristics/"], "heev": ["NN/g: ヒューリスティック評価のやり方", "https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/"], "per": ["NN/g: Persona", "https://www.nngroup.com/articles/persona/"], "jou": ["NN/g: Customer Journey Mapping", "https://www.nngroup.com/articles/customer-journey-mapping/"], "iav": ["NN/g: IA vs. Navigation", "https://www.nngroup.com/articles/ia-vs-navigation/"], "nav": ["Apple HIG: Navigation and search", "https://developer.apple.com/design/human-interface-guidelines/navigation-and-search"], "ala": ["A List Apart: Responsive Web Design", "https://alistapart.com/article/responsive-web-design/"], "mdnr": ["MDN: レスポンシブデザイン", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"], "vp": ["MDN: viewport meta 要素", "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Viewport_meta_element"], "pcs": ["MDN: prefers-color-scheme", "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme"], "mcol": ["Meta Horizon OS: カラー", "https://developers.meta.com/horizon/design/styles_color/"], "p5t": ["p5.js: アクセシブルなキャンバスの説明の書き方", "https://p5js.org/tutorials/writing-accessible-canvas-descriptions/"], "p5d": ["p5.js: describe()", "https://p5js.org/reference/p5/describe/"], "p5": ["p5.js 公式", "https://p5js.org"], "f231": ["W3C 2.3.1 閃光", "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html"], "f222": ["W3C 2.2.2 一時停止・停止・非表示", "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"], "prm": ["MDN: prefers-reduced-motion", "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"], "th": ["three.js: Fundamentals", "https://threejs.org/manual/en/fundamentals"], "ths": ["three.js: Creating a scene", "https://threejs.org/manual/en/creating-a-scene"], "thw": ["three.js: WebGL compatibility check", "https://threejs.org/manual/en/webgl-compatibility-check"], "thd": ["three.js: How to dispose of objects", "https://threejs.org/manual/en/how-to-dispose-of-objects"], "mdis": ["Meta Horizon OS: ディスプレイ", "https://developers.meta.com/horizon/design/display"]};
+const SS=ks=>'<p class="src1">根拠：'+ks.map(k=>'<a href="'+U[k][1]+'" target="_blank" rel="noopener noreferrer">'+U[k][0]+'</a>').join('　／　')+'</p>';
+const D=n=>'<div class="try"><span class="tag">試してみよう</span>'+DEMOS[n].html+'</div>', I=n=>DEMOS[n].init;
+
+const LESSONS=[
+
+{id:"w1",title:"AIと一緒に作る前に",
+ lead:"AIが書いたコードは、そのまま使わず、確かめてから使います。",
+ body:`
+ <h3>確かめる流れ</h3>`+D(1)+`
+ <h3>なぜ確かめる？</h3>
+ <ul class="plain">
+  <li>AIのコードは、正しそうに見えても、間違いや危険を含むことがあります。</li>
+  <li>承認する前に確かめる責任は、使う人にあります。</li>
+  <li>自動検査は、問題の一部しか見つけられません。残りは、自分で確かめます。</li>
+ </ul>`+SS(["gh", "cc", "axe"])+`
+ <h3>「バイブコーディング」</h3>
+ <p>AIにまかせてコードを書かせる作り方を指す言葉です。Andrej Karpathy が、2025年2月に使い始めました。この授業では、確かめる側のやり方をとります。</p>`+SS(["wil"])+``,
+ refs:[["Simon Willison: Not all AI-assisted programming is vibe coding","https://simonwillison.net/2025/Mar/19/vibe-coding/","言葉の由来（2025年2月6日の記事）"],["GitHub Docs: Copilot のベストプラクティス","https://docs.github.com/en/copilot/using-github-copilot/best-practices-for-using-github-copilot","提案コードの理解と検証"],["Claude Code セキュリティ","https://code.claude.com/docs/en/security","承認前の確認は利用者の責任"],["axe-core（GitHub）","https://github.com/dequelabs/axe-core","自動検出の範囲と、人の確認が必要な項目"]],
+ init(root){I(1)&&I(1)(root);},
+ quiz:[Q("AIが書いたコードを使う前に、することはどれですか。",["確かめる","そのまま提出する","何もしない"],0,"動かして、検査して、自分でも確かめます。"),
+  Q("コードの承認前の確認は、誰の責任とされていますか。",["使う人","AIの開発元","ブラウザの会社"],0,"Claude Code の文書に、利用者の責任と書かれています。"),
+  Q("自動検査の結果について、正しいのはどれですか。",["合格しても、手での確認は必要","合格すれば確認は不要","不合格のときだけ確認する"],0,"自動検査が見つけられるのは、問題の一部です。")]},
+
+{id:"w2",title:"だれでも使えるWebとは",
+ lead:"Webが使えない人が出る理由と、守る4つの考え方を知ります。",
+ body:`
+ <p class="note">アクセシビリティ＝いろいろな人が、Webを使えること。WCAG＝そのための国際的な指針（W3C が作成）。</p>`+SS(["wcag"])+`
+ <h3>4つの考え方</h3>`+D(2)+`
+ <p>どれかが守られないと、使えなくなる人が出ます。</p>`+SS(["wint"])+`
+ <h3>企業や国の例</h3>
+ <ul class="plain">
+  <li><b>Apple：</b>直感的・知覚可能・適応可能、の3つを挙げています。</li>
+  <li><b>Microsoft：</b>排除に気づく、多様性から学ぶ、1人のために解いて多くの人に広げる。</li>
+  <li><b>Meta：</b>共通の基準をもつデザインシステムで、アクセシビリティを大規模に進められると述べています。</li>
+  <li><b>デジタル庁：</b>「誰一人取り残されない、人に優しいデジタル化」の実現を目指し、使い勝手、情報の探しやすさ、アクセシビリティなどの向上に取り組んでいる、とデザインシステムのページに書かれています。</li>
+ </ul>`+SS(["apple", "ms", "meta", "dg"])+``,
+ refs:[["W3C: WCAG 2.2 の4原則","https://www.w3.org/WAI/WCAG22/Understanding/intro#understanding-the-four-principles-of-accessibility","知覚可能・操作可能・理解可能・堅牢"],["Apple HIG: Accessibility","https://developer.apple.com/design/human-interface-guidelines/accessibility","3つの要素"],["Microsoft Inclusive Design","https://inclusive.microsoft.design/","3つの原則"],["Design at Meta: Accessibility and design systems","https://www.meta.com/design-at-meta/blog/accessibility-and-design-systems/","デザインシステムとアクセシビリティ"],["デジタル庁: デザインシステム","https://www.digital.go.jp/policies/servicedesign/designsystem","目的と構成要素"]],
+ init(root){},
+ quiz:[Q("WCAGの4つの考え方に、含まれないものはどれですか。",["見た目が美しいこと","見えること（知覚可能）","操作できること（操作可能）"],0,"4つは、知覚可能・操作可能・理解可能・堅牢です。"),
+  Q("「操作可能」が守られていない例は、どれですか。",["マウスでしか押せないボタン","薄い文字","長い文章"],0,"キーボードでも操作できることが必要です。"),
+  Q("デジタル庁のデザインシステムが目指すものは、どれですか。",["使い勝手、探しやすさ、アクセシビリティの向上","広告収入の増加","画像の圧縮"],0,"紹介ページに、そう書かれています。")]},
+
+{id:"w3",title:"色と文字を、見やすくする",
+ lead:"文字と背景の差が大切です。色だけで区別しない工夫も学びます。",
+ body:`
+ <p class="note">コントラスト＝文字と背景の明るさの差。差が大きいほど読みやすい。数字（比率）で測れます。</p>
+ <h3>見てみよう</h3>`+D(3)+`
+ <p class="note">基準（WCAG 2.2 のAA）：ふつうの文字は 4.5:1 以上、大きな文字は 3:1 以上、ボタンの枠などは 3:1 以上。</p>`+SS(["c143", "c1411"])+`
+ <h3>色だけで伝えない</h3>
+ <p>Apple、Android、Meta は、どれも、色だけで情報を伝えず、形・記号・文字を併用するよう述べています。</p>`+SS(["apple", "andp", "metaa"])+`
+ <h3>ブラウザで確かめる</h3>
+ <p>Chrome の検証ツールは、低コントラストの文字を見つけ、代わりの色を提案できます。Lighthouse の Accessibility の結果でも、文字の比率を確認できます。使い方は、第5回で説明します。</p>`+SS(["dev"])+``,
+ refs:[["W3C: 1.4.3 最低限のコントラスト","https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html","比率の基準と、計算式"],["W3C: 1.4.11 非テキストのコントラスト","https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html","ボタンの枠などの基準"],["Apple HIG: Accessibility","https://developer.apple.com/design/human-interface-guidelines/accessibility","色だけで伝えない"],["Android Developers: アクセシビリティの原則","https://developer.android.com/guide/topics/ui/accessibility/principles","色以外の手がかり"],["Chrome DevTools: アクセシビリティ機能","https://developer.chrome.com/docs/devtools/accessibility/reference","低コントラストの検出"]],
+ init(root){I(3)(root);},
+ quiz:[Q("文字と背景の差が小さいと、どうなりますか。",["読みにくくなる","読みやすくなる","変わらない"],0,"差が小さいほど、読みにくくなります。"),
+  Q("「色だけで区別しない」の例は、どれですか。",["成功に、緑色だけを使う","成功に、✓と文字を足す","色の種類を増やす"],1,"記号や文字を足すと、色が見分けにくい人にも伝わります。"),
+  Q("ふつうの文字に必要な比率は、どれですか。",["4.5:1 以上","1.5:1 以上","10:1 以上"],0,"WCAG 2.2 のAAでは、4.5:1 以上です。")]},
+
+{id:"w4",title:"キーボードだけで使えるか",
+ lead:"マウスなしで使えるか、画像や見出しに文字があるかを確かめます。",
+ body:`
+ <p class="note">フォーカス＝今どこを操作しているかの印。代替テキスト＝画像の内容を伝える文字。スクリーンリーダー＝画面を音声で読み上げる道具。</p>
+ <h3>見てみよう</h3>`+D(4)+`
+ <p class="note">基準：すべての機能をキーボードで操作できる（2.1.1）。フォーカスの位置が見える（2.4.7）。画像には代替テキスト（1.1.1）。見出しは主題を表す（2.4.6）。</p>`+SS(["k211", "k247", "k111", "k246"])+`
+ <h3>配布サイトで、直す所の考え方</h3>
+ <ul class="plain">
+  <li><b>代替テキスト：</b>画像と同じ目的を果たす文字を、画像の alt 属性に書きます。</li>
+  <li><b>見出し：</b>見出しは、その部分の主題や目的を説明する文字にします。</li>
+  <li><b>ページの題名：</b>title 要素は、ブラウザのタブなどに出ます。本文を読まなくても、どのページか分かる題名にします。配布サイトは、全ページが「無題」です。</li>
+  <li><b>リンクの文言：</b>リンクの目的が、リンクの文字や周りの文から分かるようにします。リンクの一覧を読み上げたり、Tabキーでリンクを移動したりしたときにも、判断できるようにするためです。</li>
+  <li><b>ボタン：</b>先に、Tabキーを何度か押して、「送信」に止まるか、自分で確かめます。<code>button</code> 要素は、マウスやキーボードなどで操作できる要素です。<code>div</code> で作ったボタンを、<code>button</code> に変えて、確かめます。</li>
+  <li><b>フォーカスの印：</b>配布サイトの css/style.css には、フォーカスの印を消す書き方（<code>outline:none</code>）があります。フォーカスの印は、そのままにするのが望ましいとされています。消す書き方を外して、Tabキーで印が見えるか確かめます。</li>
+ </ul>`+SS(["k111", "k246", "ttl", "lpc", "k211", "mbtn"])+``,
+ refs:[["W3C: 2.1.1 キーボード","https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html","すべての機能をキーボードで"],["W3C: 2.4.7 フォーカスの可視化","https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html","フォーカスが見えること"],["W3C: 1.1.1 非テキストコンテンツ","https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html","代替テキスト"],["W3C: 2.4.6 見出しとラベル","https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html","見出しとラベル"]],
+ init(root){I(4)(root);},
+ quiz:[Q("div で作ったボタンの問題は、どれですか。",["Tabキーで止まらず、キーボードで押せない","色が薄い","画像が重い"],0,"button を使うと、Tabキーで止まります。"),
+  Q("代替テキストは、何のために付けますか。",["画像の内容を、文字で伝えるため","画像を速く表示するため","画像を飾るため"],0,"画像を見られない人にも、内容が伝わります。"),
+  Q("見出しの使い方で、よいのはどれですか。",["h1→h2→h3 と、順に使う","大きな文字で見出しに見せる","見出しは付けない"],0,"構造として、順番どおりに並べます。")]},
+
+{id:"w5",title:"フォームと検査ツール",
+ lead:"入力欄の名前とエラー表示、押す部分の大きさ、検査ツールの使い方です。",
+ body:`
+ <p class="note">ラベル＝入力欄の名前。ターゲット＝指やマウスで押す部分。Lighthouse・axe＝ページの問題を自動で探すツール。</p>
+ <h3>見てみよう</h3>`+D(5)+`
+ <h3>検査ツール</h3>
+ <ul class="plain">
+  <li><b>Lighthouse：</b>アクセシビリティの点数が出ます。各項目は、合格か不合格のどちらかです。</li>
+  <li><b>axe：</b>自動で見つけられるのは、問題の一部です。確かでないものは「incomplete」と出ます。</li>
+  <li>どちらも、手で確かめることが必要です。</li>
+ </ul>
+ <h3>Lighthouse の使い方</h3>
+ <ol class="plain">
+  <li>Chrome で、調べたいページを開く。</li>
+  <li>DevTools を開く（Windowsは <code>F12</code>、Macは <code>Cmd + Option + I</code>）。</li>
+  <li>上の <b>Lighthouse</b> タブをクリックする。</li>
+  <li><b>Analyze page load</b> をクリックする。カテゴリは、すべて有効のままにする。</li>
+  <li><b>Run audit</b> をクリックする。30〜60秒ほどで、結果が出る。</li>
+ </ol>
+ <p><b>結果の見方：</b>不合格になった項目（failed audits）を、直す手がかりにします。各項目には、なぜ大切かと、直し方の説明があります（Learn More）。ログインが必要なページや、ローカルのサイト（自分のパソコンで動かしているサイト）も、調べられます。</p>
+ <h3>もう1つの道具：Accessibility タブ</h3>
+ <ol class="plain">
+  <li>DevTools の <b>Elements</b> パネルで、調べたい要素を選ぶ。</li>
+  <li><b>Accessibility</b> タブを開く（隠れているときは、More Tabs から）。</li>
+  <li>要素に付いた属性や、ブラウザが計算した情報を見る。</li>
+  <li><b>Show accessibility tree</b> をオンにすると、支援技術から見たページの構造が見られる。</li>
+ </ol>
+ <p class="note">axe は、ページの問題を探すライブラリです。この教材では、使い方の手順は扱いません（手順を確認できていないため）。</p>`+SS(['lhov','dev'])+``+SS(["lh", "axe"])+`
+ <p class="note">基準：エラーの場所と内容を文字で伝える（3.3.1）。入力欄にラベルか説明（3.3.2）。押す部分は 24×24 CSS px 以上（2.5.8）。</p>`+SS(["f331", "f332", "t258"])+``,
+ refs:[["W3C: 3.3.1 エラーの特定","https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html","エラーの伝え方"],["W3C: 3.3.2 ラベルまたは説明","https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html","ラベルの必要"],["W3C: 2.5.8 ターゲットのサイズ（最小）","https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html","24×24 CSS px"],["Lighthouse のスコア","https://developer.chrome.com/docs/lighthouse/accessibility/scoring","合格か不合格のみ"],["axe-core（GitHub）","https://github.com/dequelabs/axe-core","自動検出と incomplete"]],
+ init(root){I(5)(root);},
+ quiz:[Q("エラー表示に必要なのは、どれですか。",["場所と内容を、文字で伝える","入力欄を赤くするだけ","何も出さない"],0,"場所と内容を、文字で伝えます。"),
+  Q("入力欄に付けるものは、どれですか。",["ラベル（名前）","広告","アニメーション"],0,"何を入力するかを、名前で伝えます。"),
+  Q("自動検査に合格したら、どうしますか。",["手で確かめることも必要","もう確認しなくてよい","点数が下がる"],0,"自動検査が見つけられるのは、一部です。")]},
+
+{id:"w6",title:"迷わない・押しやすい、3つの法則",
+ lead:"ヤコブ・ヒック・フィッツの3つの法則を、体験して学びます。",
+ body:`
+ <p class="note">法則＝多くの人に当てはまる傾向をまとめたもの（Laws of UX より）。</p>
+ <h3>見てみよう</h3>`+D(6)+`
+ <ul class="plain">
+  <li><b>ヤコブ：</b>利用者は、知っているサイトと同じ動きを期待する。</li>
+  <li><b>ヒック：</b>選択肢が増えるほど、決めるのに時間がかかる。</li>
+  <li><b>フィッツ：</b>遠くて小さいほど、押すのに時間がかかる。</li>
+ </ul>`+SS(["jk", "hk", "ft"])+`
+ <p class="note">押す部分の大きさの目安は、Apple（iOS・iPadOS）が 44pt（既定、最小は 28pt）、Android が 48dp、WCAG が 24 CSS px。単位が違います。</p>`+SS(["apple", "and48", "t258"])+`
+ <h3>配布サイトで、直す所の考え方</h3>
+ <ul class="plain">
+  <li><b>メニューの数（ヒック）：</b>配布サイトの上のメニューは、12個あります。選択肢が多いほど、決めるのに時間がかかります。「討伐・採集・護衛・報酬」は、クエスト一覧のページの中の見出しなので、メニューから外しても、そのページには行けます。ページ自体は消しません。</li>
+  <li><b>全ページをそろえる：</b>メニューは、全ページ（6ページ）で、同じ内容にします。1ページだけ直さないようにします。</li>
+  <li><b>ボタンの大きさ（フィッツ）：</b>「送信」のボタンは、幅46px、高さ18px（css/style.css）です。ポインターで押す部分は、24×24 CSS pixels 以上が目安です（WCAG 2.5.8）。高さが足りません。</li>
+  <li><b>メニューの項目：</b>メニューの項目も、押す部分が小さいです。同じ目安で見直します。</li>
+ </ul>`+SS(["hk", "ft", "t258"])+``,
+ refs:[["Laws of UX: ヤコブの法則","https://lawsofux.com/jakobs-law/","定義"],["Laws of UX: ヒックの法則","https://lawsofux.com/hicks-law/","定義"],["Laws of UX: フィッツの法則","https://lawsofux.com/fittss-law/","定義"],["Apple HIG: Accessibility","https://developer.apple.com/design/human-interface-guidelines/accessibility","コントロールのサイズ"],["Android Developers: アクセシビリティ","https://developer.android.com/guide/topics/ui/accessibility/apps","48dp"]],
+ init(root){I(6)(root);},
+ quiz:[Q("ヒックの法則では、選択肢が増えると、どうなりますか。",["決めるのに、時間がかかる","決めるのが、速くなる","変わらない"],0,"選択肢が増えるほど、決める時間が長くなります。"),
+  Q("フィッツの法則で、押すのに時間がかかるのは、どれですか。",["遠くて小さい丸","近くて大きい丸","近くて小さい丸"],0,"距離が遠いほど、大きさが小さいほど、時間がかかります。"),
+  Q("ヤコブの法則が言うのは、どれですか。",["知っているサイトと同じ動きを期待される","ボタンは大きいほどよい","色は多いほどよい"],0,"利用者は、他のサイトでの経験を持ち込みます。")]},
+
+{id:"w7",title:"まとまりを見せるデザイン",
+ lead:"近さ・似ている・枠で、情報をまとまりとして見せます。",
+ body:`
+ <p class="note">ゲシュタルト＝人は、近いものや似たものを、まとまりとして見る、という考え方。</p>
+ <h3>見てみよう</h3>`+D(7)+`
+ `+SS(['prox','sim','reg'])+` <h3>ほかの法則</h3>
+ <ul class="plain">
+  <li><b>ミラー：</b>一度に覚えておける量には、限りがある。内容を小さな塊に分ける。</li>
+  <li><b>ポステル：</b>受け取るものにはやさしく、送り出すものは正確に。</li>
+ </ul>`+SS(["mil", "pos"])+``,
+ refs:[["Laws of UX: 近接","https://lawsofux.com/law-of-proximity/","定義"],["Laws of UX: 類同","https://lawsofux.com/law-of-similarity/","定義"],["Laws of UX: 共通領域","https://lawsofux.com/law-of-common-region/","定義"],["Laws of UX: ミラーの法則","https://lawsofux.com/millers-law/","定義"],["Laws of UX: ポステルの法則","https://lawsofux.com/postels-law/","定義"],["Apple HIG: Layout","https://developer.apple.com/design/human-interface-guidelines/layout","視覚的階層"]],
+ init(root){},
+ quiz:[Q("枠で囲んで、同じグループに見せる方法は、どれですか。",["共通領域","類同","近接"],0,"同じ枠の中の要素は、まとまって見えます。"),
+  Q("ラベルと入力欄を近づけると、どうなりますか。",["組み合わせが分かりやすい","画面が重くなる","色が変わる"],0,"近くにあるものは、まとまって見えます。"),
+  Q("ミラーの法則が示すことは、どれですか。",["一度に覚えられる量には限りがある","選択肢は多いほどよい","文字は小さいほどよい"],0,"内容を、小さな塊に分けることが勧められます。")]},
+
+{id:"w8",title:"中間課題 サイトを点検する",
+ lead:"10の目安（ヒューリスティクス）で、配布サイトの問題を探します。",
+ body:`
+ <p class="note">ヒューリスティクス＝画面を点検するための目安。ニールセンが公開した10項目です。例は授業用に作った架空の画面で、NN/g の記事の例ではありません。</p>
+ <h3>10の目安</h3>`+D(8)+`
+ <h3>点検のやり方</h3>
+ <ol class="plain">
+  <li><b>準備：</b>目安を共有し、点検する範囲を1つのタスクに絞る。</li>
+  <li><b>個別に点検：</b>まず使ってみて、次に目安に反する箇所を探す。互いの結果は見ない。</li>
+  <li><b>まとめる：</b>似た問題をまとめ、話し合う。</li>
+ </ol>
+ <p class="note">3〜5人が、それぞれ別々に点検するのが目安です。日本語名は、この教材での訳です。</p>`+SS(["heu", "heev"])+`
+ <h3>制作課題</h3>
+ <p>ここまで直してきた配布サイトで、1つのタスク（例：依頼を受けて、登録する）を決めて、点検します。問題を5つ以上、スクリーンショットと、反している目安を添えて書き、改善案を3つ以上出します。</p>`,
+ refs:[["NN/g: 10 Usability Heuristics","https://www.nngroup.com/articles/ten-usability-heuristics/","10項目"],["NN/g: How to Conduct a Heuristic Evaluation","https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/","点検の手順"]],
+ init(root){I(8)(root);},
+ quiz:[Q("点検の人数の目安は、どれですか。",["3〜5人","1人","20人以上"],0,"3〜5人が、独立に点検します。"),
+  Q("個別に点検するとき、してよいことは、どれですか。",["まず使ってから、問題を探す","他の人と相談しながら進める","点検は1回で終える"],0,"互いの結果は、見ません。"),
+  Q("送信を押しても何も変わらない画面は、どの目安に反しますか。",["システム状態の視認性","美的で最小限のデザイン","ヘルプとドキュメント"],0,"状態を知らせることが、1つ目の目安です。")]},
+
+{id:"w9",title:"使う人を考えて、設計する",
+ lead:"ペルソナとジャーニーマップ、情報設計とメニューの関係を学びます。",
+ body:`
+ <p class="note">ペルソナ＝想定する利用者を、架空の人物として描いたもの。ジャーニーマップ＝行動・考え・気持ちを時間の順に並べた図。情報設計＝情報の置き場所と分け方。</p>
+ <h3>見てみよう</h3>`+D(9)+`
+ <p>ナビゲーションは、情報設計という土台の上にあります。先に構造を決め、メニューの形は、そのあとに選びます。</p>`+SS(["per", "jou", "iav"])+`
+ <p class="note">Apple のアプリでは、サイドバーは領域の間の移動、タブバーは最上位のセクションの間の移動に使う、と説明されています。</p>`+SS(["nav"])+``,
+ refs:[["NN/g: Persona","https://www.nngroup.com/articles/persona/","ペルソナの定義"],["NN/g: Customer Journey Mapping","https://www.nngroup.com/articles/customer-journey-mapping/","ジャーニーマップ"],["NN/g: IA vs. Navigation","https://www.nngroup.com/articles/ia-vs-navigation/","情報設計とナビゲーション"],["Apple HIG: Navigation and search","https://developer.apple.com/design/human-interface-guidelines/navigation-and-search","サイドバーとタブバー"]],
+ init(root){},
+ quiz:[Q("ペルソナとは、どれですか。",["想定する利用者を、人物として描いたもの","実在する利用者の名簿","サイトの設計図"],0,"架空の人物として、具体的に描きます。"),
+  Q("先に決めるのは、どちらですか。",["情報設計（構造）","メニューの見た目"],0,"構造を決めてから、メニューの形を選びます。"),
+  Q("ジャーニーマップに並べるものは、どれですか。",["行動・考え・気持ち","色・フォント・画像","費用・日程・人数"],0,"利用者の流れを、時間の順に並べます。")]},
+
+{id:"w10",title:"どんな画面でも見やすく",
+ lead:"画面の大きさに合わせて見た目を変える、レスポンシブの考え方です。",
+ body:`
+ <p class="note">レスポンシブ＝画面の大きさに合わせて、見た目が変わること。viewport＝ブラウザの表示領域。ブレークポイント＝レイアウトが切り替わる幅。</p>
+ <h3>見てみよう</h3>`+D(10)+`
+ <ul class="plain">
+  <li>3つの要素は、流動的なグリッド、柔軟な画像、メディアクエリ（Ethan Marcotte、2010年）。</li>
+  <li>切り替える幅は、rem などの相対単位で決めることが勧められています。</li>
+  <li>拡大を禁止する <code>user-scalable=no</code> は、弱視の人に不利なので、使いません。</li>
+ </ul>`+SS(["ala", "mdnr", "vp"])+`
+ <h3>スマホの幅で確かめる（Chrome の検証ツール）</h3>
+ <ol class="plain">
+  <li>配布サイトの index.html を、Chrome で開く。</li>
+  <li>DevTools を開く（Windowsは <code>F12</code>、Macは <code>Cmd + Option + I</code>）。</li>
+  <li>DevTools の上のバーにある、「Toggle device toolbar」のアイコンをクリックする。</li>
+  <li>幅を変える。Dimensions が「Responsive」のとき、枠のハンドルをドラッグする、幅の数字を入力する、幅のプリセット（Mobile S は 320px、Mobile M は 375px、Mobile L は 425px）をクリックする、のどれかでできる。</li>
+  <li>幅を変えながら、文字が読めるか、横にはみ出さないか、ボタンが押せる大きさかを見る。</li>
+ </ol>`+SS(["dtm"])+`
+ <h3>配布サイトで、直す所の考え方</h3>
+ <ul class="plain">
+  <li><b>viewport：</b>各ページの head に、viewport の meta 要素を書きます（上の「viewport がないと」を参照）。</li>
+  <li><b>固定の幅：</b>css/style.css の body は、幅が1000pxに固定されています。画面の幅に合わせて変わる書き方にします。</li>
+  <li><b>横に並んだ部分：</b>メニューや「本日の依頼」は横に並んでいます。幅が狭いときに収まるように、メディアクエリで切り替えます。</li>
+ </ul>`+SS(["vp", "mdnr"])+`
+ <h3>ライトモードとダークモード</h3>
+ <p>OS の設定に合わせて、色を切り替えられます（prefers-color-scheme）。単純に色を反転させず、両方でコントラストを確かめます。このサイトも、設定に合わせて切り替わります。</p>`+SS(["pcs", "mcol"])+``,
+ refs:[["A List Apart: Responsive Web Design","https://alistapart.com/article/responsive-web-design/","レスポンシブの提唱"],["MDN: レスポンシブデザイン","https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design","3つの要素と相対単位"],["MDN: viewport meta 要素","https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Viewport_meta_element","viewport の指定"],["Android Developers: Adapt layouts","https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout","画面サイズへの適応"],["Meta Horizon OS: カラー","https://developers.meta.com/horizon/design/styles_color/","ライトとダークの両対応"]],
+ init(root){I(10)(root);},
+ quiz:[Q("レスポンシブWebデザインの要素に含まれないものは、どれですか。",["固定幅のレイアウト","流動的なグリッド","メディアクエリ"],0,"3つは、流動的なグリッド、柔軟な画像、メディアクエリです。"),
+  Q("viewport の meta 要素は、どこに書きますか。",["head の中","body の最後","CSSファイルの中"],0,"head に、常に入れることが勧められています。"),
+  Q("使わないほうがよい指定は、どれですか。",["user-scalable=no","width=device-width","initial-scale=1"],0,"拡大できなくなり、弱視の人に不利です。")]},
+
+{id:"w13",title:"AIコーディングで作る",
+ lead:"AIへの頼み方と、確かめ方を、実際に試します。",
+ body:`
+ <p class="note">指示＝AIに頼む文章。目的・使う人・守ることを書きます。検証＝作ったものが正しく動くかを確かめること。</p>
+ <h3>間違い探し</h3>`+D(13)+`
+ <h3>確かめる手順</h3>
+ <ol class="plain">
+  <li>指示とコードを、そのまま記録する。</li>
+  <li>ブラウザで動かす。</li>
+  <li>Lighthouse と axe で検査する。</li>
+  <li>キーボード、色、画面の幅、動きを、手で確かめる。</li>
+  <li>説明できない部分は、AIに説明を頼み、その説明も確かめる。</li>
+ </ol>`+SS(["gh", "cc", "lhov", "axe"])+`
+ <h3>制作課題</h3>
+ <p>配布サイトの直したい所を1つ、AIに頼んで直し、指示と確かめた結果を記録します。</p>`,
+ refs:[["GitHub Docs: Copilot のベストプラクティス","https://docs.github.com/en/copilot/using-github-copilot/best-practices-for-using-github-copilot","理解と検証"],["Claude Code セキュリティ","https://code.claude.com/docs/en/security","確認の責任"],["Lighthouse の概要","https://developer.chrome.com/docs/lighthouse/overview","検査の内容"],["axe-core（GitHub）","https://github.com/dequelabs/axe-core","自動検出の範囲"]],
+ init(root){I(13)(root);},
+ quiz:[Q("AIへの指示に、書くとよいものは、どれですか。",["目的・使う人・守ること","「いい感じに」だけ","何も書かない"],0,"具体的に書くほど、確かめやすくなります。"),
+  Q("AIが作ったものを検査するとき、使うものは、どれですか。",["検査ツールと、手での確認","検査ツールだけ","見た目だけ"],0,"両方行います。"),
+  Q("説明できない部分が出たら、どうしますか。",["説明を頼み、その内容も確かめる","そのまま提出する","削除せずに放置する"],0,"自分で説明できる状態にします。")]},
+
+{id:"w14",title:"期末制作",
+ lead:"学んだことを使って、配布サイトを仕上げます。",
+ body:`
+ <p>ここまで少しずつ直してきた配布サイト「異世界ギルド」を、仕上げます。第9回で決めた、使う人のことも、思い出します。</p>
+ <h3>自己チェック</h3>`+D(14)+`
+ <h3>提出するもの</h3>
+ <ul class="plain">
+  <li>直す前と後の画像。</li>
+  <li>このワークシート。</li>
+ </ul>`,
+ refs:[["W3C: WCAG 2.2 の概要","https://www.w3.org/WAI/standards-guidelines/wcag/","基準の全体"]],
+ init(root){I(14)(root);},
+ quiz:[Q("期末制作の自己チェックで、確かめる観点に含まれないものは、どれですか。",["作った人数","色と文字","動き"],0,"色、構造と操作、フォーム、大きさ、動き、AIの使い方などを確かめます。"),
+  Q("満たせなかった項目があったとき、どうしますか。",["理由と、今後の対応を書く","隠す","提出しない"],0,"できなかった理由を、正直に書きます。"),
+  Q("AIを使った部分があるとき、添えるものは、どれですか。",["指示と、確かめた結果の記録","何もなし","AIの名前だけ"],0,"記録があると、確かめたことが伝わります。")]},
+
+{id:"w15",title:"発表と講評",
+ lead:"配布サイトの直し方を発表し、他の人に、理由をつけて意見を伝えます。",
+ body:`
+ <h3>発表（3〜5分）</h3>
+ <ol class="plain">
+  <li>配布サイトの、どこを、どう直したか。直す前と後の画像を見せる。</li>
+  <li>アクセシビリティで、取り入れたことと、確かめた方法。</li>
+  <li>UI/UXの法則で、使ったもの。</li>
+  <li>AIを使った場合、頼んだことと、確かめた内容。</li>
+  <li>できなかったことと、次にやること。</li>
+ </ol>
+ <h3>講評のしかた</h3>
+ <ul class="plain">
+  <li>見たこと（事実）と、感想を分ける。</li>
+  <li>意見には、授業で習った考え方を、理由として添える。</li>
+  <li>改善案を、1つ添える。</li>
+ </ul>`,
+ init(root){},
+ quiz:[Q("講評で、分けて伝えるものは、どれですか。",["見たこと（事実）と、感想","名前と学籍番号","日付と時間"],0,"事実と感想を分けると、伝わりやすくなります。"),
+  Q("意見に添えるものは、どれですか。",["授業で習った考え方（理由）","好き嫌いだけ","何もなし"],0,"WCAGの基準や法則を、理由にします。"),
+  Q("発表の最後に話すことは、どれですか。",["できなかったことと、次にやること","自己紹介","天気の話"],0,"5つ目の項目です。")]}
+];
+
+const WSQ={
+ w1:[{k:"a",l:"AIに頼んでみたい作業を、1つ書いてください。",t:"area"},{k:"b",l:"その結果を、どうやって確かめますか。",t:"area"},{k:"c",l:"自分で説明できない部分があったら、どうしますか。",t:"area"}],
+ w2:[{k:"a",l:"よく使うWebサイトを1つ選び、名前（またはURL）を書いてください。",t:"text"},{k:"b",l:"4つの考え方（見える・操作できる・分かる・どの道具でも動く）のうち2つについて、そのサイトでの場面を書いてください。",t:"area"},{k:"c",l:"Apple、Microsoft、デジタル庁などから1つ選び、気づいたことを書いてください。",t:"area"}],
+ w3:[{k:"a",l:"配布サイトの、文字と背景の組み合わせを2つ選び（色は css/style.css にあります）、この回の「自分で試す」で調べた比率を書いてください。",t:"area"},{k:"b",l:"その2つは、読みやすいと感じましたか。理由も書いてください。",t:"area"},{k:"c",l:"色だけで区別している箇所を1つ探し、記号か文字を足す案を書いてください。",t:"area"}],
+ w4:[{k:"a",l:"配布サイトを、Tabキーだけで操作して、操作できなかった箇所を書いてください。",t:"area"},{k:"b",l:"フォーカスの位置が見えなくなった箇所はありましたか。",t:"area"},{k:"c",l:"配布サイトの画像を2つ選び、直したあとの代替テキストを書いてください。",t:"area"}],
+ w5:[{k:"a",l:"配布サイトの登録フォームで、各入力欄にラベルがあるか書いてください。",t:"area"},{k:"b",l:"好きなサイトのフォームで、わざと間違えて入力し、エラーの表示を観察して書いてください。",t:"area"},{k:"c",l:"好きなサイトを1つ、Lighthouse で調べて（上の手順）、不合格になった項目を1つ書き、直し方の案を書いてください。",t:"area"}],
+ w6:[{k:"a",l:"配布サイトの上のメニューの数を数え、ヒックの法則から、絞る案を書いてください。",t:"area"},{k:"b",l:"配布サイトの「送信」のボタンの幅と高さを、css/style.css から読んで書き、24×24 CSS pixels との差も書いてください。",t:"area"},{k:"c",l:"ヤコブの法則に反していると感じる画面を1つ探し、予想と実際の違いを書いてください。",t:"area"}],
+ w7:[{k:"a",l:"配布サイトのトップページで、近接・類同・共通領域のうち使われているもの（なければ「なし」）と、その箇所を書いてください。",t:"area"},{k:"b",l:"まとまりが分かりにくい箇所を1つ探し、改善案を書いてください。",t:"area"}],
+ w8:[{k:"a",l:"点検する配布サイトで、絞ったタスクを書いてください。",t:"area"},{k:"b",l:"見つけた問題を「箇所／反している目安／理由」の形で5つ以上書いてください。",t:"area"},{k:"c",l:"改善案を3つ以上書いてください。",t:"area"}],
+ w9:[{k:"a",l:"配布サイトを使う人（ペルソナ）を1人決めて書いてください。目的と困りごとも書きます。",t:"area"},{k:"b",l:"その人が配布サイトを使う流れを、行動・考え・気持ちで、5段階以上に書いてください。",t:"area"}],
+ w10:[{k:"a",l:"直す前の配布サイトを、幅375px（検証ツールの Mobile M）で見て、読みにくい箇所、押しにくい箇所、はみ出す箇所を書いてください。",t:"area"},{k:"b",l:"配布サイトの各ページに、viewport の meta 要素が書かれているか、確認して書いてください。",t:"area"},{k:"c",l:"直したあとの配布サイトの幅を、320pxから1024pxの間で変えて、レイアウトが変わる幅があれば書いてください。",t:"area"}],
+ w13:[{k:"a",l:"AIへの指示を、そのまま貼ってください。",t:"area"},{k:"b",l:"確かめた結果を書いてください。直した箇所があれば、それも書いてください。",t:"area"}],
+ w14:[{k:"a",l:"使った技術（AIコーディングなど）と、選んだ理由を書いてください。",t:"area"},{k:"b",l:"自己チェックの結果を書いてください。満たせなかった項目は、理由と対応も書きます。",t:"area"}],
+ w15:[{k:"a",l:"他の人が直した配布サイトを1つ選び、見たことを3つ書いてください。",t:"area"},{k:"b",l:"その直し方に、授業で習った考え方を理由にして、意見と改善案を書いてください。",t:"area"},{k:"c",l:"これから制作するときに、必ず確かめることを3つ書いてください。",t:"area"}]
+};
+const TASK={
+ w1:"配布サイト「異世界ギルド」を開き、気になる点を3つ書きます（まだ直さなくてよい）。",
+ w3:"配布サイトの、文字と背景の色を直します。直す前と後の画像を撮ります。",
+ w4:"配布サイトの、画像の代替テキスト、見出し、ページの題名、リンクの文言、「送信」のボタンのうち、3つ以上を直します。直す前と後の画像を撮ります。",
+ w5:"配布サイトの、登録フォームに、ラベルを付けます。直す前と後の画像を撮ります。",
+ w6:"配布サイトの、上のメニューを減らし（6ページとも同じにそろえる）、「送信」のボタンを24px以上にします。直す前と後の画像を撮ります。",
+ w7:"配布サイトの「本日の依頼」を、近さや枠で、まとまりが分かるように直します。直す前と後の画像を撮ります。",
+ w8:"配布サイトを点検し、問題を5つ以上と、改善案を3つ以上まとめます（画面の画像つき）。",
+ w9:"配布サイトを使う人を1人決め、その人が困る点と、直す案を書きます。",
+ w10:"配布サイトを、スマホの幅でも見やすくします。直す前と後の画像を撮ります。",
+ w13:"配布サイトの直したい所を1つ選び、AIに頼んで直します。指示と、確かめた結果を書きます。",
+ w14:"ここまで直した配布サイトを、仕上げます。直す前と後の画像を、この順に選んで提出します。"
+};
+const TSUF={w1:"気になる点を、3つ書きます",w8:"見つけた問題と、改善案を書きます",w9:"困る点と、直す案を書きます",w13:"AIへの指示と、確かめた結果を書きます"};
+const GFILES={"images/slime.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><rect width='260' height='140' fill='#ece6f9'/><circle cx='130' cy='70' r='42' fill='#7b5fc0'/><text x='130' y='76' font-size='16' text-anchor='middle' fill='#fff'>スライム討伐 500G<\/text><\/svg>", "images/herb.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><rect width='260' height='140' fill='#ece6f9'/><rect x='80' y='40' width='100' height='60' rx='8' fill='#9a82d6'/><\/svg>", "images/caravan.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><rect width='260' height='140' fill='#ece6f9'/><rect x='95' y='35' width='70' height='70' rx='35' fill='#c9b8ee'/><\/svg>", "images/guild.svg": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><rect width='260' height='140' fill='#ece6f9'/><rect x='50' y='50' width='160' height='70' fill='#9a82d6'/><polygon points='40,50 130,15 220,50' fill='#7b5fc0'/><\/svg>", "css/style.css": "/* 異世界ギルド 共通CSS（わざと、よくない作りにしてあります）。授業で、少しずつ直します。 */\n*{outline:none}\nbody{margin:0;width:1000px;font-family:serif;font-size:11px;color:#b8b8b8;background:#fff}\n.top{background:#cdbbf0;height:120px;position:relative}\n.top h1{position:absolute;left:20px;top:30px;margin:0;font-size:34px;color:#e6dcfa}\n.top p{position:absolute;left:20px;top:84px;margin:0;color:#b9a3e6}\n.nav{display:flex;background:#fafafa}\n.nav div{padding:4px 6px;margin:0;font-size:10px;color:#c9c9c9;cursor:pointer}\n.main{padding:20px}\nh4{font-size:22px;color:#c9bde6;margin:0 0 6px}\nh2{font-size:12px;color:#bbb;margin:20px 0 6px}\n.photo{width:260px;height:140px}\n.row{display:flex}\n.row div{width:300px;margin:0 20px 20px 0}\n.price{margin-left:130px;color:#ccc}\na{color:#d6cbef;text-decoration:none}\n.btn{display:inline-block;width:46px;height:18px;line-height:18px;text-align:center;font-size:10px;background:#e3d9f7;color:#fff;cursor:pointer}\ninput{display:block;width:240px;height:20px;margin:12px 0;border:1px solid #eee;font-size:10px}\n.err{color:#ffb3b3;font-size:10px}\n.blink{animation:b 0.6s infinite;color:#ffd0d0}\n@keyframes b{50%{opacity:0}}\ntable{border-collapse:collapse;width:700px}\ntd{border:1px solid #f0f0f0;padding:6px;color:#c4c4c4}\n.foot{padding:20px;font-size:10px}\n", "index.html": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>無題<\/title>\n<link rel=\"stylesheet\" href=\"css/style.css\">\n<\/head>\n<body>\n<div class=\"top\">\n  <h1>異世界ギルド<\/h1>\n  <p>冒険者のための、なんでも相談所。<\/p>\n<\/div>\n<div class=\"nav\">\n  <div onclick=\"location.href='index.html'\">トップ<\/div><div onclick=\"location.href='news.html'\">お知らせ<\/div><div onclick=\"location.href='quests.html'\">クエスト<\/div><div onclick=\"location.href='quests.html#subjugation'\">討伐<\/div><div onclick=\"location.href='quests.html#gathering'\">採集<\/div><div onclick=\"location.href='quests.html#escort'\">護衛<\/div><div onclick=\"location.href='quests.html#reward'\">報酬<\/div><div onclick=\"location.href='about.html#inside'\">ギルドの様子<\/div><div onclick=\"location.href='about.html#access'\">アクセス<\/div><div onclick=\"location.href='register.html'\">登録<\/div><div onclick=\"location.href='register.html#party'\">仲間募集<\/div><div onclick=\"location.href='register.html#contact'\">お問い合わせ<\/div>\n<\/div>\n<div class=\"main\">\n  <h4>本日の依頼<\/h4>\n  <span class=\"blink\">★ 今日だけ！ ★<\/span>\n  <div class=\"row\">\n    <div><img class=\"photo\" src=\"images/slime.svg\">スライム討伐<span class=\"price\">500G<\/span><\/div>\n    <div><img class=\"photo\" src=\"images/herb.svg\">薬草の採集<span class=\"price\">300G<\/span><\/div>\n    <div><img class=\"photo\" src=\"images/caravan.svg\">商隊の護衛<span class=\"price\">800G<\/span><\/div>\n  <\/div>\n  <h2>ギルドについて<\/h2>\n  <p>異世界ギルドは、街の中央広場の近くにある、冒険者のための受付所です。依頼を受けたい人も、依頼を出したい人も利用できます。詳しくは <a href=\"about.html\">こちら<\/a> をクリックしてください。<\/p>\n<\/div>\n<div class=\"foot\"><a href=\"sitemap.html\">サイトマップ<\/a><\/div>\n<\/body>\n<\/html>\n", "news.html": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>無題<\/title>\n<link rel=\"stylesheet\" href=\"css/style.css\">\n<\/head>\n<body>\n<div class=\"top\">\n  <h1>異世界ギルド<\/h1>\n  <p>冒険者のための、なんでも相談所。<\/p>\n<\/div>\n<div class=\"nav\">\n  <div onclick=\"location.href='index.html'\">トップ<\/div><div onclick=\"location.href='news.html'\">お知らせ<\/div><div onclick=\"location.href='quests.html'\">クエスト<\/div><div onclick=\"location.href='quests.html#subjugation'\">討伐<\/div><div onclick=\"location.href='quests.html#gathering'\">採集<\/div><div onclick=\"location.href='quests.html#escort'\">護衛<\/div><div onclick=\"location.href='quests.html#reward'\">報酬<\/div><div onclick=\"location.href='about.html#inside'\">ギルドの様子<\/div><div onclick=\"location.href='about.html#access'\">アクセス<\/div><div onclick=\"location.href='register.html'\">登録<\/div><div onclick=\"location.href='register.html#party'\">仲間募集<\/div><div onclick=\"location.href='register.html#contact'\">お問い合わせ<\/div>\n<\/div>\n<div class=\"main\">\n  <h4>お知らせ<\/h4>\n  <p>11月1日　冬の依頼の受付を始めました。<\/p>\n  <p>10月15日　受付所の改装が終わりました。<\/p>\n  <p>10月1日　新しい冒険者の登録を受け付けています。詳しくは <a href=\"register.html\">こちら<\/a>。<\/p>\n<\/div>\n<div class=\"foot\"><a href=\"sitemap.html\">サイトマップ<\/a><\/div>\n<\/body>\n<\/html>\n", "quests.html": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>無題<\/title>\n<link rel=\"stylesheet\" href=\"css/style.css\">\n<\/head>\n<body>\n<div class=\"top\">\n  <h1>異世界ギルド<\/h1>\n  <p>冒険者のための、なんでも相談所。<\/p>\n<\/div>\n<div class=\"nav\">\n  <div onclick=\"location.href='index.html'\">トップ<\/div><div onclick=\"location.href='news.html'\">お知らせ<\/div><div onclick=\"location.href='quests.html'\">クエスト<\/div><div onclick=\"location.href='quests.html#subjugation'\">討伐<\/div><div onclick=\"location.href='quests.html#gathering'\">採集<\/div><div onclick=\"location.href='quests.html#escort'\">護衛<\/div><div onclick=\"location.href='quests.html#reward'\">報酬<\/div><div onclick=\"location.href='about.html#inside'\">ギルドの様子<\/div><div onclick=\"location.href='about.html#access'\">アクセス<\/div><div onclick=\"location.href='register.html'\">登録<\/div><div onclick=\"location.href='register.html#party'\">仲間募集<\/div><div onclick=\"location.href='register.html#contact'\">お問い合わせ<\/div>\n<\/div>\n<div class=\"main\">\n  <h4>クエスト一覧<\/h4>\n  <h2 id=\"subjugation\">討伐<\/h2>\n  <table><tr><td>スライム討伐<\/td><td>街の外の草原<\/td><td>500G<\/td><\/tr><tr><td>オオカミ討伐<\/td><td>北の森<\/td><td>1200G<\/td><\/tr><\/table>\n  <h2 id=\"gathering\">採集<\/h2>\n  <table><tr><td>薬草の採集<\/td><td>南の丘<\/td><td>300G<\/td><\/tr><tr><td>きのこの採集<\/td><td>東の森<\/td><td>350G<\/td><\/tr><\/table>\n  <h2 id=\"escort\">護衛<\/h2>\n  <table><tr><td>商隊の護衛<\/td><td>隣町まで<\/td><td>800G<\/td><\/tr><tr><td>旅人の護衛<\/td><td>山道<\/td><td>600G<\/td><\/tr><\/table>\n  <h2 id=\"reward\">報酬について<\/h2>\n  <p>報酬は、依頼の完了を確認したあと、受付で渡します。単位は G（ゴールド）です。<\/p>\n<\/div>\n<div class=\"foot\"><a href=\"sitemap.html\">サイトマップ<\/a><\/div>\n<\/body>\n<\/html>\n", "about.html": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>無題<\/title>\n<link rel=\"stylesheet\" href=\"css/style.css\">\n<\/head>\n<body>\n<div class=\"top\">\n  <h1>異世界ギルド<\/h1>\n  <p>冒険者のための、なんでも相談所。<\/p>\n<\/div>\n<div class=\"nav\">\n  <div onclick=\"location.href='index.html'\">トップ<\/div><div onclick=\"location.href='news.html'\">お知らせ<\/div><div onclick=\"location.href='quests.html'\">クエスト<\/div><div onclick=\"location.href='quests.html#subjugation'\">討伐<\/div><div onclick=\"location.href='quests.html#gathering'\">採集<\/div><div onclick=\"location.href='quests.html#escort'\">護衛<\/div><div onclick=\"location.href='quests.html#reward'\">報酬<\/div><div onclick=\"location.href='about.html#inside'\">ギルドの様子<\/div><div onclick=\"location.href='about.html#access'\">アクセス<\/div><div onclick=\"location.href='register.html'\">登録<\/div><div onclick=\"location.href='register.html#party'\">仲間募集<\/div><div onclick=\"location.href='register.html#contact'\">お問い合わせ<\/div>\n<\/div>\n<div class=\"main\">\n  <h4>ギルドについて<\/h4>\n  <p>異世界ギルドは、街の中央広場の近くにある、冒険者のための受付所です。依頼を受けたい人も、依頼を出したい人も利用できます。<\/p>\n  <h2 id=\"inside\">ギルドの様子<\/h2>\n  <img class=\"photo\" src=\"images/guild.svg\">\n  <h4>受付時間<\/h4>\n  <p>月〜金 8:00-18:00　土日祝 9:00-17:00　水曜は第2・第4のみ休み　年末年始は別の時間になります。<\/p>\n  <h2 id=\"access\">アクセス<\/h2>\n  <p>街の中央広場から、北へ歩いて3分です。大きな看板が目印です。<\/p>\n<\/div>\n<div class=\"foot\"><a href=\"sitemap.html\">サイトマップ<\/a><\/div>\n<\/body>\n<\/html>\n", "register.html": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>無題<\/title>\n<link rel=\"stylesheet\" href=\"css/style.css\">\n<\/head>\n<body>\n<div class=\"top\">\n  <h1>異世界ギルド<\/h1>\n  <p>冒険者のための、なんでも相談所。<\/p>\n<\/div>\n<div class=\"nav\">\n  <div onclick=\"location.href='index.html'\">トップ<\/div><div onclick=\"location.href='news.html'\">お知らせ<\/div><div onclick=\"location.href='quests.html'\">クエスト<\/div><div onclick=\"location.href='quests.html#subjugation'\">討伐<\/div><div onclick=\"location.href='quests.html#gathering'\">採集<\/div><div onclick=\"location.href='quests.html#escort'\">護衛<\/div><div onclick=\"location.href='quests.html#reward'\">報酬<\/div><div onclick=\"location.href='about.html#inside'\">ギルドの様子<\/div><div onclick=\"location.href='about.html#access'\">アクセス<\/div><div onclick=\"location.href='register.html'\">登録<\/div><div onclick=\"location.href='register.html#party'\">仲間募集<\/div><div onclick=\"location.href='register.html#contact'\">お問い合わせ<\/div>\n<\/div>\n<div class=\"main\">\n  <h4>冒険者の登録<\/h4>\n  <h2 id=\"party\">仲間募集<\/h2>\n  <p>パーティの仲間を探している人は、登録のときに、備考へ書いてください。<\/p>\n  <h2 id=\"contact\">冒険者の登録・お問い合わせ<\/h2>\n  <input type=\"text\" placeholder=\"お名前\">\n  <input type=\"text\" placeholder=\"メールアドレス\">\n  <input type=\"text\" placeholder=\"パーティの人数\">\n  <div class=\"err\">入力に問題があります<\/div>\n  <div class=\"btn\" onclick=\"alert('送信しました')\">送信<\/div>\n<\/div>\n<div class=\"foot\"><a href=\"sitemap.html\">サイトマップ<\/a><\/div>\n<\/body>\n<\/html>\n", "sitemap.html": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>無題<\/title>\n<link rel=\"stylesheet\" href=\"css/style.css\">\n<\/head>\n<body>\n<div class=\"top\">\n  <h1>異世界ギルド<\/h1>\n  <p>冒険者のための、なんでも相談所。<\/p>\n<\/div>\n<div class=\"nav\">\n  <div onclick=\"location.href='index.html'\">トップ<\/div><div onclick=\"location.href='news.html'\">お知らせ<\/div><div onclick=\"location.href='quests.html'\">クエスト<\/div><div onclick=\"location.href='quests.html#subjugation'\">討伐<\/div><div onclick=\"location.href='quests.html#gathering'\">採集<\/div><div onclick=\"location.href='quests.html#escort'\">護衛<\/div><div onclick=\"location.href='quests.html#reward'\">報酬<\/div><div onclick=\"location.href='about.html#inside'\">ギルドの様子<\/div><div onclick=\"location.href='about.html#access'\">アクセス<\/div><div onclick=\"location.href='register.html'\">登録<\/div><div onclick=\"location.href='register.html#party'\">仲間募集<\/div><div onclick=\"location.href='register.html#contact'\">お問い合わせ<\/div>\n<\/div>\n<div class=\"main\">\n  <h4>サイトマップ<\/h4>\n  <ul>\n    <li><a href=\"index.html\">トップ<\/a>（index.html）<\/li>\n    <li><a href=\"news.html\">お知らせ<\/a>（news.html）<\/li>\n    <li><a href=\"quests.html\">クエスト一覧<\/a>（quests.html）<\/li>\n    <li><a href=\"about.html\">ギルドについて<\/a>（about.html）<\/li>\n    <li><a href=\"register.html\">冒険者の登録・お問い合わせ<\/a>（register.html）<\/li>\n    <li><a href=\"sitemap.html\">サイトマップ<\/a>（sitemap.html）<\/li>\n  <\/ul>\n  <p>ページを増やしたら、この一覧に、そのページを追加します。ページのファイル名を変えたら、この一覧のリンクも、新しい名前に直します。<\/p>\n<\/div>\n<div class=\"foot\"><a href=\"sitemap.html\">サイトマップ<\/a><\/div>\n<\/body>\n<\/html>\n"};
+function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+ const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+ const w16=(a,v)=>{a.push(v&255,(v>>8)&255)},w32=(a,v)=>{a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255)};
+ Object.keys(files).forEach(name=>{const nb=enc.encode("異世界ギルド/"+name),d=enc.encode(files[name]),c=crc(d);
+  const h=[];w32(h,0x04034b50);w16(h,20);w16(h,0x0800);w16(h,0);w16(h,0);w16(h,0x21);w32(h,c);w32(h,d.length);w32(h,d.length);w16(h,nb.length);w16(h,0);
+  parts.push(new Uint8Array(h),nb,d);
+  const e=[];w32(e,0x02014b50);w16(e,20);w16(e,20);w16(e,0x0800);w16(e,0);w16(e,0);w16(e,0x21);w32(e,c);w32(e,d.length);w32(e,d.length);w16(e,nb.length);w16(e,0);w16(e,0);w16(e,0);w16(e,0);w32(e,0);w32(e,off);
+  cd.push(new Uint8Array(e),nb);off+=h.length+nb.length+d.length;});
+ let cs=0;cd.forEach(x=>cs+=x.length);const end=[];w32(end,0x06054b50);w16(end,0);w16(end,0);w16(end,Object.keys(files).length);w16(end,Object.keys(files).length);w32(end,cs);w32(end,off);w16(end,0);
+ const all=parts.concat(cd,[new Uint8Array(end)]);let n=0;all.forEach(x=>n+=x.length);const out=new Uint8Array(n);let o=0;all.forEach(x=>{out.set(x,o);o+=x.length;});return out;}
+const GHINT={
+ w1:"まず、配布サイトをダウンロードして、zip を展開します。index.html を開き、ページをいくつか見て、読みにくい所、押しにくい所、分かりにくい所を探します。",
+ w3:"見る場所：文字の色と背景の色、文字の大きさ（css/style.css を直すと、全ページが変わります）。",
+ w4:"見る場所：写真の説明、見出し、ページの題名（title）、「送信」のボタン、「こちら」のリンク。",
+ w5:"見る場所：いちばん下の、登録フォーム。",
+ w6:"見る場所：上のメニュー、「送信」のボタン。",
+ w7:"見る場所：「本日の依頼」の、絵と名前と値段。",
+ w8:"ここまで直した配布サイトを、全体で見直します。サイトマップと、上のメニューが、ページ構成と合っているかも見ます。",
+ w9:"使う人（例：初めて来る冒険者）を決めて、その人の目で見ます。",
+ w10:"見る場所：ページ全体の幅。スマホの幅にして確かめます。",
+ w13:"直す所は、自分で選びます。指示は、そのまま記録します。",
+ w14:"ここまでの直しを、まとめて仕上げます。"
+};
+const GWHERE={
+ w3:"文字の色と、背景の色。文字の大きさ。（css/style.css を直すと、全ページが変わります）",
+ w4:"写真の説明（代替テキスト）、見出し、ページの題名（title）、「こちら」のリンク、「送信」のボタン。この5つのうち、3つ以上。",
+ w5:"いちばん下の、登録フォーム（register.html）。",
+ w6:"上のメニューの数。「送信」のボタンの大きさ。",
+ w7:"トップページの「本日の依頼」（絵・名前・値段）。",
+ w10:"ページ全体の幅（スマホの幅で見えるように）。viewport の meta 要素。確かめ方は、上の「スマホの幅で確かめる」。"
+};
+const GFIX={
+ w3:{n:"次の12か所の色（css/style.css）を、すべて、比率 4.5 以上に直します。今の比率は、カッコの中です。この回の「自分で試す」で、直した後の比率を確かめます。",l:[
+  "本文（<code>body</code>）：文字 #b8b8b8、背景 #ffffff（1.98）。文字の大きさは 11px です。小さいので、大きくします。",
+  "題名（<code>.top h1</code>）：#e6dcfa、背景 #cdbbf0（1.34）",
+  "キャッチコピー（<code>.top p</code>）：#b9a3e6、背景 #cdbbf0（1.27）",
+  "メニュー（<code>.nav div</code>）：#c9c9c9、背景 #fafafa（1.59）。文字の大きさは 10px です。",
+  "見出し（<code>h4</code>）：#c9bde6、背景 #ffffff（1.76）",
+  "小見出し（<code>h2</code>）：#bbbbbb、背景 #ffffff（1.92）。文字の大きさは 12px です。",
+  "価格（<code>.price</code>）：#cccccc、背景 #ffffff（1.61）",
+  "リンク（<code>a</code>）：#d6cbef、背景 #ffffff（1.54）",
+  "「送信」（<code>.btn</code>）：#ffffff、背景 #e3d9f7（1.35）",
+  "エラー文（<code>.err</code>）：#ffb3b3、背景 #ffffff（1.70）",
+  "「★今日だけ！★」（<code>.blink</code>）：#ffd0d0、背景 #ffffff（1.38）",
+  "表の文字（<code>td</code>）：#c4c4c4、背景 #ffffff（1.74）"]},
+ w4:{n:"次の6つのうち、3つ以上を直します。",l:[
+  "<b>代替テキスト：</b>index.html の画像3つ（slime・herb・caravan）と、about.html の画像1つ（guild）に、<code>alt</code> を付けます。slime の絵の中には、文字（「スライム討伐 500G」）があります。",
+  "<b>見出し：</b>各ページの、最初の見出し（今は <code>h4</code>）を、<code>h1</code> に変えます。css の <code>h4</code> の指定も、<code>h1</code> に合わせます。",
+  "<b>ページの題名：</b>6ページの <code>title</code>（今は全部「無題」）を、ページごとに違う題名にします（例：「異世界ギルド｜お知らせ」）。",
+  "<b>リンクの文言：</b>index.html と news.html の「こちら」を、行き先が分かる文字に変えます（例：「ギルドについて」）。",
+  "<b>ボタン：</b>register.html の「送信」（今は <code>div</code>）を、<code>button</code> に変えます。Tabキーで止まるか、Enterで押せるか、確かめます。",
+  "<b>フォーカスの印：</b>css/style.css の先頭の <code>*{outline:none}</code> を消して、Tabキーで印が見えるか、確かめます。"]},
+ w5:{n:"register.html の登録フォームを、次の4つとも直します。",l:[
+  "3つの入力欄（お名前・メールアドレス・パーティの人数）に、<code>label</code> を付けます。<code>label</code> の <code>for</code> と、入力欄の <code>id</code> を、同じ名前にします。今は、<code>placeholder</code> だけです。",
+  "エラー文「入力に問題があります」を、どの欄が、どう間違っているか分かる文に変えます（例：「メールアドレスを入力してください」）。その欄の近くに置きます。",
+  "エラー文は、色だけで伝えないようにします。文字で、エラーだと分かるようにします。",
+  "入力欄の高さは 20px、文字は 10px です。高さを 24px 以上にして、文字も大きくします。"]},
+ w7:{n:"index.html の「本日の依頼」を、次の3つとも直します。",l:[
+  "<b>近接：</b>価格（<code>.price</code>）が、名前から離れています（<code>margin-left:130px</code>）。名前のすぐ近くに寄せます。",
+  "<b>共通領域：</b>3つの依頼（<code>.row div</code>）を、枠線か背景色で囲んで、1つずつのまとまりに見せます。余白（<code>padding</code>）も付けます。",
+  "<b>余白の差：</b>今は、依頼の中の余白と、依頼と依頼の間の余白が、同じです。まとまりの中を狭く、まとまりの間を広くします。"]},
+ w10:{n:"次の4つを直します。できたら、⑤と⑥も直します。",l:[
+  "6ページの <code>head</code> に、viewport の <code>meta</code> 要素を書きます。",
+  "css/style.css の <code>body</code> の <code>width:1000px</code> を、<code>max-width:1000px</code> に変えます。",
+  "メニュー（<code>.nav</code>）が、狭い幅で折り返すようにします（<code>flex-wrap</code>）。",
+  "「本日の依頼」（<code>.row</code>）が、狭い幅で縦に並ぶようにします（<code>flex-wrap</code> か、メディアクエリ）。",
+  "画像（<code>.photo</code>）の幅を、<code>max-width:100%</code>、高さを <code>auto</code> にして、はみ出さないようにします。",
+  "表（<code>table</code>）の <code>width:700px</code> を、画面からはみ出さない指定にします。"]}
+};
+const GSTEPS=id=>{
+ const open="第1回で配ったファイルを、VS Code とブラウザで開きます。";
+ const shot="（撮り方は第1回）";
+ const ws="下のワークシートに書き、画像を選んで、PDFにして提出します。画像は、ファイル名の順に入ります（「1_前.png」「2_後.png」のように名前を付けておきます）。";
+ if(id==="w1")return ["下のボタンで、配布サイト（zip）をダウンロードして、展開します。zip は、直さずに、そのまま残しておきます（直す前の画面を撮るため）。","展開したフォルダの index.html を、ブラウザで開きます。上のメニューから、ほかのページも見ます。","読みにくい所、押しにくい所、分かりにくい所を、3つ探します（直さなくてよい）。","気になった所の画面を、画像で撮ります（下の撮り方を見ます）。","下のワークシートに書き、画像を選んで、PDFにして提出します。"];
+ if(id==="w8")return [open,"点検するタスクを、1つ決めます（例：依頼を受けて、登録する）。","そのタスクをやってみて、問題を5つ以上、見つけます。それぞれ、画面の画像と、反している目安（10の目安のどれか）を添えて、ワークシートに書きます。","改善案を、3つ以上、ワークシートに書きます。画像を選び、PDFにして提出します。"];
+ if(id==="w9")return [open,"このサイトを使う人（ペルソナ）を、1人決めます（例：初めて来る冒険者）。","その人が、このサイトで困る点と、直す案を、下のワークシートに書きます。","PDFにして提出します。"];
+ if(id==="w13")return [open,"直したい所を、1つ選びます（例：メニューの項目を、全部 <code>button</code> か <code>a</code> に直す／フォームの入力欄に、エラー文を出す仕組みを足す／狭い幅で、依頼のカードが縦に並ぶようにする）。","直す前の画面を、画像で撮ります"+shot+"。","AIに頼んで直します。使うAIは、授業で指示されたものです。AIへの指示は、そのまま記録します。","動かして確かめます。直した後の画面を、画像で撮ります。",ws];
+ if(id==="w14")return [open,"上の「自己チェック」で、8つの観点を確かめます。足りない所は、直します。","最後に、sitemap.html と、上のメニューが、ページ構成と合っているか確認します。","直す前（最初に配ったzip）と、直した後の画面を、画像で撮ります"+shot+"。","満たせなかった項目があれば、理由と、対応を、下のワークシートに書きます。画像を選び、PDFにして提出します。画像は、ファイル名の順に入ります（「1_前.png」「2_後.png」のように名前を付けておきます）。"];
+ if(id==="w6")return [open,"直す前の画面を、画像で撮ります"+shot+"。","直す所①（上のメニュー）：メニューは12個あります。行き先が同じものや、同じページの中の見出しになっているものは、まとめて減らします（例：「討伐」「採集」「護衛」「報酬」は、クエスト一覧のページの中の見出しです）。<b>6ページ全部で、同じメニューにそろえます。</b>","直す所②（「送信」のボタン）：register.html の「送信」のボタンは、css/style.css の <code>.btn</code> で、幅46px・高さ18px になっています。幅も高さも、24px以上にします（<code>height</code> と <code>line-height</code> を、いっしょに変えます）。","直したら、直した後の画面を、画像で撮ります。",ws];
+ if(GFIX[id]){const f=GFIX[id];return [open,"直す前の画面を、画像で撮ります"+shot+"。","直す所：<b>"+f.n+"</b><ol class=\"plain\" style=\"margin-top:6px\">"+f.l.map(t=>"<li>"+t+"</li>").join("")+"</ol>","直したら、直した後の画面を、画像で撮ります。",ws];}
+ return [open,"直す前の画面を、画像で撮ります"+shot+"。","直す所：<b>"+GWHERE[id]+"</b>","直したら、直した後の画面を、画像で撮ります。",ws];
+};
+const GNOTE={w6:"メニューを減らしても、ページは消しません。sitemap.html には、全ページが載ったままにします。"};
+const guildCard=id=>{const first=id==="w1";return '<h3>今回の課題：異世界ギルドを直す</h3><div class="try"><span class="tag">配布サイト「異世界ギルド」</span><ol class="plain">'+GSTEPS(id).map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(first?'<details style="margin:8px 0"><summary>画面を画像にする方法（スクリーンショット）</summary><ul class="plain"><li>Mac：<code>Shift + Command + 3</code> で、画面全体。<code>Shift + Command + 4</code> で、ドラッグした範囲。画像は、既定ではデスクトップに保存されます。</li><li>Windows：<code>Windows ロゴキー + Shift + S</code> で、Snipping Tool が開き、範囲を撮れます。撮った画像は、「スクリーンショット」フォルダーに自動で保存されます。</li><li>保存した画像は、「1_前.png」「2_後.png」のように、順番が分かる名前にしておきます。</li></ul>'+SS(["ssm","ssw"])+'</details><details style="margin:8px 0"><summary>直し方（VS Code）</summary><ol class="plain"><li>VS Code で、展開したフォルダを開きます。左の Explorer に、ファイルの一覧が出ます。</li><li>直したいファイルを、ダブルクリックで開いて、直します。</li><li>保存します（Windowsは <code>Ctrl + S</code>、Macは <code>Command + S</code>）。</li><li>ブラウザで、再読み込みして、直った結果を見ます。</li></ol>'+SS(["vsc","vss"])+'</details><div class="btnrow"><button class="btn gdl" type="button">配布サイトをダウンロード（zip）</button></div><p class="out gdlmsg" aria-live="polite"></p><p class="note" style="margin:8px 0 0">このサイトは、わざと、よくない作りにしてあります（6ページ）。配るのは、この1回だけです。ページの一覧（サイトマップ）は、各ページの下の「サイトマップ」から開けます（sitemap.html）。</p>':'')+(GNOTE[id]?'<p class="note" style="margin:8px 0 0">'+GNOTE[id]+'</p>':'')+'</div>';};
+function fbSave(n,d,t){const b=new Blob([d],{type:t||"application/octet-stream"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+const FBMSG="ダウンロードを始めました。始まらないときは、このページを、ブラウザのタブで直接開いて（プレビュー画面の中ではなく）、もう一度押してください。";
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".gdl"); if(!b)return; const m=b.closest(".try").querySelector(".gdlmsg"); if(!WSDL){try{fbSave("異世界ギルド.zip",makeZip(GFILES),"application/zip");m.textContent=FBMSG;}catch(err){m.textContent="保存できませんでした。このページを、ブラウザのタブで直接開いて、もう一度押してください。";}return;} try{await WSDL.save({filename:"異世界ギルド.zip",data:makeZip(GFILES)});m.textContent="保存しました。zipを開いて（展開して）、index.html をブラウザで開きます。";}catch(err){m.textContent=(err&&err.code==="declined")?"保存をやめました。":"保存できませんでした。";}});
+
+/* ===== 実例の追加（架空の店「ひだまり珈琲」などで作った例） ===== */
+const NG=(t,b)=>'<div class="card ng"><h4>✕ '+t+'</h4>'+b+'</div>';
+const OK=(t,b)=>'<div class="card ok"><h4>✓ '+t+'</h4>'+b+'</div>';
+const PR=(a,b)=>'<div class="pair">'+a+b+'</div>';
+const BX=(t,inner)=>'<h3>'+t+'</h3>'+inner;
+const EX={
+w1:BX("例：頼み方で、結果が変わる",
+ PR(NG("あいまいな指示","<p>「いい感じの注文ボタンを作って」</p><p class=\"cap\">使う人も、守ることも書いていません。結果を、何と比べて確かめるか決められません。</p>"),
+    OK("確かめやすい指示","<p>「ひだまり珈琲の注文ボタン。使う人は、スマホで見る人。キーボードでも押せること。文字は読みやすい色で。」</p><p class=\"cap\">キーボードで押せるか、色は読めるか、と確かめる項目が決まります。</p>"))
+ +"<h4>例：AIが返したコードを見る</h4>"+PR(NG("押せないボタン","<pre><code>&lt;div onclick=\"order()\"&gt;注文する&lt;/div&gt;</code></pre><p class=\"cap\">見た目は同じでも、Tabキーで止まらず、キーボードでは押せません。</p>"),
+    OK("押せるボタン","<pre><code>&lt;button onclick=\"order()\"&gt;注文する&lt;/button&gt;</code></pre><p class=\"cap\">Tabキーで止まり、Enterで押せます。第4回で体験します。</p>"))),
+w2:BX("例：4つの考え方が、守られていない場面",
+ '<div class="tablewrap"><table><tr><th>考え方</th><th>守られていない例（架空のサイト）</th><th>直し方</th></tr>'
+ +'<tr><td>見える</td><td>動画に字幕がない</td><td>字幕か、文字起こしを付ける</td></tr>'
+ +'<tr><td>操作できる</td><td>日付を、マウスでしか選べない</td><td>キーボードでも選べるようにする</td></tr>'
+ +'<tr><td>分かる</td><td>エラーが「失敗しました」だけ</td><td>どこが、どう違うかを書く</td></tr>'
+ +'<tr><td>どの道具でも動く</td><td>部品が、読み上げで「ボタン」と伝わらない</td><td>button など、正しい部品を使う</td></tr></table></div>'
+ ),
+w3:BX("例：身近な場面で",
+ PR(NG("色だけの凡例","<p>折れ線グラフの凡例が、「赤＝売上」「緑＝来店数」だけ。</p><p class=\"cap\">赤と緑が見分けにくい人には、どの線か分かりません。</p>"),
+    OK("線の形も変える","<p>「実線＝売上」「点線＝来店数」と、線の形と文字でも区別する。</p>"))
+ +PR(NG("薄い文字","<p style=\"color:#9a9a9a;background:#fff;margin:0\">営業時間：9時〜18時（薄いグレー）</p>"),
+    OK("濃い文字","<p style=\"color:#222;background:#fff;margin:0\">営業時間：9時〜18時（濃いグレー）</p>"))
+ +PR(NG("色だけの「必須」","<p>入力欄の名前の横に、赤い印だけ。</p>"),
+    OK("文字も付ける","<p>「お名前（必須）」と、文字で書く。</p>"))),
+w4:BX("例：画像と見出しの付け方",
+ PR(NG("意味のない代替テキスト","<p>商品写真の代替テキストが「image1.jpg」や「写真」。</p>"),
+    OK("目的が伝わる代替テキスト","<p>「深煎りコーヒー豆の袋（200g）」。何の写真か、読み上げで分かります。</p>"))
+ +PR(NG("見出しに見せただけ","<pre><code>&lt;div style=\"font-size:2em\"&gt;メニュー&lt;/div&gt;</code></pre><p class=\"cap\">読み上げでは、見出しとして伝わりません。</p>"),
+    OK("見出しの部品","<pre><code>&lt;h2&gt;メニュー&lt;/h2&gt;</code></pre><p class=\"cap\">h1→h2→h3 と、順に使います。</p>"))),
+w5:BX("例：フォームのつくり",
+ PR(NG("名前のない入力欄","<p>入力欄の中に、うすい文字で「メール」とだけ書いてある。入力を始めると、消えてしまう。</p><p class=\"cap\">何を入れる欄か、あとで分からなくなります。</p>"),
+    OK("ラベルのある入力欄","<p>欄の上に、「メールアドレス」と、いつも見える名前がある。</p>"))
+ +PR(NG("分からないエラー","<p>赤い枠と、「エラー」の一言。</p>"),
+    OK("伝わるエラー","<p>「メールアドレスに @ がありません。もう一度入力してください。」と、場所と内容を文字で書く。</p>"))
+ +PR(NG("小さいリンクが、ぎっしり","<p>押す部分が小さく、すき間もない。指で、隣を押してしまう。</p>"),
+    OK("押しやすい","<p>押す部分に余白があり、間違えにくい。</p>"))),
+w6:BX("例：3つの法則が現れる場面",
+ PR(NG("知らない配置（ヤコブ）","<p>買い物かごのアイコンが、画面の左下に隠れている。</p><p class=\"cap\">いつも見ているサイトと違う場所にあると、探してしまいます。</p>"),
+    OK("いつもの場所","<p>多くの人が見慣れた場所に、かごのアイコンと、個数。</p>"))
+ +PR(NG("選択肢が多すぎる（ヒック）","<p>メニューに、20個の項目が並んでいる。</p>"),
+    OK("グループに分ける","<p>「コーヒー豆」「道具」「ギフト」など、5つほどのグループにまとめる。</p>"))
+ +PR(NG("遠くて小さい（フィッツ）","<p>「閉じる」ボタンが、画面の端で、小さい。</p>"),
+    OK("近くて大きい","<p>操作のすぐ近くに、押しやすい大きさで置く。</p>"))),
+w7:BX("例：まとまりの作り方",
+ PR(NG("離れた名前と欄","<p>「氏名」の文字と入力欄が離れ、上の欄の名前にも見える。</p>"),
+    OK("近づける","<p>名前を、欄のすぐ上に置く。関係のあるものが近いと、まとまって見えます。</p>"))
+ +PR(NG("リンクの色がばらばら","<p>同じ種類のリンクが、赤・緑・紫で、バラバラ。</p>"),
+    OK("同じ種類は同じ見た目","<p>リンクは、いつも同じ色と下線。似たものは、同じ機能に見えます。</p>"))
+ +PR(NG("区切りがない","<p>商品の写真と説明が、1列に並ぶだけで、どれが一組か分からない。</p>"),
+    OK("枠で囲む","<p>商品ごとに、枠で囲む（共通領域）。</p>"))),
+w8:BX("例：点検の記入例（架空の画面）",
+ '<div class="tablewrap"><table><tr><th>箇所</th><th>反している目安</th><th>理由</th></tr>'
+ +'<tr><td>注文の送信ボタン</td><td>システム状態の視認性</td><td>押しても何も変わらず、送信できたか分からない</td></tr>'
+ +'<tr><td>商品一覧の「戻る」</td><td>ユーザーのコントロールと自由</td><td>戻ると、絞り込みが消える</td></tr>'
+ +'<tr><td>エラーの文言</td><td>エラーの防止と回復の支援</td><td>何を直すか書いていない</td></tr></table></div>'
+ +'<p class="cap">目安の日本語名は、この教材での訳です。上の3つは、授業用の架空の例です。</p>'),
+w9:BX("例：ペルソナとメニュー",
+ '<div class="persona"><div class="avatar" aria-hidden="true">み</div><div><b>ペルソナ（架空）：みさきさん、大学生</b><br>目的：安くておいしいコーヒー豆を、少量で試したい。<br>困りごと：種類が多くて、選べない。</div></div>'
+ +PR(NG("分かりにくい分け方","<p>メニューが「その他」「サービス」「情報」。何が入っているか、開くまで分からない。</p>"),
+    OK("目的で分ける","<p>「豆を買う」「淹れ方を知る」「店について」。みさきさんの目的に、合わせる。</p>"))),
+w10:BX("例：幅によって変わる見た目",
+ PR(NG("固定幅","<p>幅を、常に1000pxにしたページ。スマホでは、横にスクロールしないと、全部が見えない。</p>"),
+    OK("幅に合わせる","<p>狭い画面では、1列に。広い画面では、横に並べる（上の実例の通り）。</p>"))
+ +PR(NG("拡大を止める","<pre><code>user-scalable=no</code></pre><p class=\"cap\">弱視の人が、拡大して読めません。</p>"),
+    OK("拡大を止めない","<pre><code>width=device-width, initial-scale=1</code></pre>"))),
+w13:BX("例：AIの出力で、よくある見落とし",
+ '<ul class="plain"><li><b>div を、ボタンとして使う。</b>見た目は同じでも、Tabキーで操作できません。</li><li><b>画像に代替テキストがない。</b>Lighthouse で見つかります。</li><li><b>薄い文字色。</b>色の組み合わせの比率で確かめます。</li><li><b>幅の指定が固定。</b>スマホで、確かめます。</li></ul>'
+ +PR(NG("記録がない","<p>「AIが作りました」とだけ書く。</p>"),
+    OK("記録がある","<p>指示の文章、返ってきたコード、検査の結果、直した箇所を、書く。</p>"))),
+w14:BX("例：自己チェックの記入例",
+ '<div class="tablewrap"><table><tr><th>項目</th><th>結果</th><th>メモ</th></tr>'
+ +'<tr><td>文字の色の組み合わせ</td><td>満たした</td><td>本文と背景を、ツールで測った</td></tr>'
+ +'<tr><td>キーボード操作</td><td>満たせなかった</td><td>メニューの1つが、Tabで止まらない。次回、button に直す</td></tr></table></div>'
+ +'<p class="cap">満たせなかった項目は、理由と、次にすることを書きます。</p>'),
+w15:BX("例：講評の言い方",
+ PR(NG("感想だけ","<p>「なんとなく、見づらい。」</p>"),
+    OK("事実・理由・提案","<p>「メニューの文字が薄く見えた（事実）。色の差が小さいと読みにくいため（理由）、濃い色にしてはどうか（提案）。」</p>")))
+};
+LESSONS.forEach(l=>{if(EX[l.id])l.body+=EX[l.id];});
+LESSONS.forEach(l=>{if(TASK[l.id]&&GHINT[l.id])l.body+=guildCard(l.id);});
+
+/* ===== エンジン ===== */
+var main=document.getElementById("main"), content=main;
+var store={}; try{store=JSON.parse(localStorage.getItem("wdb-demo")||"{}");}catch(e){}
+function save(){try{localStorage.setItem("wdb-demo",JSON.stringify(store));}catch(e){}}
+var done=new Set(); try{JSON.parse(localStorage.getItem("wdb-done")||"[]").forEach(function(x){done.add(x);});}catch(e){}
+function saveDone(){try{localStorage.setItem("wdb-done",JSON.stringify([].concat(Array.from(done))));}catch(e){}}
+const doneN=()=>LESSONS.filter(l=>done.has(l.id)).length;
+const nav=document.getElementById("nav"), pcount=document.getElementById("pcount"), pbar=document.getElementById("pbar");
+function renderNav(cur){
+ nav.innerHTML=LESSONS.map((l,i)=>`<li><button data-id="${l.id}" class="${done.has(l.id)?"done":""}" ${l.id===cur?'aria-current="true"':""}><span class="num">${i+1}</span><span>${l.title}</span><span class="tick" aria-label="完了">✓</span></button></li>`).join("");
+ nav.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.id)));
+ pcount.textContent=doneN()+" / "+LESSONS.length+" 回 完了";
+ pbar.style.width=(doneN()/LESSONS.length*100)+"%";
+}
+function go(id){ if(location.hash!=="#"+id) location.hash=id; else show(id); }
+let SC={}; try{SC=JSON.parse(localStorage.getItem("wdb-score")||"{}");}catch(e){}
+const scSave=()=>{try{localStorage.setItem("wdb-score",JSON.stringify(SC));}catch(e){}};
+const scOf=L=>{const a=SC[L.id]||{}; const ok=Object.keys(a).reduce((t,k)=>t+(a[k]?1:0),0); return {ok,ans:ok,total:L.quiz.length};};
+let WSV={}; try{WSV=JSON.parse(localStorage.getItem("wdb-ws")||"{}");}catch(e){}
+const wsSave=()=>{try{localStorage.setItem("wdb-ws",JSON.stringify(WSV));}catch(e){}};
+const wsEsc=x=>String(x||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function wsHTML(pre,fs){return fs.map(f=>{const id="ws_"+pre+f.k,req=f.r?" <span class='req'>*</span>":"";
+ return f.t==="area"?`<label for="${id}">${f.l}${req}</label><textarea id="${id}" data-k="${pre}${f.k}" rows="2" placeholder="${wsEsc(f.p)}"></textarea>`
+  :`<label for="${id}">${f.l}${req}</label><input type="text" id="${id}" data-k="${pre}${f.k}" placeholder="${wsEsc(f.p)}">`;}).join("");}
+function wsBind(box){const grow=e=>{if(e.tagName==="TEXTAREA"){e.style.height="auto";e.style.height=Math.max(e.scrollHeight,48)+"px";}};
+ box.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k; if(WSV[k]!==undefined)e.value=WSV[k]; grow(e);
+  e.addEventListener("input",()=>{WSV[k]=e.value;wsSave();grow(e);});});}
+let WSDL=null; try{ if(window.claude&&claude.use) claude.use("downloads").then(d=>{WSDL=d;},()=>{}); }catch(e){}
+function pdfFromCanvases(cs){
+ const enc=new TextEncoder(), parts=[], off=[]; let len=0;
+ const push=x=>{const u=typeof x==="string"?enc.encode(x):x;parts.push(u);len+=u.length;};
+ const n=cs.length, N=2+3*n;
+ push("%PDF-1.4\n"); push(new Uint8Array([37,226,227,207,211,10]));
+ const obj=(id,body)=>{off[id]=len;push(id+" 0 obj\n"+body+"\nendobj\n");};
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Kids ["+cs.map((c,i)=>(3+3*i)+" 0 R").join(" ")+"] /Count "+n+" >>");
+ cs.forEach((c,i)=>{
+  const pg=3+3*i, ct=pg+1, im=pg+2;
+  const d=c.toDataURL("image/jpeg",0.92), b=atob(d.split(",")[1]), jpg=new Uint8Array(b.length);
+  for(let k=0;k<b.length;k++)jpg[k]=b.charCodeAt(k);
+  obj(pg,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+ct+" 0 R >>");
+  const cont="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+  obj(ct,"<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream");
+  off[im]=len; push(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n"); push(jpg); push("\nendstream\nendobj\n");
+ });
+ const xr=len; let x="xref\n0 "+(N+1)+"\n0000000000 65535 f \n";
+ for(let i=1;i<=N;i++)x+=String(off[i]).padStart(10,"0")+" 00000 n \n";
+ push(x+"trailer\n<< /Size "+(N+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+ const out=new Uint8Array(len); let o=0; parts.forEach(u=>{out.set(u,o);o+=u.length;}); return out;
+}
+async function textToPDF(text,imgs){
+ const W=1240,H=1754,M=110,FONT="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP','Yu Gothic','Meiryo',sans-serif";
+ try{ if(document.fonts&&document.fonts.load) await document.fonts.load("30px 'Zen Kaku Gothic New'"); }catch(e){}
+ const pages=[]; let cv,ctx,y;
+ const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);ctx.fillStyle="#111";y=M;pages.push(cv);};
+ newPage();
+ text.split("\n").forEach(line=>{
+  const head=line.startsWith("【"), fs=head?40:28, lh=Math.round(fs*1.65);
+  ctx.font=(head?"700 ":"400 ")+fs+"px "+FONT;
+  const rows=[]; let cur="";
+  for(const ch of line){ if(ctx.measureText(cur+ch).width>W-2*M){rows.push(cur);cur=ch;} else cur+=ch; }
+  rows.push(cur);
+  rows.forEach(r=>{ if(y+lh>H-M){newPage();ctx.font=(head?"700 ":"400 ")+fs+"px "+FONT;} y+=lh; ctx.fillStyle="#111"; ctx.fillText(r,M,y-Math.round(fs*0.35)); });
+ });
+ (imgs||[]).forEach(it=>{
+  newPage(); ctx.font="400 26px "+FONT; ctx.fillStyle="#111"; ctx.fillText("制作課題の画像："+it.name,M,y+30); y+=60;
+  const im=it.img, maxW=W-2*M, maxH=H-y-M-30, sc=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight,1);
+  ctx.drawImage(im,M,y,im.naturalWidth*sc,im.naturalHeight*sc);
+ });
+ pages.forEach((c,i)=>{const g=c.getContext("2d");g.font="400 22px "+FONT;g.fillStyle="#666";g.textAlign="center";g.fillText((i+1)+" / "+pages.length,W/2,H-50);g.textAlign="left";});
+ return pdfFromCanvases(pages);
+}
+const IMGS={};
+function renderWS(L){main.__wsUpd=null; const fs=(WSQ[L.id]||[]).concat(TASK[L.id]?[{k:"task",l:"制作課題："+TASK[L.id]+"　→ "+(TSUF[L.id]||"どこを、どう直したか、ひとこと書きます"),t:"area"}]:[]); if(!fs.length) return;
+ const q=main.querySelector(".quiz"); if(!q) return;
+ const no=LESSONS.findIndex(x=>x.id===L.id)+1;
+ const el=document.createElement("section"); el.className="try ws"; el.setAttribute("aria-label","ワークシート");
+ el.innerHTML="<span class='tag'>ワークシート</span><p class='note' style='margin:4px 0 0'>この回の提出物です。書いた内容は、自動で保存されます。クイズのあとに、提出用にまとめます。"+(TASK[L.id]?"この回は、ワークシートに加えて、制作課題があります。制作課題は、画像（スクリーンショットなど）を選び、URLや説明を書くと、同じPDFに入ります。":"")+"</p><p class='wsc' style='font-weight:700;margin:8px 0 0'></p>"
+  +wsHTML("",[{k:"name",l:"氏名",t:"text",r:1},{k:"sid",l:"学籍番号",t:"text",r:1}])
+  +wsHTML(L.id+".",fs.map(f=>Object.assign({},f,{r:1})))
+  +(TASK[L.id]?"<label for='im_"+L.id+"'>制作課題の画像（スクリーンショットなど。何枚でも）</label><input type='file' id='im_"+L.id+"' accept='image/*' multiple><p class='note imn' style='margin:4px 0'>選んだ画像は、ファイル名の順に、PDFに入ります。この端末の中だけで処理され、送信はされません。ページを開き直すと、選び直しが必要です。</p>":"")
+  +"<div class='btnrow' style='margin-top:12px'><button class='btn wmake'>この回を提出用にまとめる</button><button class='btn ghost wcopy' disabled>コピー</button><button class='btn ghost wsave' disabled>テキストで保存</button><button class='btn ghost wpdf' disabled>PDFで保存</button></div>"
+  +"<p class='status wmsg' role='status'></p><textarea class='wout' readonly rows='8' aria-label='提出用テキスト' style='display:none;font-family:var(--mono);font-size:13px;width:100%'></textarea>"
+  +"<p class='note'>ワークシートと制作課題は、1つのPDFにまとめて、授業で指定された方法で提出します。提出日時は、この端末の時計で入ります。</p>";
+ q.insertAdjacentElement("afterend",el); wsBind(el);
+ const $=c=>el.querySelector(c), out=$(".wout"), msg=$(".wmsg"), cp=$(".wcopy"), sv=$(".wsave"), pf=$(".wpdf");
+ const v=k=>String(WSV[k]||"");
+ const upd=()=>{const r=scOf(L); $(".wsc").textContent="クイズの点数："+r.ok+" / "+r.total+"問"+(r.ok<r.total?"　※まだ正解していない問題："+(r.total-r.ok)+"問":"");};
+ main.__wsUpd=upd; upd();
+ const build=()=>{
+  const miss=[]; if(!v("name").trim())miss.push("氏名"); if(!v("sid").trim())miss.push("学籍番号");
+  const n=new Date(), ts=n.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+" "+n.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+  let t="【Webデザイン基礎 ワークシート】\n回：第"+no+"回 "+L.title+"\n氏名："+v("name")+"\n学籍番号："+v("sid")+"\n提出日時："+ts+"\n\n";
+  fs.forEach(f=>{const a=v(L.id+"."+f.k); if(!a.trim())miss.push(f.l); t+=f.l+"：\n"+a+"\n\n";});
+  const sc=scOf(L); if(sc.ans<sc.total)miss.push("クイズ（まだ正解していない問題）");
+  t+="クイズの点数："+sc.ok+" / "+sc.total+"問\n";
+  if(TASK[L.id]&&(IMGS[L.id]||[]).length)t+="制作課題の画像："+IMGS[L.id].length+"枚（PDFに入ります）\n";
+  return {t,miss};};
+ $(".wmake").addEventListener("click",()=>{
+  upd(); const r=build(); out.value=r.t; out.style.display="block"; cp.disabled=false; sv.disabled=false; pf.disabled=false;
+  msg.textContent=r.miss.length?"未入力があります：「"+r.miss.join("」「")+"」":"入力は、そろっています。コピーか保存をして、提出してください。";});
+ cp.addEventListener("click",()=>{
+  const done=()=>{msg.textContent="コピーしました。";}, fb=()=>{out.select();try{document.execCommand("copy");done();}catch(e){msg.textContent="コピーできませんでした。テキストを選んでコピーしてください。";}};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done,fb); else fb();});
+ const nm=()=>(v("sid")+"_"+v("name")).replace(/[\\/:*?"<>|\s]/g,"");
+ const imE=el.querySelector("#im_"+L.id);
+ if(imE) imE.addEventListener("change",async()=>{
+  const fl=[].slice.call(imE.files).sort((a,b)=>a.name.localeCompare(b.name,"ja",{numeric:true})); IMGS[L.id]=[]; const note=el.querySelector(".imn");
+  for(const f of fl){ try{ const u=URL.createObjectURL(f); const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;}); IMGS[L.id].push({img:im,name:f.name}); }catch(e){} }
+  note.textContent=IMGS[L.id].length+" 枚を選びました。PDFに入ります。（"+(fl.length-IMGS[L.id].length?"読み込めない画像が "+(fl.length-IMGS[L.id].length)+" 枚あります。":"すべて読み込みました。")+"）";
+ });
+ pf.addEventListener("click",async()=>{
+  const fn1="ワークシート_第"+no+"回_"+(nm().length>1?nm():"提出用")+".pdf";
+  if(!WSDL){try{msg.textContent="PDFを作っています…";const bytes=await textToPDF(out.value,IMGS[L.id]);fbSave(fn1,bytes,"application/pdf");msg.textContent=FBMSG;}catch(e){msg.textContent="保存できませんでした。「コピー」を使ってください。";}return;}
+  try{msg.textContent="PDFを作っています…";const bytes=await textToPDF(out.value,IMGS[L.id]);await WSDL.save({filename:"ワークシート_第"+no+"回_"+(nm().length>1?nm():"提出用")+".pdf",data:bytes});msg.textContent="保存しました。";}
+  catch(e){msg.textContent=(e&&e.code==="declined")?"保存をやめました。":"PDFを作れませんでした。テキストで保存してください。";}});
+ sv.addEventListener("click",async()=>{
+  if(!WSDL){try{fbSave("ワークシート_第"+no+"回_"+(nm().length>1?nm():"提出用")+".txt",out.value,"text/plain");msg.textContent=FBMSG;}catch(e){msg.textContent="保存できませんでした。「コピー」を使ってください。";}return;}
+  try{await WSDL.save({filename:"ワークシート_第"+no+"回_"+(nm().length>1?nm():"提出用")+".txt",data:out.value});msg.textContent="保存しました。";}
+  catch(e){msg.textContent=(e&&e.code==="declined")?"保存をやめました。":"保存できませんでした。「コピー」を使ってください。";}});
+}
+function show(id){
+ if(cleanup){try{cleanup();}catch(e){} cleanup=null;}
+ const idx=Math.max(0,LESSONS.findIndex(l=>l.id===id)); const L=LESSONS[idx];
+ const prev=LESSONS[idx-1], next=LESSONS[idx+1];
+ main.innerHTML=`<article>
+  ${doneN()===LESSONS.length?`<div class="finish"><h2>全${LESSONS.length}回を終えました</h2><p style="margin:0">各回のワークシートの提出も、忘れずに確認してください。</p></div>`:""}
+  <p class="kicker">第${idx+1}回 / ${LESSONS.length}</p>
+  <h2>${L.title}</h2>
+  <p class="lead">${L.lead}</p>
+  <div id="body">${L.body}</div>
+  <section class="quiz" aria-label="確認クイズ"><h3>確認クイズ</h3><div id="qs"></div><p class="status" id="qstat"></p></section>
+  ${L.refs?`<section class="refs" aria-label="出典"><h3>出典</h3><ul>${L.refs.map(r=>`<li><a href="${r[1]}" target="_blank" rel="noopener noreferrer">${r[0]}</a>（${r[2]}）</li>`).join("")}</ul></section>`:""}
+  <div class="pager">
+   <button class="btn ghost" id="pv" ${prev?"":"disabled"}>← ${prev?prev.title:""}</button>
+   <button class="btn" id="nx" ${next?"":"disabled"}>${next?next.title:""} →</button>
+  </div>
+ </article>`;
+ renderNav(L.id);
+ if(L.init) L.init(main);
+ renderWS(L);
+ renderQuiz(L);
+ if(prev) main.querySelector("#pv").addEventListener("click",()=>go(prev.id));
+ if(next) main.querySelector("#nx").addEventListener("click",()=>go(next.id));
+ window.scrollTo(0,0);
+}
+function renderQuiz(L){
+ const qs=main.querySelector("#qs"), stat=main.querySelector("#qstat"); const right=new Set();
+ const refresh=()=>{
+  if(right.size===L.quiz.length){
+   stat.textContent="全問正解です。この回は完了です。"; stat.className="status ok";
+   if(!done.has(L.id)){done.add(L.id);saveDone();renderNav(L.id);
+    if(doneN()===LESSONS.length&&!main.querySelector(".finish")) show(L.id);}
+  } else if(done.has(L.id)){ stat.textContent="この回は完了済みです。"; stat.className="status ok"; }
+  else { stat.textContent=right.size+" / "+L.quiz.length+" 問正解"; stat.className="status"; }
+ };
+ qs.innerHTML=L.quiz.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">問${i+1}．${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div><p class="fb" hidden></p></div>`).join("");
+ qs.querySelectorAll(".q").forEach(box=>{
+  const q=L.quiz[+box.dataset.i], fb=box.querySelector(".fb");
+  box.querySelectorAll(".opt").forEach(btn=>btn.addEventListener("click",()=>{
+   const j=+btn.dataset.j;
+   {const sc=SC[L.id]=SC[L.id]||{}, qi=+box.dataset.i; if(j===q.a){sc[qi]=1;scSave();}else if(sc[qi]===undefined){sc[qi]=0;scSave();}}
+   box.querySelectorAll(".opt").forEach(x=>x.classList.remove("wrong","right"));
+   fb.hidden=false;
+   if(j===q.a){btn.classList.add("right");fb.className="fb ok";fb.textContent="正解です。"+q.e;right.add(+box.dataset.i);box.querySelectorAll(".opt").forEach(x=>x.disabled=true);}
+   else{btn.classList.add("wrong");fb.className="fb ng";fb.textContent="もう一度考えてみましょう。";}
+   refresh();
+   if(main.__wsUpd)main.__wsUpd();
+  }));
+ });
+ refresh();
+}
+document.getElementById("sub").textContent="大学生向け・全"+LESSONS.length+"回";
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||LESSONS[0].id);
+
+</script>
+</body>
+</html>
