@@ -1267,7 +1267,7 @@ function renderQuiz(L){
   } else if(done.has(L.id)){ stat.textContent="この回は完了済みです。"; stat.className="status ok"; }
   else { stat.textContent=right.size+" / "+L.quiz.length+" 問正解"; stat.className="status"; }
  };
- qs.innerHTML=L.quiz.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">問${i+1}．${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div><p class="fb" hidden></p></div>`).join("");
+ qs.innerHTML=L.quiz.map((q,i)=>{const ord=q.o.map((_,k)=>k);for(let k=ord.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[ord[k],ord[r]]=[ord[r],ord[k]];}return `<div class="q" data-i="${i}"><p class="qt">問${i+1}．${q.q}</p><div class="opts">${ord.map(j=>`<button class="opt" data-j="${j}">${q.o[j]}</button>`).join("")}</div><p class="fb" hidden></p></div>`;}).join("");
  qs.querySelectorAll(".q").forEach(box=>{
   const q=L.quiz[+box.dataset.i], fb=box.querySelector(".fb");
   box.querySelectorAll(".opt").forEach(btn=>btn.addEventListener("click",()=>{
