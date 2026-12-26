@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デザイン基礎 手を動かす教材</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Shippori+Mincho:wght@500;700;800&family=Noto+Serif+JP:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: 左に章ナビ、右に「説明 → 操作 → 確認」の縦流れ。操作パネルは常に紙面色の実験台。 */
+:root{
+  --bg:#f3f4f7; --surface:#ffffff; --ink:#1c2233; --muted:#5b6478; --line:#d8dce6; --accent:#d9421f; --accent-ink:#ffffff; --ok:#17794a; --warn:#b3261e;
+  --display:"Shippori Mincho","Noto Serif JP",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#12151f;--surface:#1b2030;--ink:#e8ebf3;--muted:#9aa3b8;--line:#2e3549;--accent:#ff7a59;--accent-ink:#1b1209;--ok:#5fd09a;--warn:#ff8f87;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#12151f;--surface:#1b2030;--ink:#e8ebf3;--muted:#9aa3b8;--line:#2e3549;--accent:#ff7a59;--accent-ink:#1b1209;--ok:#5fd09a;--warn:#ff8f87;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.85;-webkit-text-size-adjust:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+nav.toc{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:4px;font-size:14px}
+nav.toc .brand{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.4;margin-bottom:12px}
+nav.toc a{text-decoration:none;padding:8px 12px;border-left:3px solid var(--line);color:var(--muted)}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+nav.toc .score{margin-top:16px;font-size:13px;color:var(--muted);padding-left:12px}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+header.intro h1{font-family:var(--display);font-size:clamp(28px,5vw,42px);line-height:1.35;margin:0 0 12px;text-wrap:balance}
+header.intro p{margin:0 0 8px;max-width:38em;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.meta span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:13px;background:var(--surface)}
+section.chap{display:flex;flex-direction:column;gap:20px;scroll-margin-top:16px}
+section.chap>h2{font-family:var(--display);font-size:clamp(24px,4vw,32px);line-height:1.4;margin:0;display:flex;align-items:baseline;gap:14px;text-wrap:balance}
+section.chap>h2 .no{font-family:var(--body);font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+h3{font-size:18px;margin:0 0 4px;line-height:1.5}
+p{margin:0}
+.lead{max-width:40em}
+.goal{border-left:4px solid var(--accent);padding:4px 16px;background:var(--surface);font-size:15px}
+.goal b{display:block;font-size:13px;color:var(--accent);letter-spacing:.06em}
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.lab>.tag{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.ctrls{display:flex;flex-direction:column;gap:14px;font-size:14px}
+.ctrls label{display:flex;flex-direction:column;gap:4px}
+.ctrls .row{display:flex;justify-content:space-between;gap:8px}
+.ctrls output{font-variant-numeric:tabular-nums;color:var(--muted)}
+.check{flex-direction:row!important;align-items:flex-start;gap:10px!important;cursor:pointer}
+.check input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent)}
+.check small{display:block;color:var(--muted);line-height:1.6}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=text],input[type=email]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+input[type=color]{width:56px;height:36px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.note{font-size:14px;color:var(--muted);min-height:3.4em}
+.hsub{font-size:18px;margin:28px 0 4px}
+.wcag{margin-top:12px;border:1px solid var(--line,rgba(128,128,128,.35));border-radius:10px;padding:10px 14px;font-size:14px}
+.wcag summary{cursor:pointer;font-weight:700}
+.wcag table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+.wcag th,.wcag td{border:1px solid rgba(128,128,128,.35);padding:5px 8px;text-align:left;vertical-align:top}
+.wcag p,.wcag ul{margin:8px 0}
+.note b{color:var(--ink)}
+.good{color:var(--ok)} .bad{color:var(--warn)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;background:var(--bg)}
+.seg input{accent-color:var(--accent)}
+.task{border:1px dashed var(--line);border-radius:10px;padding:16px 20px;font-size:15px;background:var(--surface)}
+.task b{color:var(--accent)}
+.task ol{margin:6px 0 0;padding-left:1.4em}
+
+/* ---- 1. flyer ---- */
+.stage{background:#e6e8ee;padding:18px;border-radius:8px;display:flex;justify-content:center}
+.flyer{--gin:14px;--gout:14px;width:100%;max-width:340px;background:#fffdf8;color:#222;padding:22px;font-family:"Zen Kaku Gothic New",sans-serif;display:flex;flex-direction:column;gap:var(--gout);font-size:14px;line-height:1.6;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:gap .25s}
+.flyer .g{display:flex;flex-direction:column;gap:var(--gin);transition:gap .25s}
+.flyer .f-title{font-size:15px;text-align:center;color:#c0392b;font-weight:700}
+.flyer .f-date{text-align:right;color:#2c6e49;font-weight:700}
+.flyer .f-place{text-align:center;color:#1f4e8c;font-weight:400}
+.flyer .f-body{text-align:left;color:#8a4b00;font-weight:700}
+.flyer .f-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--gin)}
+.flyer .f-list li:nth-child(1){text-align:center;color:#7d3c98;font-weight:700}
+.flyer .f-list li:nth-child(2){text-align:right;color:#117a65;font-style:italic}
+.flyer .f-list li:nth-child(3){text-align:left;color:#b9770e;font-weight:700;letter-spacing:.15em}
+.flyer .f-contact{text-align:center;color:#666;font-size:12px}
+.flyer.p .g{--gin:3px}
+.flyer.p{--gout:26px}
+.flyer.p .f-list{--gin:3px}
+.flyer.a *{text-align:left!important}
+.flyer.c .f-title{font-size:30px;line-height:1.25;color:#1c2233;font-weight:900;font-family:"Shippori Mincho",serif}
+.flyer.c .f-date{font-size:16px;color:#d9421f}
+.flyer.c .f-place,.flyer.c .f-body,.flyer.c .f-list li,.flyer.c .f-contact{color:#444!important;font-weight:400!important;font-style:normal!important;letter-spacing:0!important;font-size:13px}
+.flyer.c .f-contact{color:#777!important;font-size:12px}
+.flyer.r .f-list li{color:#444!important;font-weight:400!important;font-style:normal!important;letter-spacing:0!important;padding-left:1.2em;position:relative}
+.flyer.r .f-list li::before{content:"";position:absolute;left:.2em;top:.75em;width:.45em;height:.45em;background:#d9421f}
+
+/* ---- 2. color ---- */
+.hsl3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;font-size:14px}
+.hsl3>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);line-height:1.6}
+.hsl3 b{display:block;font-size:15px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+input[type=range].grad{-webkit-appearance:none;appearance:none;height:14px;border-radius:7px;background:var(--g);border:1px solid var(--line)}
+input[type=range].grad::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #1c2233;cursor:pointer}
+input[type=range].grad::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1c2233;cursor:pointer}
+.wheelRow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.wheel{position:relative;width:150px;height:150px;border-radius:50%;flex:none;background:conic-gradient(hsl(0,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),hsl(360,100%,50%))}
+.wheel::after{content:"";position:absolute;top:34px;left:34px;right:34px;bottom:34px;border-radius:50%;background:var(--surface)}
+.wmark{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #1c2233;z-index:2}
+.wmark.base{width:26px;height:26px;margin:-13px 0 0 -13px}
+.wlegend{font-size:13px;line-height:1.7;flex:1;min-width:150px;font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:0;border-radius:8px;overflow:hidden;border:1px solid var(--line);min-height:84px}
+.sw div{flex:1;display:flex;align-items:flex-end;padding:8px;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.mock{border-radius:8px;overflow:hidden;border:1px solid var(--line);font-size:13px}
+.mock .m-bar{padding:10px 14px;font-weight:700}
+.mock .m-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.mock .m-card{padding:12px;border-radius:6px;line-height:1.6}
+.mock .m-btn{align-self:flex-start;padding:6px 16px;border-radius:999px;font-weight:700;border:0;font:inherit;font-weight:700}
+.ratio{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:4px;border:1px solid var(--line)}
+.badge.y{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.badge.n{color:var(--warn);border-color:var(--warn)}
+.cpick{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.cpick label{flex-direction:row;align-items:center;gap:8px}
+.cprev{border-radius:8px;padding:18px;border:1px solid var(--line)}
+.cprev .big{font-size:24px;font-weight:700;line-height:1.4}
+
+/* ---- 3. type ---- */
+.tprev{background:#fffdf8;color:#222;border-radius:8px;padding:20px;overflow:auto;border:1px solid var(--line)}
+.tprev .t-in{transition:all .15s}
+.tprev h4{margin:0 0 .5em;font-size:1.5em;line-height:1.35}
+
+/* ---- 4. ui ---- */
+.ub{font:inherit;font-weight:700;border-radius:6px;cursor:pointer;padding:0 20px}
+.ub.pri{background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent)}
+.ub.sec{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.ub.ter{background:transparent;color:var(--ink);border:2px solid transparent;text-decoration:underline}
+.ub.same{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.ub:hover{filter:brightness(.92)}
+.ub:active{transform:translateY(1px)}
+.demo{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{outline:2px dashed var(--muted);outline-offset:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.msg{font-size:13px;min-height:1.6em}
+.quiz{display:flex;flex-direction:column;gap:14px}
+.qhead{border-top:3px solid var(--accent);padding-top:10px}
+.qhead p{font-size:14px;color:var(--muted)}
+.q{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
+.q>p{font-weight:700;display:flex;gap:10px;align-items:baseline}
+.q .qn{flex:none;font-size:12px;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 8px}
+.q .opts{display:flex;flex-direction:column;gap:8px}
+.q .opt{font:inherit;text-align:left;display:flex;gap:12px;align-items:baseline;padding:10px 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.q .opt:hover{border-color:var(--accent)}
+.q .opt .mk{flex:none;font-weight:700;color:var(--muted)}
+.q.done .opt{cursor:default}
+.q.done .opt:hover{border-color:var(--line)}
+.q .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.q .opt.wrong{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--bg))}
+.q .res{display:none;flex-direction:column;gap:8px;align-items:flex-start;font-size:14px}
+.q.done .res{display:flex}
+.q .retry{font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.q .retry:hover{border-color:var(--accent)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+
+
+.hist{display:flex;flex-direction:column;gap:12px}
+.hist .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.hist .tabs button{flex:none;font:inherit;font-size:13px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.hist .tabs button:hover{border-color:var(--accent)}
+.hist .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hist .card{border-left:4px solid var(--accent);padding:2px 0 2px 16px;display:flex;flex-direction:column;gap:6px}
+.hist .card h4{margin:0;font-size:17px;line-height:1.5}
+.hist .card .link{font-size:14px;color:var(--muted)}
+.hist .card .link b{color:var(--accent);font-size:12px;letter-spacing:.06em;margin-right:6px}
+.hist .card .srcs{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.hist .card .srcs a,.note a{color:var(--accent);text-underline-offset:3px}
+.hist .card .vw{flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;color:var(--ink);font-weight:700}
+.hist .card .vw a{font-weight:400}
+.pz{width:100%;max-width:340px;aspect-ratio:3/4;background:#fffdf8;color:#222;padding:24px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px;overflow:hidden;font-size:13px;line-height:1.7}
+.pz .pz-grid{display:none}
+.pz.s1{font-family:"Noto Serif JP",serif;text-align:center;justify-content:center;align-items:center}
+.pz.s1 .pz-t{font-size:22px;font-weight:700;border-top:3px double #222;border-bottom:3px double #222;padding:12px 0;width:100%}
+.pz.s1 .pz-s{font-size:15px}
+.pz.s1 .pz-i{font-size:12px;font-style:italic}
+.pz.s2{font-family:"Zen Kaku Gothic New",sans-serif;text-align:left;justify-content:flex-start;padding-top:36px}
+.pz.s2 .pz-t{font-size:32px;line-height:1.25;font-weight:900;max-width:9em;position:relative;padding-top:20px;margin-bottom:8px}
+.pz.s2 .pz-t::before{content:"";position:absolute;top:0;left:0;width:64px;height:10px;background:#d9421f}
+.pz.s2 .pz-s{color:#d9421f;font-weight:700;font-size:15px}
+.pz.s2 .pz-b{max-width:62%}
+.pz.s2 .pz-i{margin-top:auto;font-size:12px}
+.pz.s3{font-family:"Zen Kaku Gothic New",sans-serif;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;column-gap:10px;row-gap:14px;align-content:start}
+.pz.s3 .pz-grid{display:grid;grid-template-columns:repeat(4,1fr);column-gap:10px;position:absolute;top:0;bottom:0;left:24px;right:24px;pointer-events:none}
+.pz.s3 .pz-grid i{background:rgba(217,66,31,.12)}
+.pz.s3 .pz-t{grid-column:1/5;font-size:30px;font-weight:900;line-height:1.2;margin-top:8px}
+.pz.s3 .pz-s{grid-column:1/2;font-weight:700;color:#d9421f;font-size:12px;line-height:1.5}
+.pz.s3 .pz-b{grid-column:2/5}
+.pz.s3 .pz-i{grid-column:2/4;font-size:12px}
+.ab{display:grid;grid-template-columns:1fr 1fr;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.abp{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.abi{width:40%;aspect-ratio:1/1}
+.desk{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:250px;padding:16px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.ico{background:transparent;border:0;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);padding:6px;border-radius:6px;width:76px}
+.ico svg{width:40px;height:40px}
+.ico:hover,.ico[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.win{position:absolute;left:16px;right:16px;bottom:16px;background:var(--surface);border:2px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--line)}
+.win[hidden]{display:none}
+.win .wt{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--bg);padding:4px 10px;font-size:13px}
+.win .wt button{font:inherit;background:transparent;color:inherit;border:1px solid currentColor;border-radius:4px;cursor:pointer;min-width:44px;height:28px}
+.win .wb{padding:10px 14px;font-size:14px}
+.src{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;padding-left:1.2em}
+
+@media (max-width:820px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .brand{width:100%;margin-bottom:4px}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+  nav.toc .score{display:none}
+  .cols{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a href="../home/" style="position:fixed;top:8px;right:8px;z-index:9999;background:#fff;color:#0b5cad;border:1px solid #0b5cad;border-radius:99px;padding:3px 12px;font:14px sans-serif;text-decoration:none">← Home</a>
+
+<div class="wrap">
+<nav class="toc" aria-label="章">
+  <div class="brand">デザイン基礎<br>手を動かす教材</div>
+  <a href="#layout">1 レイアウト</a>
+  <a href="#color">2 色彩</a>
+  <a href="#type">3 タイポグラフィ</a>
+  <a href="#ui">4 Web / UI</a>
+  <a href="#history">別冊 歴史</a>
+  <a href="#final">最終課題</a>
+  <div class="score" id="score">確認クイズ 0 / 12 問正解</div>
+</nav>
+
+<main>
+<header class="intro">
+  <h1>見た目を「なんとなく」で決めない</h1>
+  <p>デザインには、理由を説明できるルールがあります。この教材では、スライダーやスイッチを動かして、ルールが効く様子を自分の目で確かめます。</p>
+  <p>各章は「ねらい → 操作 → 確認クイズ → 課題」の順に進みます。</p>
+  <div class="meta"><span>大学1年生向け</span><span>全4章＋歴史の別冊</span><span>1章あたり約30分</span></div>
+</header>
+
+<!-- ============ 1 ============ -->
+<section class="chap" id="layout">
+  <h2><span class="no">01</span>レイアウトの基本4原則</h2>
+  <div class="goal"><b>この章のねらい</b>近接・整列・反復・対比の4つを使って、散らかった紙面を整理できるようになる。</div>
+  <p class="lead">右のチラシは、情報は正しいのに読みにくい状態です。左のスイッチを一つずつ入れて、何が変わるかを観察してください。</p>
+  <div class="lab">
+    <div class="tag">実験1　チラシを直す</div>
+    <div class="cols">
+      <div class="ctrls">
+        <label class="check" for="k-p"><input type="checkbox" id="k-p"><span><b>近接</b>　関係の深い情報を近づける<small>グループ内は狭く、グループ間は広く。</small></span></label>
+        <label class="check" for="k-a"><input type="checkbox" id="k-a"><span><b>整列</b>　左端をそろえる<small>見えない縦線が一本通ります。</small></span></label>
+        <label class="check" for="k-r"><input type="checkbox" id="k-r"><span><b>反復</b>　同じ役割は同じ見た目にする<small>色・書体・サイズ・飾りを繰り返し、一貫性を出します。</small></span></label>
+        <label class="check" for="k-c"><input type="checkbox" id="k-c"><span><b>対比</b>　大きさと色に差をつける<small>メリハリをつけ、重要な情報を目立たせます。</small></span></label>
+        <div class="note" id="flyNote" aria-live="polite"></div>
+      </div>
+      <div class="stage">
+        <div class="flyer" id="flyer">
+          <div class="g">
+            <div class="f-title">夜の図書館で、星を見る会</div>
+            <div class="f-date">12月14日（土）18:30 開始</div>
+            <div class="f-place">本館3階 閲覧ホール</div>
+          </div>
+          <div class="g">
+            <div class="f-body">図書館の灯りを落として、冬の星座を観察します。望遠鏡の貸し出しもあります。</div>
+            <ul class="f-list">
+              <li>参加費は無料です</li>
+              <li>防寒具をご持参ください</li>
+              <li>雨天でも開催します</li>
+            </ul>
+          </div>
+          <div class="g"><div class="f-contact">申込み：図書館カウンター／内線 2210</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="tag">実験2　余白でグループをつくる</div>
+    <div class="cols">
+      <div class="ctrls">
+        <label for="gapIn"><span class="row"><span>グループ内の間隔</span><output id="gapInO">8px</output></span><input type="range" id="gapIn" min="0" max="40" value="8"></label>
+        <label for="gapOut"><span class="row"><span>グループ間の間隔</span><output id="gapOutO">8px</output></span><input type="range" id="gapOut" min="0" max="64" value="8"></label>
+        <div class="note" id="gapNote" aria-live="polite"></div>
+      </div>
+      <div class="stage"><div class="flyer" id="gapDemo" style="padding:18px;gap:8px">
+        <div class="g" style="gap:8px"><div class="f-body" style="color:#222!important;font-size:14px">【会場】本館3階 閲覧ホール</div><div class="f-body" style="color:#222!important;font-weight:400">エレベーターは正面入口の右手</div></div>
+        <div class="g" style="gap:8px"><div class="f-body" style="color:#222!important;font-size:14px">【持ち物】防寒具・筆記用具</div><div class="f-body" style="color:#222!important;font-weight:400">双眼鏡があればご持参ください</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="quiz" data-chap="layout"></div>
+  <div class="task"><b>課題 1</b>　身の回りの掲示物（学内の貼り紙など）を1枚撮影し、4原則のうち最も守れていないものを1つ選んでください。
+    <ol><li>撮影した写真を貼る</li><li>守れていない原則と、その箇所を一文で書く</li><li>直し方を、スイッチを入れる順番とあわせて書く</li></ol></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="chap" id="color">
+  <h2><span class="no">02</span>色の組み合わせと読みやすさ</h2>
+  <div class="goal"><b>この章のねらい</b>色相・彩度・明度の違いを説明し、配色の型と文字のコントラスト比を使って色を選べるようになる。</div>
+  <p class="lead">色は「好み」で選ぶと迷います。まず色を HSL（色相・彩度・明度）の3つの値に分け、型にしたがって組み合わせます。</p>
+  <div class="lab">
+    <div class="tag">実験3　配色の型を試す</div>
+    <div class="hsl3">
+      <div><b>色相（H）</b>色の種類です。赤・黄・緑・青・紫と、円を一周します。</div>
+      <div><b>彩度（S）</b>あざやかさです。0%で灰色、100%で最もあざやかになります。</div>
+      <div><b>明度（L）</b>明るさです。0%で黒、100%で白になります。</div>
+    </div>
+    <div class="cols">
+      <div class="ctrls">
+        <label for="h"><span class="row"><span>色相（色の種類）</span><output id="hO">210</output></span><input type="range" class="grad" id="h" min="0" max="360" value="210"><span class="hint">0°=赤 → 120°=緑 → 240°=青 → 360°で赤に戻る</span></label>
+        <label for="s"><span class="row"><span>彩度（あざやかさ）</span><output id="sO">70</output></span><input type="range" class="grad" id="s" min="0" max="100" value="70"><span class="hint">左へ動かすほど灰色に近づく</span></label>
+        <label for="l"><span class="row"><span>明度（明るさ）</span><output id="lO">45</output></span><input type="range" class="grad" id="l" min="10" max="90" value="45"><span class="hint">左へ動かすほど暗く、右へ動かすほど明るくなる</span></label>
+        <div class="seg" role="radiogroup" aria-label="配色の型">
+          <label><input type="radio" name="harm" value="comp" checked>補色</label>
+          <label><input type="radio" name="harm" value="ana">類似色</label>
+          <label><input type="radio" name="harm" value="tri">トライアド</label>
+          <label><input type="radio" name="harm" value="split">分裂補色</label>
+        </div>
+        <div class="note" id="harmNote"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="wheelRow"><div class="wheel" id="wheel" aria-label="色相環。選んだ色相の位置を丸印で示す"></div><div class="wlegend" id="wlegend"></div></div>
+        <div class="sw" id="sw" aria-label="配色サンプル"></div>
+        <div class="mock" id="mock">
+          <div class="m-bar" id="mBar">星を見る会</div>
+          <div class="m-body" id="mBody">
+            <div class="m-card" id="mCard">夜の図書館で、冬の星座を観察します。</div>
+            <button class="m-btn" id="mBtn" type="button">申し込む</button>
+          </div>
+        </div>
+        <div class="note" style="min-height:0">上の画面は「ベース＝広い面 / 型の色＝ボタン」の使い分けです。広い面に使う色が全体の約7割、補助が約2割、アクセントは約1割に収まると、まとまって見えます。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="tag">実験4　文字と背景のコントラスト比</div>
+    <div class="cols">
+      <div class="ctrls">
+        <div class="cpick">
+          <label for="fg">文字色 <input type="color" id="fg" value="#8a94a8"></label>
+          <label for="bg2">背景色 <input type="color" id="bg2" value="#ffffff"></label>
+        </div>
+        <div class="seg" aria-label="サンプル">
+          <button type="button" class="ub same" data-fg="#8a94a8" data-bg="#ffffff" style="height:36px">薄いグレー</button>
+          <button type="button" class="ub same" data-fg="#1c2233" data-bg="#ffffff" style="height:36px">濃い紺</button>
+          <button type="button" class="ub same" data-fg="#ffffff" data-bg="#f2a900" style="height:36px">白と黄</button>
+          <button type="button" class="ub same" data-fg="#ffffff" data-bg="#d9421f" style="height:36px">白と朱</button>
+        </div>
+        <div class="ratio" id="ratio">—</div>
+        <div class="badges" id="badges"></div>
+        <div class="note" id="ratioNote"></div>
+        <details class="wcag" open>
+          <summary>WCAG 2.1 とは？</summary>
+          <p>WCAG（Web Content Accessibility Guidelines）は、Webを、色覚の違いや弱視、運動に障害のある人を含む、できるだけ多くの人が使えるようにするためのガイドラインです。W3C という標準化団体が定めています（現在公開されている2.1は、2025年5月6日付の版です）。日本の規格 JIS X 8341-3:2016 は、WCAG 2.0（ISO/IEC 40500:2012）に対応しています。</p>
+          <p>内容は「知覚できる・操作できる・理解できる・堅牢である」の4つの原則に分かれ、それぞれに具体的な達成基準があります。基準には A・AA・AAA の3段階があり、実務では AA を目標にすることが多いです。</p>
+          <table>
+            <tr><th>達成基準</th><th>レベル</th><th>内容</th></tr>
+            <tr><td>1.4.3 コントラスト（最低限）</td><td>AA</td><td>文字と背景の比は 4.5:1 以上。大きな文字（18pt以上、または太字14pt以上）は 3:1 以上</td></tr>
+            <tr><td>1.4.6 コントラスト（強化）</td><td>AAA</td><td>通常の文字で 7:1 以上</td></tr>
+            <tr><td>1.4.11 非テキストのコントラスト</td><td>AA</td><td>ボタンの枠やアイコンなどは背景と 3:1 以上（2.1 で追加）</td></tr>
+            <tr><td>2.5.5 ターゲットのサイズ</td><td>AAA</td><td>タップ対象は 44×44 CSSピクセル以上（実験7の目安）</td></tr>
+          </table>
+          <p>この実験の判定は 1.4.3 にあたります。基準値は四捨五入しない決まりで、4.499:1 は 4.5:1 を満たしません。</p>
+        </details>
+      </div>
+      <div class="cprev" id="cprev">
+        <div class="big">夜の図書館で、星を見る会</div>
+        <p style="font-size:16px">本文サイズ（16px）：参加費は無料です。防寒具をご持参ください。</p>
+        <p style="font-size:12px">小さな注記（12px）：雨天でも開催します。</p>
+      </div>
+    </div>
+  </div>
+<div class="lab">
+    <div class="tag">実験　同じ色が違って見える</div>
+    <div class="cols">
+      <div class="ctrls">
+        <label for="ab1"><span class="row"><span>左の背景の明度</span><output id="ab1O"></output></span><input type="range" id="ab1" min="0" max="100" value="15"></label>
+        <label for="ab2"><span class="row"><span>右の背景の明度</span><output id="ab2O"></output></span><input type="range" id="ab2" min="0" max="100" value="85"></label>
+        <label for="abc"><span class="row"><span>中央の四角の明度（左右共通）</span><output id="abcO"></output></span><input type="range" id="abc" min="0" max="100" value="50"></label>
+        <div class="note" id="abNote" aria-live="polite"></div>
+      </div>
+      <div class="ab" aria-label="同じ色の四角を2つの背景に置いた図"><div class="abp" id="abL"><div class="abi" id="abLi"></div></div><div class="abp" id="abR"><div class="abi" id="abRi"></div></div></div>
+    </div>
+  </div>
+  <div class="quiz" data-chap="color"></div>
+  <div class="task"><b>課題 2</b>　好きなアプリかサイトを1つ選び、使われている色を3色に絞って抜き出してください。
+    <ol><li>ベース・補助・アクセントのどれに当たるかを書く</li><li>本文の文字色と背景色のコントラスト比を、実験4で測って記録する</li><li>4.5 未満だった場合は、色をどう変えると基準を満たすかを書く</li></ol></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="chap" id="type">
+  <h2><span class="no">03</span>文字を読みやすく組む</h2>
+  <div class="goal"><b>この章のねらい</b>書体・サイズ・行間・行長の4つを調整して、長い文章を読みやすく組めるようになる。</div>
+  <p class="lead">日本語の本文は、1行が約35〜45文字、行間が文字サイズの1.7〜2倍のとき読みやすいとされます。数値を動かして、自分の目で境目を探してみましょう。</p>
+  <div class="lab">
+    <div class="tag">実験5　本文を組む</div>
+    <div class="cols">
+      <div class="ctrls">
+        <label for="ff">書体
+          <select id="ff">
+            <option value="'Zen Kaku Gothic New',sans-serif">ゴシック（Zen Kaku Gothic New）</option>
+            <option value="'BIZ UDPGothic',sans-serif">UDゴシック（BIZ UDPゴシック）</option>
+            <option value="'Zen Maru Gothic',sans-serif">丸ゴシック（Zen Maru Gothic）</option>
+            <option value="'Noto Serif JP',serif">明朝（Noto Serif JP）</option>
+            <option value="'Shippori Mincho',serif">明朝（しっぽり明朝）</option>
+          </select></label>
+        <label for="fs"><span class="row"><span>文字サイズ</span><output id="fsO">16px</output></span><input type="range" id="fs" min="10" max="28" value="16"></label>
+        <label for="lh"><span class="row"><span>行間（文字サイズの倍率）</span><output id="lhO">1.0</output></span><input type="range" id="lh" min="1" max="2.4" step="0.05" value="1"></label>
+        <label for="ml"><span class="row"><span>1行の文字数</span><output id="mlO">70字</output></span><input type="range" id="ml" min="12" max="80" value="70"></label>
+        <label for="ls"><span class="row"><span>字間（em）</span><output id="lsO">0</output></span><input type="range" id="ls" min="-0.05" max="0.3" step="0.01" value="0"></label>
+        <div class="note" id="typeNote" aria-live="polite"></div>
+        <button type="button" class="ub same" id="typeGood" style="height:40px">読みやすい目安にそろえる</button>
+      </div>
+      <div class="tprev" id="tprev">
+        <div class="t-in" id="tin">
+          <h4>星を見る会について</h4>
+          <p>図書館の灯りを落として、冬の星座を観察します。当日は司書が天体の話をしたあと、屋上へ移動して望遠鏡をのぞきます。望遠鏡は貸し出し用を10台用意しています。気温が下がるため、防寒具をご持参ください。雨や雪の日は、閲覧ホールでプラネタリウムの映像を上映します。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+<div class="quiz" data-chap="type"></div>
+  <div class="task"><b>課題 3</b>　自分の履修科目のシラバスから、200字ほどの本文を1つ選んで組み直してください。
+    <ol><li>元の書体・サイズ・行間・行長を記録する</li><li>実験5の目安にそろえた値を書く</li><li>変えた前後で、読むのにかかる時間を比べて感想を書く</li></ol></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="chap" id="ui">
+  <h2><span class="no">04</span>Web / UI の基本</h2>
+  <div class="goal"><b>この章のねらい</b>ボタンの優先度・押せる大きさ・エラーメッセージの3点を、画面の目的から決められるようになる。</div>
+  <p class="lead">UI は「見た目」より「迷わせないこと」が仕事です。画面ごとに、いちばんしてほしい操作を一つ決めます。</p>
+  <div class="lab">
+    <div class="tag">実験6　ボタンの優先度</div>
+    <div class="cols">
+      <div class="ctrls">
+        <div class="seg" role="radiogroup" aria-label="ボタンの見せ方">
+          <label><input type="radio" name="btn" value="same" checked>すべて同じ見た目</label>
+          <label><input type="radio" name="btn" value="tier">優先度をつける</label>
+        </div>
+        <div class="note" id="btnNote"></div>
+      </div>
+      <div class="demo">
+        <p style="font-weight:700">観察会に申し込みますか？</p>
+        <div class="bar" id="btnBar">
+          <button type="button" class="ub same" style="height:44px">申し込む</button>
+          <button type="button" class="ub same" style="height:44px">あとで決める</button>
+          <button type="button" class="ub same" style="height:44px">申し込まない</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="tag">実験7　押せる大きさ</div>
+    <div class="cols">
+      <div class="ctrls">
+        <label for="th"><span class="row"><span>ボタンの高さ</span><output id="thO">24px</output></span><input type="range" id="th" min="16" max="64" value="24"></label>
+        <div class="note" id="thNote" aria-live="polite"></div>
+      </div>
+      <div class="demo">
+        <div class="bar"><button type="button" class="ub pri ghost" id="tbtn" style="height:24px;padding:0 14px;font-size:13px">送信</button><span style="font-size:13px;color:var(--muted)">点線の範囲が実際に押せる領域です</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="tag">実験8　エラーメッセージ</div>
+    <div class="cols">
+      <div class="ctrls">
+        <div class="seg" role="radiogroup" aria-label="メッセージの書き方">
+          <label><input type="radio" name="em" value="bad" checked>入力が不正です</label>
+          <label><input type="radio" name="em" value="good">理由と直し方を書く</label>
+        </div>
+        <div class="note">メールアドレス欄に「abc」と入力して、送信を押してください。</div>
+      </div>
+      <form class="demo" id="form" novalidate>
+        <div class="field">
+          <label for="mail" style="font-size:14px;font-weight:700">メールアドレス</label>
+          <input type="email" id="mail" placeholder="例：hoshi@example.jp" autocomplete="off">
+          <div class="msg" id="mmsg" role="alert"></div>
+        </div>
+        <button type="submit" class="ub pri" style="height:44px;align-self:flex-start">送信</button>
+      </form>
+    </div>
+  </div>
+  <div class="quiz" data-chap="ui"></div>
+  <div class="task"><b>課題 4</b>　大学の履修登録画面や学内ポータルから、改善したい画面を1つ選んでください。
+    <ol><li>その画面で、利用者にしてほしい操作を一つ書く</li><li>ボタンの優先度・押せる大きさ・メッセージのうち、直す点を一つ選ぶ</li><li>直した案を手書きかスクリーンショットで示す</li></ol></div>
+</section>
+
+<!-- ============ 歴史編 ============ -->
+<section class="chap" id="history">
+  <h2><span class="no">別冊</span>デザインの歴史</h2>
+  <p class="lead">1〜4章は、いま使えるルールの章でした。この別冊では、そのルールがいつ、だれによって、どんな道具のもとで生まれたかをたどります。年表のタブを切り替えて読み、出典のリンクで確かめてください。</p>
+  <h3 class="hsub">はじめに　全体の流れ：産業革命からバウハウスまで</h3>
+  <p class="lead">個別の分野に入る前に、デザインがどんな社会の変化の中で育ってきたかを、大きくつかみます。</p>
+  <div class="lab"><div class="tag">歴史でたどる　デザインの誕生からバウハウスまで</div><div class="hist" data-chap="flow"></div></div>
+  <h3 class="hsub">A　レイアウト：4原則はどこから来たか</h3>
+  <p class="lead">第1章の近接・整列・反復・対比につながる流れです。</p>
+  <div class="lab"><div class="tag">歴史でたどる　4原則はどこから来たか</div><div class="hist" data-chap="layout"></div></div>
+<div class="lab">
+    <div class="tag">体験　同じ内容を3つの流儀で組む</div>
+    <div class="cols">
+      <div class="ctrls">
+        <div class="seg" role="radiogroup" aria-label="組み方の流儀">
+          <label><input type="radio" name="pz" value="s1" checked>〜1920年代　左右対称</label>
+          <label><input type="radio" name="pz" value="s2">1928年　新しいタイポグラフィ</label>
+          <label><input type="radio" name="pz" value="s3">1950年代　グリッド</label>
+        </div>
+        <div class="note" id="pzNote" aria-live="polite"></div>
+        <div class="note" style="min-height:0">右のポスターは、各時代の考え方を説明するために作った例で、実在の作品ではありません。</div>
+      </div>
+      <div class="stage"><div class="pz s1" id="pz">
+        <div class="pz-grid"><i></i><i></i><i></i><i></i></div>
+        <div class="pz-t">夜の図書館で、星を見る会</div>
+        <div class="pz-s">12月14日（土）18:30</div>
+        <div class="pz-b">図書館の灯りを落として、冬の星座を観察します。望遠鏡の貸し出しもあります。</div>
+        <div class="pz-i">本館3階 閲覧ホール／参加費無料</div>
+      </div></div>
+    </div>
+  </div>
+  <h3 class="hsub">B　色彩：色の理論はどう育ったか</h3>
+  <p class="lead">第2章の色相環やコントラスト、色の見え方につながる流れです。</p>
+  <div class="lab"><div class="tag">歴史でたどる　色の理論はどう育ったか</div><div class="hist" data-chap="color"></div></div>
+  <h3 class="hsub">C　タイポグラフィ：文字を組む道具の変化</h3>
+  <p class="lead">第3章の本文の組み方につながる流れです。</p>
+  <div class="lab"><div class="tag">歴史でたどる　活字から画面へ、文字を組む道具の変化</div><div class="hist" data-chap="type"></div></div>
+  <h3 class="hsub">D　Web / UI：画面操作はどう作られたか</h3>
+  <p class="lead">第4章のボタンや押せる大きさにつながる流れです。</p>
+  <div class="lab"><div class="tag">歴史でたどる　画面操作はどう作られたか</div><div class="hist" data-chap="ui"></div></div>
+<div class="lab">
+    <div class="tag">体験　机の上に見立てる</div>
+    <div class="cols">
+      <div class="ctrls"><div class="note" id="deskNote" style="min-height:0">アイコンをクリックすると、ウィンドウが開きます。</div></div>
+      <div class="desk" id="desk">
+        <button type="button" class="ico" data-k="folder" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 10h13l3 4h18v20H3z" fill="currentColor" opacity=".85"/></svg>フォルダ</button>
+        <button type="button" class="ico" data-k="doc" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="3" width="24" height="34" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M13 13h14M13 19h14M13 25h9" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>書類</button>
+        <button type="button" class="ico" data-k="trash" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 11h22l-2 25H11z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M6 11h28M15 11V6h10v5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>ごみ箱</button>
+        <div class="win" id="win" hidden role="dialog" aria-label="ウィンドウ"><div class="wt"><span id="winT"></span><button type="button" id="winX" aria-label="閉じる">×</button></div><div class="wb" id="winB"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="quiz" data-chap="hist"></div>
+</section>
+
+<section class="chap" id="final">
+  <h2><span class="no">最終</span>自分のホームページをつくる</h2>
+  <p class="lead">4章で学んだ内容を使い、1ページの自己紹介サイトを設計します。コードを書く前に、次の項目を紙に書き出してください。</p>
+  <div class="task"><b>設計シート</b>
+    <ol>
+      <li>誰に何を伝えるページか（一文）</li>
+      <li>情報をグループに分け、グループごとの見出しを決める（近接）</li>
+      <li>配色：ベース・補助・アクセントの3色と、本文のコントラスト比</li>
+      <li>書体・本文サイズ・行間・1行の文字数</li>
+      <li>訪問者にしてほしい操作を一つ決め、そのボタンを最も目立たせる</li>
+    </ol></div>
+  <footer>
+    <p>クイズの正解数はこのページを開いている間だけ数えます。歴史の記述は、別冊の各年表の項目に載せた出典をもとに、要点を言い換えてまとめたものです。</p>
+  </footer>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+
+  /* ---------- 1 flyer ---------- */
+  var fly=$('flyer');
+  var notes={
+    p:'<b>近接</b>：情報が3つの塊に分かれました。塊の中は近く、塊の間は離れているので、いくつの話題があるかが一目で分かります。',
+    a:'<b>整列</b>：中央・右・左がばらばらだった文字が、左端の一本の線にそろいました。迷ったら、基本は左揃えにします。',
+    c:'<b>対比</b>：題名だけが大きく太くなり、最初に読む場所が決まりました。他の文字は同じ程度に抑えています。',
+    r:'<b>反復</b>：3つの項目が同じ色・太さ・飾りになり、「同じ種類の情報」だと分かります。'
+  };
+  var order=[];
+  ['p','a','r','c'].forEach(function(k){
+    $('k-'+k).addEventListener('change',function(e){
+      fly.classList.toggle(k,e.target.checked);
+      order=order.filter(function(x){return x!==k});
+      if(e.target.checked)order.push(k);
+      var last=order[order.length-1];
+      $('flyNote').innerHTML=last?notes[last]:'スイッチを入れると、ここに観察のポイントが出ます。';
+    });
+  });
+  $('flyNote').innerHTML='スイッチを入れると、ここに観察のポイントが出ます。';
+
+  var gi=$('gapIn'),go=$('gapOut'),gd=$('gapDemo');
+  function gap(){
+    var a=+gi.value,b=+go.value;
+    $('gapInO').textContent=a+'px';$('gapOutO').textContent=b+'px';
+    gd.style.gap=b+'px';
+    gd.querySelectorAll('.g').forEach(function(g){g.style.gap=a+'px'});
+    var m;
+    if(b>a*2&&b-a>=8)m='<span class="good">グループが分かれて見えます。</span>外側の間隔が内側の2倍以上あります。';
+    else if(Math.abs(a-b)<=4)m='<span class="bad">全部が同じ間隔で、4行が1つの塊に見えます。</span>外側のスライダーを大きくしてみましょう。';
+    else if(a>b)m='<span class="bad">内側のほうが広く、組み合わせが逆に見えます。</span>';
+    else m='外側をもう少し広げると、塊の境目がはっきりします。';
+    $('gapNote').innerHTML=m;
+  }
+  gi.addEventListener('input',gap);go.addEventListener('input',gap);gap();
+
+  /* ---------- 2 color ---------- */
+  function hsl(h,s,l){h=((h%360)+360)%360;return 'hsl('+h+','+s+'%,'+l+'%)'}
+  function hex(h,s,l){
+    h=((h%360)+360)%360;s/=100;l/=100;
+    var a=s*Math.min(l,1-l);
+    function f(n){var k=(n+h/30)%12;var c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')}
+    return '#'+f(0)+f(8)+f(4);
+  }
+  function lum(h){
+    var v=[1,3,5].map(function(i){var c=parseInt(h.substr(i,2),16)/255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)});
+    return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];
+  }
+  function ratio(a,b){var x=lum(a),y=lum(b);var hi=Math.max(x,y),lo=Math.min(x,y);return (hi+0.05)/(lo+0.05)}
+  function textOn(hx){return lum(hx)>0.35?'#1c2233':'#ffffff'}
+  var H=$('h'),S=$('s'),L=$('l');
+  var harmText={
+    comp:'<b>補色</b>：色相環の真正面の色。強く目立つので、ボタンなどの小さな面に向きます。',
+    ana:'<b>類似色</b>：となり合う色。やわらかくまとまり、広い面に向きます。',
+    tri:'<b>トライアド</b>：120°ずつ離れた3色。にぎやかになるので、2色は彩度を下げると落ち着きます。',
+    split:'<b>分裂補色</b>：補色の両どなり。補色より穏やかに、差をつけられます。'
+  };
+  function color(){
+    var h=+H.value,s=+S.value,l=+L.value;
+    function hueName(x){x=((x%360)+360)%360;var t=[[15,'赤'],[45,'橙'],[75,'黄'],[105,'黄緑'],[150,'緑'],[195,'青緑'],[255,'青'],[285,'青紫'],[315,'紫'],[345,'赤紫'],[361,'赤']];for(var i=0;i<t.length;i++)if(x<t[i][0])return t[i][1];return '赤'}
+    $('hO').textContent=h+'°（'+hueName(h)+'系）';$('sO').textContent=s+'%';$('lO').textContent=l+'%';
+    H.style.setProperty('--g','linear-gradient(to right,hsl(0,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),hsl(360,100%,50%))');
+    S.style.setProperty('--g','linear-gradient(to right,hsl('+h+',0%,'+l+'%),hsl('+h+',100%,'+l+'%))');
+    L.style.setProperty('--g','linear-gradient(to right,hsl('+h+','+s+'%,10%),hsl('+h+','+s+'%,50%),hsl('+h+','+s+'%,90%))');
+    var m=document.querySelector('input[name=harm]:checked').value;
+    var hs=[h];
+    if(m==='comp')hs.push(h+180);
+    if(m==='ana'){hs.unshift(h-30);hs.push(h+30)}
+    if(m==='tri'){hs.push(h+120);hs.push(h+240)}
+    if(m==='split'){hs.push(h+150);hs.push(h+210)}
+    var sw=$('sw');sw.innerHTML='';
+    var baseIdx=(m==='ana')?1:0;
+    var wheel=$('wheel');wheel.querySelectorAll('.wmark').forEach(function(n){n.remove()});
+    var leg=[];
+    hs.forEach(function(x,i){
+      var hx=hex(x,s,l);var d=document.createElement('div');
+      var hh=((Math.round(x)%360)+360)%360;
+      var off=(((Math.round(x-h))%360)+360)%360;
+      var role=i===baseIdx?'ベース':(off>180?'ベース−'+(360-off)+'°':'ベース＋'+off+'°');
+      d.style.background=hx;d.style.color=textOn(hx);
+      d.innerHTML='<span><b>'+role+'</b><br>'+hx+'<br>'+hh+'°（'+hueName(hh)+'系）</span>';sw.appendChild(d);
+      var a=hh*Math.PI/180;var mk=document.createElement('div');mk.className='wmark'+(i===baseIdx?' base':'');
+      mk.style.left=(75+58*Math.sin(a))+'px';mk.style.top=(75-58*Math.cos(a))+'px';mk.style.background=hx;wheel.appendChild(mk);
+      leg.push('<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+hx+';border:1px solid #1c2233;vertical-align:-1px"></span> '+role+'：'+hh+'°');
+    });
+    $('wlegend').innerHTML='円の<b>上が赤（0°）</b>で、右回りに黄・緑・青・紫と進みます。丸印は選んだ色の位置です。<br>'+leg.join('<br>');
+    $('harmNote').innerHTML=harmText[m];
+    var base=hex(h,s,l);
+    var acc=hex(m==='ana'?h+30:(m==='tri'?h+120:(m==='split'?h+150:h+180)),Math.max(s,60),52);
+    $('mock').style.background=hex(h,Math.min(s,25),95);
+    $('mBar').style.background=base;$('mBar').style.color=textOn(base);
+    $('mCard').style.background=hex(h,Math.min(s,40),88);$('mCard').style.color='#1c2233';
+    $('mBtn').style.background=acc;$('mBtn').style.color=textOn(acc);
+  }
+  [H,S,L].forEach(function(e){e.addEventListener('input',color)});
+  document.querySelectorAll('input[name=harm]').forEach(function(e){e.addEventListener('change',color)});
+  color();
+
+  var fg=$('fg'),bg2=$('bg2');
+  function contrast(){
+    var r=ratio(fg.value,bg2.value);
+    var p=$('cprev');p.style.background=bg2.value;p.style.color=fg.value;
+    $('ratio').textContent=r.toFixed(2)+' : 1';
+    function b(t,ok){return '<span class="badge '+(ok?'y':'n')+'">'+t+(ok?' 合格':' 不合格')+'</span>'}
+    $('badges').innerHTML=b('本文 AA（4.5以上）',r>=4.5)+b('大きな文字 AA（3以上）',r>=3)+b('本文 AAA（7以上）',r>=7);
+    var n;
+    if(r>=7)n='<span class="good">とても読みやすい組み合わせです。</span>';
+    else if(r>=4.5)n='<span class="good">本文に使える基準を満たしています。</span>';
+    else if(r>=3)n='<span class="bad">題名など大きな文字だけ使えます。</span>本文や12pxの注記には足りません。';
+    else n='<span class="bad">低すぎます。</span>画面が明るい屋外や、視力の弱い人には読めません。';
+    $('ratioNote').innerHTML=n+'<br>基準はウェブ標準（WCAG、日本では JIS X 8341-3）のものです。解説：<a href="https://web.dev/articles/color-and-contrast-accessibility?hl=ja">色とコントラストのユーザー補助（日本語）</a>、<a href="https://www.mod.go.jp/j/info/accessibility/2022/7/1.4.3.html">JIS X 8341-3 の達成基準 1.4.3（日本語）</a>';
+  }
+  fg.addEventListener('input',contrast);bg2.addEventListener('input',contrast);
+  document.querySelectorAll('[data-fg]').forEach(function(btn){
+    btn.addEventListener('click',function(){fg.value=btn.dataset.fg;bg2.value=btn.dataset.bg;contrast()});
+  });
+  contrast();
+
+  /* ---------- 3 type ---------- */
+  var ff=$('ff'),fs=$('fs'),lh=$('lh'),ml=$('ml'),ls=$('ls'),tin=$('tin');
+  function typo(){
+    var size=+fs.value,line=+lh.value,n=+ml.value,sp=+ls.value;
+    $('fsO').textContent=size+'px';$('lhO').textContent=line.toFixed(2);$('mlO').textContent=n+'字';$('lsO').textContent=sp.toFixed(2);
+    tin.style.fontFamily=ff.value;tin.style.fontSize=size+'px';tin.style.lineHeight=line;
+    tin.style.width=(n*(1+sp))+'em';tin.style.letterSpacing=sp+'em';
+    var w=[];
+    if(size<14)w.push('<span class="bad">文字サイズが小さめです。</span>画面の本文は14〜18pxが目安です。');
+    if(line<1.5)w.push('<span class="bad">行間が詰まっています。</span>日本語の本文は1.7〜2.0倍が読みやすい範囲です。');
+    else if(line>2.1)w.push('<span class="bad">行間が空きすぎて、行がばらけて見えます。</span>');
+    if(n>45)w.push('<span class="bad">1行が長く、次の行の頭を探しにくくなります。</span>35〜45字が目安です。');
+    else if(n<20)w.push('<span class="bad">1行が短く、読みが細切れになります。</span>');
+    if(sp>0.12)w.push('<span class="bad">字間が広く、単語のまとまりが崩れています。</span>');
+    $('typeNote').innerHTML=w.length?w.join('<br>'):'<span class="good">本文として読みやすい範囲に入っています。</span>';
+  }
+  [ff,fs,lh,ml,ls].forEach(function(e){e.addEventListener('input',typo)});
+  $('typeGood').addEventListener('click',function(){fs.value=16;lh.value=1.8;ml.value=40;ls.value=0.02;typo()});
+  typo();
+
+  /* ---------- 4 ui ---------- */
+  var btns=document.querySelectorAll('#btnBar .ub');
+  var tiers=['pri','sec','ter'];
+  document.querySelectorAll('input[name=btn]').forEach(function(r){
+    r.addEventListener('change',function(){
+      var t=document.querySelector('input[name=btn]:checked').value==='tier';
+      btns.forEach(function(b,i){b.className='ub '+(t?tiers[i]:'same')});
+      $('btnNote').innerHTML=t?'<b>優先度あり</b>：塗りつぶしは1つだけ。いちばんしてほしい操作が最初に目に入り、迷いません。':'<b>すべて同じ</b>：どれを押すべきか、文字を読むまで分かりません。';
+    });
+  });
+  $('btnNote').innerHTML='<b>すべて同じ</b>：どれを押すべきか、文字を読むまで分かりません。';
+
+  var th=$('th'),tb=$('tbtn');
+  function tap(){
+    var v=+th.value;$('thO').textContent=v+'px';tb.style.height=v+'px';
+    $('thNote').innerHTML=v>=44?'<span class="good">44px 以上あります。</span>指で押しても外しにくい大きさです。':(v>=32?'<span class="bad">少し小さめです。</span>マウスなら押せますが、スマホでは押し間違いが出ます。':'<span class="bad">小さすぎます。</span>指の先より小さく、隣の要素を押してしまいます。');
+    $('thNote').innerHTML+='<br>目安は iOS で 44pt、Android で 48dp です。解説：<a href="https://web.dev/articles/accessible-tap-targets?hl=ja">タップ ターゲットのユーザー補助機能（日本語）</a>、<a href="https://developer.apple.com/design/tips">Apple Developer（英語）</a>';
+  }
+  th.addEventListener('input',tap);tap();
+
+  $('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=$('mail').value.trim();var m=document.querySelector('input[name=em]:checked').value;
+    var box=$('mmsg');
+    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){box.className='msg good';box.textContent='送信できます。';$('mail').style.borderColor='var(--ok)';return}
+    $('mail').style.borderColor='var(--warn)';box.className='msg bad';
+    box.textContent=m==='bad'?'入力が不正です。':(v?'「@」と「.」を含む形で入力してください。例：hoshi@example.jp':'メールアドレスが空です。受付完了の連絡に使うため、入力してください。');
+  });
+
+  /* ---------- quiz ---------- */
+
+  /* ---------- history ---------- */
+  var HIST={
+    flow:[
+      {y:'18世紀後半',t:'産業革命',b:'イギリスで産業革命が起こり、機械による大量生産が始まります。工業化が進むと、「大量生産に適した形とは何か」「標準化と美しさは両立できるのか」といった問いが生まれました。',c:'デザインの歴史は、技術や社会の変化に答える形で進んできました。',s:[['歴史から知るデザイン（前編）（日本語。req inc。産業革命の記述）','https://req-inc.com/news-blog/whats-design-vol-2-%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AE%E6%AD%B4%E5%8F%B2%EF%BC%88%E5%89%8D%E7%B7%A8%EF%BC%89'],['ざっくり解説「デザインの歴史」（日本語。MONOist。動画シリーズの紹介記事）','https://monoist.itmedia.co.jp/mn/spv/2601/06/news003.html']]},
+      {y:'19世紀後半',t:'アーツ・アンド・クラフツ運動',b:'ウィリアム・モリス（1834〜1896）らが、職人の手仕事を重視するアーツ・アンド・クラフツ運動を進めます。',c:'機械の時代に、手仕事の価値を見直す動きも起きていました。',s:[['歴史から知るデザイン（前編）（日本語。req inc。モリスとアーツ・アンド・クラフツ運動の記述）','https://req-inc.com/news-blog/whats-design-vol-2-%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AE%E6%AD%B4%E5%8F%B2%EF%BC%88%E5%89%8D%E7%B7%A8%EF%BC%89']]},
+      {y:'1908',t:'アメリカとT型フォード',b:'アメリカでは1900年ごろにデトロイトで自動車工業が興り、1908年にT型フォードの販売が始まります。',c:'アメリカでも、イギリスの産業革命の流れが受け入れられました。',s:[['歴史から知るデザイン（中編）（日本語。req inc。デトロイトとT型フォードの記述）','https://req-inc.com/news-blog/whats-design-vol-3-%e3%83%87%e3%82%b6%e3%82%a4%e3%83%b3%e3%81%ae%e6%ad%b4%e5%8f%b2%ef%bc%88%e4%b8%ad%e7%b7%a8%ef%bc%89']]},
+      {y:'1909',t:'AEGタービン工場とドイツ工作連盟',b:'ベルリンのAEGタービン工場は、ドイツ工作連盟の規格化の文脈で紹介される建物です。ドイツ工作連盟では、装飾よりも合理性や再現性を重視する考え方が形づくられていきました。',c:'実験1のように、飾りを足す前に整理する考え方に近いものです。',s:[['歴史から知るデザイン（前編）（日本語。req inc。AEGタービン工場の記述）','https://req-inc.com/news-blog/whats-design-vol-2-%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AE%E6%AD%B4%E5%8F%B2%EF%BC%88%E5%89%8D%E7%B7%A8%EF%BC%89'],['ざっくり解説「デザインの歴史」（日本語。MONOist。動画シリーズの紹介記事）','https://monoist.itmedia.co.jp/mn/spv/2601/06/news003.html']]},
+      {y:'1919',t:'バウハウスの創設',b:'ワイマールに総合造形学校としてバウハウスが設立され、ヴァルター・グロピウスが初代校長を務めました。建築を基礎に、絵画・彫刻・グラフィックデザインなどを再び一つにまとめる理念を掲げ、1923年のテーマは「芸術と技術―新しい統一」でした。',c:'美や制作の方法論を、学校の教育として体系化しました。',s:[['歴史から知るデザイン（前編）（日本語。req inc。創設と1923年のテーマの記述）','https://req-inc.com/news-blog/whats-design-vol-2-%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AE%E6%AD%B4%E5%8F%B2%EF%BC%88%E5%89%8D%E7%B7%A8%EF%BC%89']]},
+      {y:'1933',t:'バウハウスの解散',b:'経済状況の悪化とナチスの弾圧により、バウハウスは1933年に解散します。開校期間は約14年でした。卒業生は世界各地で活躍し、あとのデザインに大きな影響を与えました。',c:'次の項目のアメリカへの亡命につながります。',s:[['歴史から知るデザイン（前編）（日本語。req inc。解散の記述）','https://req-inc.com/news-blog/whats-design-vol-2-%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AE%E6%AD%B4%E5%8F%B2%EF%BC%88%E5%89%8D%E7%B7%A8%EF%BC%89']]},
+      {y:'1937',t:'ニュー・バウハウス',b:'1930年代にナチスが台頭すると、バウハウスの人々はアメリカへ亡命します。1937年にはシカゴに「ニュー・バウハウス」が設立されました。',c:'バウハウスの人々の活動の場が、アメリカにも広がりました。',s:[['歴史から知るデザイン（中編）（日本語。req inc。亡命とニュー・バウハウスの記述）','https://req-inc.com/news-blog/whats-design-vol-3-%e3%83%87%e3%82%b6%e3%82%a4%e3%83%b3%e3%81%ae%e6%ad%b4%e5%8f%b2%ef%bc%88%e4%b8%ad%e7%b7%a8%ef%bc%89']]}
+    ],
+    layout:[
+      {y:'1923',t:'ワイマールのバウハウス展',b:'ドイツのタイポグラファ、ヤン・チヒョルトがワイマールのバウハウス展を訪れます。同じ1923年のバウハウスのカタログで、モホリ＝ナジが「新しいタイポグラフィ」という言葉を最初に使ったと、Cooper Hewitt の解説は伝えています。',c:'この言葉が、のちの1928年の著書『新しいタイポグラフィ』の題名につながります。',s:[['ヤン・チヒョルト 自らのマニフェストを否定した男（日本語）','https://blakecrosley.com/ja/blog/design-philosophy-jan-tschichold'],['ヤン・チヒョルトとモダン・タイポグラフィ（日本語・PDF。鈴木佳子）','https://ir.library.osaka-u.ac.jp/repo/ouka/all/52909/jjsd34_101.pdf'],['Cooper Hewitt「Jan Tschichold」（英語。1923年のカタログの記述）','https://collection.cooperhewitt.org/people/2318796125/bio']]},
+      {y:'1925〜28',t:'非対称の組み方を広める',b:'チヒョルトは1925年に雑誌の特集「elementare typographie」を、1928年に『新しいタイポグラフィ』を出します。飾りを省き、読みやすい書体と少ない文字サイズで、非対称に組む方法を印刷業界に伝えました。',c:'実験1の「整列」と「対比」にあたる考え方です。',s:[['ヤン・チヒョルト 自らのマニフェストを否定した男（日本語）','https://blakecrosley.com/ja/blog/design-philosophy-jan-tschichold'],['書評『アシンメトリック・タイポグラフィー』（日本語・PDF。宮島久雄。1928年の『新しいタイポグラフィ』と非対称組版に言及）','https://ir.library.osaka-u.ac.jp/repo/ouka/all/52543/jjsd09_091.pdf'],['Britannica「Jan Tschichold」（英語。1925年の特集号の記述）','https://www.britannica.com/print/article/607663']]},
+      {y:'スイス亡命後',t:'チヒョルト自身の見直し',b:'スイスに逃れたチヒョルトは、モダン・タイポグラフィの絶対的な規則はファシズムに近すぎると考え、より伝統的な書体とレイアウトを使うようになった、とBritannicaは説明しています。1947〜49年にはロンドンでペンギン・ブックスのタイポグラフィ・デザイナーを務め、500点以上の扉ページを設計しました。',c:'原則はいつでも正解ではなく、用途に合わせて使い分けるものです。',s:[['書評『アシンメトリック・タイポグラフィー』（日本語・PDF。1935年刊の原著を扱う）','https://ir.library.osaka-u.ac.jp/repo/ouka/all/52543/jjsd09_091.pdf'],['ヤン・チヒョルト 自らのマニフェストを否定した男（日本語。ペンギン・ブックスの記述）','https://blakecrosley.com/ja/blog/design-philosophy-jan-tschichold'],['Britannica「Jan Tschichold」（英語。スイス亡命後の変化とペンギン・ブックスの記述）','https://www.britannica.com/print/article/607663']]},
+      {y:'1950年代',t:'スイス・スタイルとグリッド',b:'スイスで、紙面を格子（グリッド）に分けて要素を置く方法が発展します。1957年には、ヘルベチカがミーディンガーとホフマンによって生まれています。',c:'Illustrator や InDesign のレイアウト機能、Webのグリッドは、この考え方の延長にあります。',s:[['Swiss Style / International Typographic Style（英語。CUNY）','https://openlab.citytech.cuny.edu/comdtheoryoer/?p=71'],['Helvetica: 60 Years of Swiss Design Influence（英語。1957年の原案とミーディンガー、ホフマンの記述）','https://global-geneva.com/helvetica-swiss-style-and-60-years-of-type-war/']]},
+      {y:'1964',t:'東京オリンピックのポスター',b:'日本では亀倉雄策がアートディレクションを担当し、赤い円と五輪のエンブレムを使った公式ポスターを作りました。このポスターは1966年にポーランドの国際ポスター・ビエンナーレで芸術特別賞を受けています。',c:'赤い円のような強い一点を置き、まわりに余白を取るのは、「対比」の使い方の一例です。',v:[['ポスター画像あり（People’s Graphic Design Archive。利用条件の記載なし。閲覧のみ）','https://peoplesgdarchive.org/item/19091/dong-jing-orinpituku-gong-shi-posuta']],s:[['コカ・コーラ「東京オリンピックと『コカ・コーラ』」第4回（日本語）','https://www.coca-cola.com/jp/ja/media-center/tokyo1964-4'],['国立国際美術館 収蔵品「東京オリンピック（公式第4号ポスター）」（日本語）','https://artplatform.go.jp/collections/W646727']]}
+    ],
+    color:[
+      {y:'1704',t:'ニュートンの色相環',b:'ニュートンは『光学』（Opticks, 1704）で、プリズムが白い光を虹の色に分けることを示し、色を円に並べた図を載せました。',c:'実験3の色相スライダー（0〜360°）も、色を円に並べる考え方です。',v:[['『光学』1704年版のページ画像（Wellcome Collection。ビューアで閲覧。Public Domain Mark）','https://wellcomecollection.org/works/d445akky']],s:[['光の科学者たち ニュートン（日本語。キヤノン）','https://global.canon/ja/technology/kids/history/06_isaac_newton.html'],['ニュートンが虹の色を「7色だ」と決めたって、ほんと？（日本語。キヤノン）','https://global.canon/ja/technology/kids/mystery/m_04_09.html'],['RMIT Colour Theory「The Enlightenment」（英語。色相環の図と解説）','https://rmit.pressbooks.pub/colourtheory1/chapter/the-enlightenment-c-1650-to-1800/']]},
+      {y:'1810',t:'ゲーテの『色彩論』',b:'ゲーテは、色は物理的な測定だけでなく、見る人の目や感じ方に左右されると主張し、ニュートンの考えに異を唱えました。',c:'色が周りや見る人で変わって見える点は、第2章の「同じ色が違って見える」実験で確かめられます。',v:[['『色彩論』の図（Smithsonian Libraries。ダウンロード可。権利表示は「No Copyright - United States」）','https://library.si.edu/image-gallery/110715']],s:[['光と色をめぐる ニュートンとゲーテの立場（日本語・PDF。サトウタツヤ）','https://psych.or.jp/wp-content/uploads/2017/10/51-42.pdf']]},
+      {y:'1919〜',t:'バウハウスの色彩教育',b:'バウハウスでは、ヨハネス・イッテンは12色の色相環を作り、色の性質を色相・彩度・明度・温度の4つに分けて教えたと、Tateの解説は伝えています。',c:'補色や類似色といった言葉は、今も配色の基本として教えられています。',s:[['歴史から知るデザイン（前編）（日本語。req inc。バウハウスの創設と解散の解説。色彩教育には触れていない）','https://req-inc.com/news-blog/whats-design-vol-2-%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AE%E6%AD%B4%E5%8F%B2%EF%BC%88%E5%89%8D%E7%B7%A8%EF%BC%89'],['ヨハネス・イッテンの名言「色は生命である。」（日本語。Casa BRUTUS。初期バウハウスに影響を与えた美術教育者として紹介）','https://casabrutus.com/categories/culture/420801'],['Tate「How to spin the colour wheel」（英語。イッテンの色相環と4つの性質）','https://tate.org.uk/art/artists/joseph-mallord-william-turner-558/how-spin-colour-wheel-turner-malevich-and-more']]},
+      {y:'1963',t:'アルバースの『色の相互作用』',b:'ヨゼフ・アルバースは、同じ色でも隣り合う色によって違って見えることを、実験を通して示しました。色は理屈よりも、経験と観察で学ぶものだと考えました。',c:'第2章の「同じ色が違って見える」実験で、同じ色の四角が背景によって違う色に見えることを確かめます。',s:[['アルバース「正方形讃歌」の解説（日本語。文春オンライン）','https://bunshun.jp/articles/-/65924'],['色の錯視いろいろ（日本語。北岡明佳。アルバースの本ではなく、色の錯視一般の解説）','https://www.psy.ritsumei.ac.jp/akitaoka/kogeiseni2011.html'],['EBSCO Research Starters「Color theory」（英語。1963年の著書）','https://ebsco.com/research-starters/religion-and-philosophy/color-theory'],['MIT List Visual Arts Center「Interaction of Color」（英語。1963年刊、色の相対性を示す課題）','https://listart.mit.edu/node/1124']]}
+    ],
+    type:[
+      {y:'1440年代〜',t:'活版印刷',b:'金属の活字を並べて印刷する方法が広まります。文字の大きさや字間は、活字そのものの大きさに縛られました。',c:'実験5のスライダーのような自由な調整は、まだできませんでした。',v:[['グーテンベルク聖書の彩色ページ（Wikimedia Commons のファイルページ。Commons は Public domain と表示。出典側は権利状況を未評価としている）','https://c.enwp.org/wiki/File:An_illuminated_page_of_the...Gutenberg_Bible..._LCCN2006680004.jpg']],s:[['グーテンベルク（日本語。世界史の窓。1440年ごろに完成とする説明）','https://y-history.net/appendix/wh0902-084.html'],['グーテンベルクが発明した活版印刷術（日本語。日本印刷産業連合会。1450年頃とする説明）','https://jfpi.or.jp/printpia4/part2_03-04.html'],['美学の視点からみた近代タイポグラフィ（日本語・PDF。高安啓介。金属活字の時代からの流れを論じる）','https://ir.library.osaka-u.ac.jp/repo/ouka/all/53598/jjsd60_047.pdf']]},
+      {y:'1924〜25',t:'写真植字機の誕生',b:'1924年7月24日に写真植字機の特許が出願されました。特許権者（発明者）は森澤信夫で、申請書づくりで助言を重ねた石井茂吉も特許権者に名を連ねています。1925年10月には、二人が試作第1号機を披露しました。',c:'金属の活字ではなく、光と写真で文字を印字する方式の機械です。',v:[['特許明細書の写真2点（マイナビニュース 第22回。写研所蔵の資料。転載不可の可能性があるため閲覧のみ）','https://news.mynavi.jp/article/syasyokuki-22/']],s:[['写植機誕生物語 第22回（日本語。マイナビニュース）','https://news.mynavi.jp/article/syasyokuki-22/'],['写植機誕生物語 第31回（日本語。1925年10月の披露）','https://news.mynavi.jp/article/syasyokuki-31/']]},
+      {y:'1957',t:'読むための書体',b:'ヘルベチカのように、目立たせるより読みやすさを優先したサンセリフ体が生まれます。',c:'実験5の書体選びで、ゴシックを本文に使いやすい理由の背景です。',s:[['Helvetica: 60 Years of Swiss Design Influence（英語。日本語の解説は見つかりませんでした）','https://global-geneva.com/helvetica-swiss-style-and-60-years-of-type-war/'],['Helvetica（英語。Wikiwand。1957年、ミーディンガーとホフマンによる開発）','https://mobileapps.wikiwand.com/en/Helvetica']]},
+      {y:'1960年代〜90年代前半',t:'写植の時代',b:'日本のグラフィックデザインでは、1960年代から、パソコンによるDTPが広がる90年代前半まで、写植が中心的な技術でした。',c:'文字を組む作業が、金属から光と写真に移りました。',s:[['美学の視点からみた近代タイポグラフィ（日本語・PDF。高安啓介。写植とDTPに言及）','https://ir.library.osaka-u.ac.jp/repo/ouka/all/53598/jjsd60_047.pdf']]},
+      {y:'1984〜85',t:'MacintoshとDTP',b:'1984年1月24日に発表されたMacintoshは、アイコンとマウスで操作するGUIのパソコンでした。1985年にはPageMakerが登場し、パソコンで紙面を組むデスクトップパブリッシング（DTP）の広がりを後押ししました。',c:'サイズや行間を動かして画面で確かめる実験5のような作業は、この時代以降のものです。',s:[['Macintosh（1984年1月24日）の解説（日本語。自作PC用語集）','https://jisaku.com/glossary/macintosh-1984'],['EBSCO「Introduction of the Apple Macintosh」（英語。GUIの記述）','https://www.ebsco.com/research-starters/computer-science/introduction-apple-macintosh'],['Computer History Museum「Aldus PageMaker」（英語。1985年のDTP）','https://www.computerhistory.org/revolution/personal-computers/17/306']]}
+    ],
+    ui:[
+      {y:'1970年代',t:'Xerox PARCのAlto',b:'ゼロックスのパロアルト研究所で、ビットマップ画面とマウスを使う実験機 Alto が作られました。1975年には、アイコンとポップアップメニューを含むGUIが披露されています。',c:'この時点では研究用で、一般には売られていませんでした。',s:[['How the Graphical User Interface Was Invented（英語。IEEE Spectrum。日本語の解説は見つかりませんでした）','https://spectrum.ieee.org/graphical-user-interface/how-the-computer-icon-got-its-name'],['History of the graphical user interface（英語。Wikipedia）','https://en.wikipedia.org/wiki/History_of_the_graphical_user_interface']]},
+      {y:'1981',t:'Xerox Star',b:'1981年4月27日に発表されたXerox Starは、デスクトップ、アイコン、フォルダ、2ボタンのマウスを備え、一般に販売された最初のGUIマシンです。',c:'下の実験のように、机の上の書類や箱に「見立てる」考え方（デスクトップ・メタファー）が定着しました。',s:[['Xerox Star（英語。Wikipedia。日本語の解説は見つかりませんでした）','https://en.wikipedia.org/wiki/Xerox_Star'],['How the Graphical User Interface Was Invented（英語。IEEE Spectrum）','https://spectrum.ieee.org/graphical-user-interface/how-the-computer-icon-got-its-name']]},
+      {y:'1984',t:'Macintosh',b:'1984年1月、低価格のMacintosh（アップル）が発売され、アイコン・ウィンドウ・マウスで操作する画面が、より多くの人に届きました。',c:'キーボードで命令を覚える必要がなくなりました。',s:[['Macintosh（1984年1月24日）の解説（日本語。自作PC用語集）','https://jisaku.com/glossary/macintosh-1984'],['EBSCO「Introduction of the Apple Macintosh」（英語）','https://www.ebsco.com/research-starters/computer-science/introduction-apple-macintosh']]},
+      {y:'1990年代前半',t:'WebとMosaic',b:'1993年4月にMosaicブラウザが登場し、同年中にWindows版とMac版も出ました。画面の上に文字と画像が並ぶページが、一般の人にも届くようになります。',c:'実験6のボタンの優先度や、実験8のエラーメッセージは、Webページの設計課題です。',s:[['Years of transformation: 1993 and Mosaic（英語。Web Directions。日本語の解説は見つかりませんでした）','https://webdirections.org/blog/years-of-transformation-1993-and-mosaic/'],['NCSA Mosaic（英語。イリノイ大学 NCSA）','https://ncsa.illinois.edu/research/project-highlights/ncsa-mosaic/']]},
+      {y:'2007',t:'iPhoneと指で触れる画面',b:'2007年1月に発表されたiPhoneは、大きなマルチタッチ画面を使い、指だけで操作できる新しいユーザーインターフェースを持っていました。同年6月に発売されました。',c:'指で押す画面では、押せる大きさの目安が44ptになります（実験7）。',s:[['アップル、iPhoneで携帯電話を再定義（日本語。Apple プレスリリース）','https://www.apple.com/jp/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/'],['初代iPhone（日本語。Mac Fan）','https://macfan.book.mynavi.jp/article/52278/'],['Apple Developer「Hit Targets」（英語。44pt の基準）','https://developer.apple.com/design/tips']]}
+    ]
+  };
+  document.querySelectorAll('.hist').forEach(function(box){
+    var data=HIST[box.dataset.chap];
+    var tabs=document.createElement('div');tabs.className='tabs';tabs.setAttribute('role','tablist');
+    var card=document.createElement('div');card.className='card';card.setAttribute('aria-live','polite');
+    var btns=[];
+    function show(i){
+      btns.forEach(function(b,k){b.setAttribute('aria-selected',k===i?'true':'false')});
+      var d=data[i];card.innerHTML='';
+      var h=document.createElement('h4');h.textContent=d.y+'　'+d.t;
+      var p=document.createElement('p');p.textContent=d.b;
+      var l=document.createElement('p');l.className='link';
+      var tag=document.createElement('b');tag.textContent='いまの実験とのつながり';
+      l.appendChild(tag);l.appendChild(document.createTextNode(d.c));
+      var sr=document.createElement('div');sr.className='srcs';
+      var lab=document.createElement('span');lab.textContent='出典：';sr.appendChild(lab);
+      d.s.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.textContent=x[0];sr.appendChild(a)});
+      card.appendChild(h);card.appendChild(p);card.appendChild(l);
+      if(d.v){
+        var vr=document.createElement('div');vr.className='srcs vw';
+        var vl=document.createElement('span');vl.textContent='図版・写真が見られるページ：';vr.appendChild(vl);
+        d.v.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.textContent=x[0];vr.appendChild(a)});
+        card.appendChild(vr);
+      }
+      card.appendChild(sr);
+    }
+    data.forEach(function(d,i){
+      var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=d.y;
+      b.addEventListener('click',function(){show(i)});
+      tabs.appendChild(b);btns.push(b);
+    });
+    box.appendChild(tabs);box.appendChild(card);show(0);
+  });
+
+  /* ---------- poster styles ---------- */
+  var pzNotes={
+    s1:'<b>左右対称</b>：中央に軸を通し、飾り罫で囲む古い流儀です。落ち着いて見えますが、情報の重さに差をつけにくく、軸から外した配置ができません。',
+    s2:'<b>新しいタイポグラフィ</b>：左揃えで非対称に組みます。大きな題名と小さな本文の差、赤い帯の一点で、読む順序が決まります。',
+    s3:'<b>グリッド</b>：4列の格子（赤い帯）に、要素の端を合わせます。題名は4列、日付は1列、本文は3列と、幅を列の数で決めます。'
+  };
+  document.querySelectorAll('input[name=pz]').forEach(function(r){
+    r.addEventListener('change',function(){
+      var v=document.querySelector('input[name=pz]:checked').value;
+      $('pz').className='pz '+v;$('pzNote').innerHTML=pzNotes[v];
+    });
+  });
+  $('pzNote').innerHTML=pzNotes.s1;
+
+  /* ---------- albers ---------- */
+  function abx(){
+    var a=+$('ab1').value,b=+$('ab2').value,c=+$('abc').value;
+    $('ab1O').textContent=a+'%';$('ab2O').textContent=b+'%';$('abcO').textContent=c+'%';
+    var hx=hex(0,0,c);
+    $('abL').style.background=hex(0,0,a);$('abR').style.background=hex(0,0,b);
+    $('abLi').style.background=hx;$('abRi').style.background=hx;
+    var m=Math.abs(a-b)>=40?'背景の差が大きいので、見え方の違いがはっきり出ます。':'背景の明度の差を広げてみましょう。';
+    $('abNote').innerHTML='中央の四角は、左右とも <b>'+hx+'</b>（同じ色）です。'+m+'暗い背景のほうが明るく、明るい背景のほうが暗く見えます。';
+  }
+  ['ab1','ab2','abc'].forEach(function(id){$(id).addEventListener('input',abx)});abx();
+
+  /* ---------- desktop metaphor ---------- */
+  var deskText={
+    folder:['フォルダ','紙の書類を入れる「ファイル入れ」の見立てです。中にまとめられると、利用者は新しい概念を覚えずに済みます。'],
+    doc:['書類','画面の中の文章も、紙の書類の形で表します。見た目が実物に似ているので、何かすぐ分かります。'],
+    trash:['ごみ箱','捨てる操作を、物をごみ箱に入れる動作に見立てています。']
+  };
+  var deskBtns=document.querySelectorAll('.ico');
+  deskBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      deskBtns.forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      var d=deskText[b.dataset.k];
+      $('winT').textContent=d[0];$('winB').textContent=d[1];$('win').hidden=false;
+    });
+  });
+  $('winX').addEventListener('click',function(){
+    $('win').hidden=true;deskBtns.forEach(function(x){x.setAttribute('aria-pressed','false')});
+  });
+
+  var Q={
+    layout:[
+      {q:'「申込み方法」と「申込み先の電話番号」を近づけて配置するのは、どの原則ですか？',o:['近接','反復','コントラスト'],a:0,w:'関係の深い情報を近づけてグループにするのが近接です。'},
+      {q:'本文が中央そろえ、見出しが右そろえ、注記が左そろえのとき、最も足りない原則は？',o:['反復','整列','近接'],a:1,w:'そろえる基準の線がないと、紙面が散らかって見えます。整列で左端などの基準線を一つ決めます。'}
+    ],
+    color:[
+      {q:'色相環で向かい合う位置にある2色の関係は？',o:['類似色','補色','トライアド'],a:1,w:'真正面（180°）の関係が補色です。強く目立つので小さな面に向きます。'},
+      {q:'本文の文字と背景のコントラスト比として、WCAG の AA 基準を満たす最低ラインは？',o:['2 : 1','3 : 1','4.5 : 1'],a:2,w:'通常サイズの本文は4.5以上が基準です。3以上で足りるのは大きな文字だけです。'}
+    ],
+    type:[
+      {q:'日本語の本文で、読みやすいとされる行間の目安は？',o:['文字サイズの1.0倍','文字サイズの1.7〜2倍','文字サイズの3倍'],a:1,w:'日本語は字面が大きく密なので、欧文より広めの行間を取ります。'},
+      {q:'1行が80字ある本文を読みやすくする、最も効果的な直し方は？',o:['文字を小さくする','1行を35〜45字程度に区切る','字間を広げる'],a:1,w:'1行が長いと次の行の頭を探しにくくなります。行長を短くします。'}
+    ],
+    ui:[
+      {q:'画面に「保存」「キャンセル」「削除」が並ぶとき、塗りつぶしのボタンにすべきなのは？',o:['3つとも塗りつぶす','この画面で最もしてほしい操作だけ','いちばん左のボタン'],a:1,w:'塗りつぶしを1つに絞ると、主な操作が一目で分かります。'},
+      {q:'エラーメッセージとして、最も良いのはどれですか？',o:['エラーが発生しました','入力が不正です','メールアドレスに「@」がありません。例：hoshi@example.jp'],a:2,w:'何が問題で、どう直せばよいかが分かるメッセージにします。'},
+    ],
+    hist:[
+      {q:'1928年に『新しいタイポグラフィ』を著し、非対称の組み方を広めた人物は？',o:['ヤン・チヒョルト','亀倉雄策','ヨゼフ・アルバース'],a:0,w:'チヒョルトは、飾りの少ない書体と非対称の配置を提案しました。亀倉雄策は日本のグラフィックデザイナー、アルバースは色彩の研究者です。'},
+      {q:'同じ色の四角でも、隣り合う色によって違って見えることを実験で示し、『色の相互作用』を著したのは？',o:['ニュートン','ヨゼフ・アルバース','ヤン・チヒョルト'],a:1,w:'アルバースは1963年に、色は周りとの関係で見え方が変わることを示しました。ニュートンは1704年にスペクトルと色相環を示した科学者です。'},
+      {q:'1924年に写真植字機の特許を出願したのは？',o:['森澤信夫と石井茂吉','亀倉雄策と早崎治','ミーディンガーとホフマン'],a:0,w:'森澤信夫（発明者）と石井茂吉（特許権者に名を連ねた）です。亀倉雄策と早崎治は東京オリンピックのポスター、ミーディンガーとホフマンはヘルベチカの関係者です。'},
+      {q:'デスクトップ、アイコン、フォルダを備え、一般に販売された最初のGUIマシンは？',o:['Xerox Star（1981年）','iPhone（2007年）','Alto（1970年代の研究機）'],a:0,w:'Xerox Starです。Altoは研究所内の実験機で、一般には売られていません。iPhoneは指で触れる画面を広めた機器です。'}
+    ]
+  };
+  var total=0;Object.keys(Q).forEach(function(k){total+=Q[k].length});
+  function tally(){
+    var n=document.querySelectorAll('.q[data-ok="1"]').length;
+    $('score').textContent='確認クイズ '+n+' / '+total+' 問正解';
+  }
+  tally();
+  document.querySelectorAll('.quiz').forEach(function(box){
+    var items=Q[box.dataset.chap];
+    var head=document.createElement('div');head.className='qhead';
+    head.innerHTML='<h3>確認クイズ（'+items.length+'問）</h3><p>正しいと思う選択肢をクリックしてください。答えると、○か×と解説が表示されます。何度でもやり直せます。</p>';
+    box.appendChild(head);
+    items.forEach(function(it,i){
+      var d=document.createElement('div');d.className='q';
+      var p=document.createElement('p');
+      var tag=document.createElement('span');tag.className='qn';tag.textContent='問'+(i+1);
+      p.appendChild(tag);p.appendChild(document.createTextNode(it.q));d.appendChild(p);
+      var o=document.createElement('div');o.className='opts';
+      var res=document.createElement('div');res.className='res';
+      var why=document.createElement('div');why.className='why';
+      var retry=document.createElement('button');retry.type='button';retry.className='retry';retry.textContent='もう一度答える';
+      res.appendChild(why);res.appendChild(retry);
+      var marks=['ア','イ','ウ','エ'];
+      it.o.forEach(function(t,k){
+        var b=document.createElement('button');b.type='button';b.className='opt';
+        b.innerHTML='<span class="mk">'+marks[k]+'</span><span></span>';
+        b.lastChild.textContent=t;
+        b.addEventListener('click',function(){
+          if(d.classList.contains('done'))return;
+          d.classList.add('done');
+          var right=k===it.a;
+          d.dataset.ok=right?'1':'0';tally();
+          b.classList.add(right?'right':'wrong');
+          if(!right)o.children[it.a].classList.add('right');
+          why.innerHTML='<strong class="'+(right?'good':'bad')+'">'+(right?'○ 正解':'× 不正解')+'</strong>　';
+          why.appendChild(document.createTextNode(it.w));
+        });
+        o.appendChild(b);
+      });
+      retry.addEventListener('click',function(){
+        d.classList.remove('done');delete d.dataset.ok;tally();
+        Array.prototype.forEach.call(o.children,function(c){c.classList.remove('right','wrong')});
+        why.innerHTML='';
+      });
+      d.appendChild(o);d.appendChild(res);
+      box.appendChild(d);
+    });
+  });
+})();
+</script>
+</body>
+</html>

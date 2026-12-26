@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>(function(){var orig=window.claude&&window.claude.use?window.claude.use.bind(window.claude):null;function fb(o){var d=o.data,t=o.filename||'file',b=(d instanceof Blob)?d:new Blob([d],{type:/\.pdf$/i.test(t)?'application/pdf':/\.html?$/i.test(t)?'text/html':'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=t;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}window.claude={use:function(n){if(n!=='downloads'&&orig)return orig.apply(null,arguments);var p=orig?orig(n).catch(function(){return null;}):Promise.resolve(null);return p.then(function(d){return {save:function(o){if(!d)return Promise.resolve(fb(o));return Promise.resolve(d.save(o)).catch(function(e){if(e&&e.code==='declined')throw e;fb(o);});}};});}};})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webコンテンツ基礎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky lesson list on the left, one lesson at a time on the right; list becomes a scrolling chip row on phones. */
+:root{
+  --bg:#f3f6f8;--panel:#ffffff;--ink:#14212b;--muted:#56667a;--line:#d6dfe6;
+  --accent:#0a6c8c;--accent-ink:#ffffff;--soft:#e2f1f6;
+  --good:#17703f;--good-bg:#e1f3e8;--bad:#a4312b;--bad-bg:#fbe7e5;
+  --font:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f171d;--panel:#16222b;--ink:#e6eef3;--muted:#9fb1c0;--line:#2a3b48;
+    --accent:#4fb8d8;--accent-ink:#06222c;--soft:#173341;
+    --good:#6bd197;--good-bg:#143324;--bad:#ff9d94;--bad-bg:#3b1d1b;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f171d;--panel:#16222b;--ink:#e6eef3;--muted:#9fb1c0;--line:#2a3b48;
+  --accent:#4fb8d8;--accent-ink:#06222c;--soft:#173341;
+  --good:#6bd197;--good-bg:#143324;--bad:#ff9d94;--bad-bg:#3b1d1b;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.8;font-size:16px}
+body{word-break:auto-phrase;line-break:strict;text-wrap:pretty}
+.url,pre,code{word-break:break-all;text-wrap:wrap}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header.top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 20px}
+.top-inner{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;line-height:1.3;margin:0;font-weight:900}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{width:160px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.shell{max-width:1080px;margin:0 auto;padding:24px 20px 40px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px}
+nav.list{position:sticky;top:16px;align-self:start}
+nav.list ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+nav.list button{width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;display:flex;gap:10px;align-items:baseline;line-height:1.4}
+nav.list button:hover{background:var(--soft)}
+nav.list button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.num{font-variant-numeric:tabular-nums;font-weight:700;min-width:1.4em}
+.tick{margin-left:auto;font-size:13px;opacity:0}
+nav.list button.done .tick{opacity:1}
+main{min-width:0}
+article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px clamp(18px,4vw,36px)}
+.kicker{font-size:13px;color:var(--accent);font-weight:700;margin:0}
+article h2{font-size:clamp(24px,4vw,30px);line-height:1.3;margin:2px 0 6px;font-weight:900}
+.lead{font-size:17px;color:var(--muted);margin:0 0 4px}
+article h3{font-size:18px;margin:28px 0 6px;padding-left:12px;border-left:5px solid var(--accent);line-height:1.4}
+article p{margin:8px 0;max-width:66ch}
+article ul.plain,article ol.plain{max-width:66ch;padding-left:1.3em;margin:6px 0}
+code{font-family:var(--mono);font-size:.92em;background:var(--soft);padding:1px 6px;border-radius:5px}
+.mono{font-family:var(--mono)}
+.try{border:2px solid var(--accent);border-radius:12px;padding:16px clamp(14px,3vw,22px);margin:12px 0;background:var(--panel)}
+.try>.tag{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;padding:1px 10px;border-radius:99px;margin-bottom:6px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:14px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"],.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.note{font-size:14px;color:var(--muted);max-width:66ch}
+.table-wrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;min-width:480px;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top;line-height:1.6}
+th{background:var(--soft)}
+.quiz{margin-top:32px;border-top:2px dashed var(--line);padding-top:4px}
+.q{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.q p.qt{margin:0 0 8px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;cursor:pointer;line-height:1.55}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.opt.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.fb{margin:8px 0 0;font-size:14.5px;max-width:none}
+.fb.ok{color:var(--good)}.fb.ng{color:var(--bad)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 20px;cursor:pointer;font-weight:700}
+.btn.ghost{background:none;color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.status{font-size:14px;margin-top:8px}
+.status.ok{color:var(--good);font-weight:700}
+.refs{margin-top:24px;padding:2px 16px 6px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
+.refs h3{font-size:14px;margin:10px 0 2px;padding:0;border:0}
+.refs ul{margin:2px 0;padding-left:1.2em}
+.refs a,footer.site a,article a{color:var(--accent)}
+footer.site{max-width:1080px;margin:0 auto;padding:0 20px 40px;font-size:13px;color:var(--muted)}
+footer.site p{margin:2px 0;max-width:80ch}
+.url{font-family:var(--mono);font-size:clamp(13px,3.4vw,18px);line-height:2.2;word-break:break-all}
+.url button{font-family:inherit;font-size:inherit;border:0;border-bottom:3px solid;background:none;padding:0 2px;cursor:pointer;color:var(--ink)}
+.url button[aria-pressed="true"]{background:var(--soft)}
+.u1{border-color:#d9822b!important}.u2{border-color:#0a8f6a!important}.u3{border-color:#3d7bd9!important}.u4{border-color:#c0457a!important}
+.explain{background:var(--soft);border-radius:10px;padding:10px 14px;min-height:3.4em;margin-top:6px}
+.steps{display:flex;flex-direction:column;gap:6px;margin:10px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:8px 14px;border:1px solid var(--line);border-radius:10px;opacity:.45;transition:.2s}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.steps li.on{opacity:1;border-color:var(--accent)}
+.steps li.on::before{background:var(--accent);color:var(--accent-ink)}
+.ld{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;color:#111;font-family:"Times New Roman","Noto Serif JP",serif;line-height:1.6;margin-top:8px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.cmp.single{grid-template-columns:1fr}
+.cmp h5{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.range{width:100%;accent-color:var(--accent)}
+.big{font-size:clamp(26px,6vw,36px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.sample{border-radius:10px;padding:14px 16px;border:1px solid var(--line);margin:8px 0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.badge{padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.badge.p{background:var(--good-bg);color:var(--good)}
+.badge.f{background:var(--bad-bg);color:var(--bad)}
+label.field{display:flex;align-items:center;gap:8px;font-size:14px}
+input[type=color]{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+input[type=text]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{margin-top:7px;width:18px;height:18px;accent-color:var(--accent)}
+.finish{text-align:center;padding:22px 12px;border-radius:12px;background:var(--soft);margin-bottom:18px}
+.finish h2{margin:0 0 4px;font-size:22px}
+.mk{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:#222;margin:8px 0;font-family:var(--font);font-size:14px;line-height:1.5;max-width:460px}
+.mkq{border:1px solid #ccc;border-radius:99px;padding:4px 14px;margin-bottom:10px;font-size:14px}
+.mkr{margin:8px 0}
+.mku{color:#5f6368;font-size:12px}
+.mkt{color:#1a0dab;font-size:17px}
+.mkd{color:#545454;font-size:13px}
+.adlbl{display:inline-block;border:1px solid #444;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700;color:#222;margin-right:4px}
+.mkbar{height:10px;background:#e3e6e8;border-radius:5px;margin:8px 0}.mkbar.s{width:60%}
+.mkad{position:relative;background:#0a6c8c;color:#fff;border-radius:4px;margin:10px 0;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:900;font-size:20px}
+.mkad .adlbl{position:absolute;top:6px;right:6px;background:#fff;font-size:10px}
+.mkad span.b{background:#fff;color:#0a6c8c;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:700}
+.mkv{background:#1b1b1b;color:#fff;border-radius:6px;padding:40px 14px 10px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.mkvb{display:flex;justify-content:space-between;font-size:12px;align-items:center}
+.mksk{background:rgba(255,255,255,.2);padding:3px 10px;border-radius:4px}
+.mkp{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mkav{width:34px;height:34px;border-radius:50%;background:#c9d7de;flex:none}
+.mkim{background:#d8c3a5;height:130px;border-radius:6px;display:grid;place-items:center;color:#5b4630;font-weight:700;margin:6px 0}
+.mkbtn{display:inline-block;border:1px solid #0a6c8c;color:#0a6c8c;border-radius:6px;padding:4px 12px;font-size:13px;font-weight:700}
+.lpbox{position:relative;border:1px solid var(--line);border-radius:10px;max-height:380px;overflow:auto;background:#fff;color:#222;font-size:14px;line-height:1.6;margin:8px 0}
+.lps{padding:18px 14px;border-bottom:1px solid #eee;text-align:center}
+.lps.hl{outline:3px solid #0a6c8c;outline-offset:-3px;background:#eef7fa}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:14px;padding-top:16px}
+  nav.list{position:static;overflow-x:auto;margin:0 -20px;padding:0 20px 4px}
+  nav.list ol{flex-direction:row;gap:6px;width:max-content}
+  nav.list button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px}
+  .tick{margin-left:4px}
+  .cmp{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sd{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}.sd.fe{background:#3d7bd9}.sd.be{background:#c0612b}.dim{opacity:.22}
+.ws label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}.ws .check{display:flex}.ws input[type=text],.ws select,.ws textarea{font:inherit;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}.ws textarea{resize:vertical;line-height:1.6}.req{color:var(--bad);font-weight:700}
+.etym{border-left:5px solid var(--accent);background:var(--soft);color:var(--ink);border-radius:8px;padding:10px 14px;margin:12px 0}.etym .eq{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0;font-weight:600}.etym .eq span{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 10px}.etym .eq small{font-weight:400;color:var(--muted)}.etym p{margin:6px 0 0}
+.mk table,.ld table,.lpbox table{color:#222}.mk table th,.ld table th,.lpbox table th{background:#eef2f5;color:#222}.mk table td,.ld table td,.lpbox table td{background:transparent;color:#222}.mk table th,.mk table td,.ld table th,.ld table td,.lpbox table th,.lpbox table td{border-color:#d6dfe6}
+@media print{header.top,nav.list,footer.site,.quiz,.refs,.pager,.noprint,.kicker{display:none!important}.shell{display:block!important}article{border:0!important;padding:0!important}body{background:#fff!important;color:#000!important}.ws textarea,.ws input[type=text],.ws select{border:1px solid #888!important;color:#000!important;background:#fff!important}}
+.part{margin:30px 0 6px;padding:8px 14px;background:var(--soft);border-left:5px solid var(--accent);border-radius:8px;font-weight:700;font-size:17px}
+</style>
+</head>
+<body>
+<a href="../home/" style="position:fixed;top:8px;right:8px;z-index:9999;background:#fff;color:#0b5cad;border:1px solid #0b5cad;border-radius:99px;padding:3px 12px;font:14px sans-serif;text-decoration:none">← Home</a>
+
+<header class="top">
+  <div class="top-inner">
+    <h1>Webコンテンツ基礎<small id="sub">大学1年生向け</small></h1>
+    <div class="progress" aria-live="polite"><span id="pcount"></span><div class="bar"><i id="pbar"></i></div></div>
+  </div>
+</header>
+<div class="shell">
+  <nav class="list" aria-label="レッスン一覧"><ol id="nav"></ol></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<footer class="site">
+  <p>参考：<a href="https://www.tohoho-web.com/" target="_blank" rel="noopener noreferrer">とほほのWWW入門</a>（HTML・著作権・ご使用上の注意の各ページ）。文章はこの教材のために書き下ろしたもので、原文の転載ではありません。</p>
+  <p>「ひだまり珈琲」は、この教材のために作った架空の店です。</p>
+</footer>
+
+<script>
+"use strict";
+const TPL="<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n<!-- ★改造E（SEOの回）：title と description を、自分の言葉に書き換える -->\n<title>異世界魔法屋 ルーン堂 | 杖・ポーション・魔導書<\/title>\n<meta name=\"description\" content=\"異世界魔法屋 ルーン堂は、杖・ポーション・魔導書をそろえた、架空のお店です。\">\n\n<style>\n/* ★改造G（色の回）：色はここ。#の後ろの6けたを変えて、保存して、見え方を確かめる */\n:root{\n  --main:#4b2e83;      /* 見出し・ヘッダーの色 */\n  --accent:#e0a526;    /* ボタンの色 */\n  --bg:#fbf8ff;        /* ページの背景 */\n  --text:#2a2238;      /* 文字の色 */\n}\n*{box-sizing:border-box}\nbody{margin:0;font-family:\"Hiragino Sans\",\"Noto Sans JP\",\"Yu Gothic\",Meiryo,sans-serif;background:var(--bg);color:var(--text);line-height:1.8}\na{color:var(--main)}\nheader{background:var(--main);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}\nheader .logo{font-size:22px;font-weight:700;margin:0}\nheader ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0}\nheader a{color:#fff;text-decoration:none}\nheader a:hover{text-decoration:underline}\nmain{max-width:920px;margin:0 auto;padding:0 20px 40px}\n.hero{padding:44px 0 28px;text-align:center}\n.hero h1{font-size:clamp(26px,5vw,38px);line-height:1.4;margin:0 0 10px;color:var(--main)}\n.hero p{margin:0 0 18px}\n.btn{display:inline-block;background:var(--accent);color:#2a2238;font-weight:700;text-decoration:none;padding:12px 28px;border-radius:99px}\n.news{border:2px solid var(--main);border-radius:12px;padding:12px 18px;margin:12px 0 28px;background:#fff}\n.news h2{font-size:17px;margin:0 0 4px}\n.news p{margin:0}\n.banner{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:10px;padding:22px 16px;margin:0 0 32px;background:#2b1b57;color:#fff}\n.banner b{font-size:22px}\n.banner span.b{background:var(--accent);color:#2a2238;font-weight:700;border-radius:99px;padding:6px 22px}\nh2.sec{font-size:22px;margin:34px 0 10px;padding-left:12px;border-left:6px solid var(--accent);color:var(--main)}\n.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}\n.card{background:#fff;border:1px solid #ddd2ee;border-radius:12px;padding:14px;text-align:center}\n.card .pic{font-size:54px;line-height:1.3;background:#f1eafc;border-radius:10px;margin-bottom:8px}\n.card h3{font-size:18px;margin:4px 0}\n.card .price{font-weight:700;color:var(--main);margin:2px 0}\nfooter{background:#ece4fa;padding:20px;font-size:14px}\nfooter p{margin:4px 0;max-width:920px;margin-left:auto;margin-right:auto}\n<\/style>\n<\/head>\n<body>\n\n<header>\n  <!-- ★改造A（Webのしくみの回）：お店の名前。ここを書き換えて、保存して、公開URLで確かめる -->\n  <p class=\"logo\">異世界魔法屋 ルーン堂<\/p>\n\n  <!-- ★改造B（設計図の回）：メニュー。<li>…<\/li> の1行が、メニュー1つ。コピーして増やす・順番を入れ替える -->\n  <nav aria-label=\"メニュー\">\n    <ul>\n      <li><a href=\"#top\">トップ<\/a><\/li>\n      <li><a href=\"#items\">商品<\/a><\/li>\n      <li><a href=\"#about\">お店について<\/a><\/li>\n    <\/ul>\n  <\/nav>\n<\/header>\n\n<main id=\"top\">\n\n  <section class=\"hero\">\n    <!-- ★改造F（SEO・広告の回）：キャッチコピー（いちばん大きい文字）。ページの内容が一目で分かる言葉にする -->\n    <h1>あなたの旅に、ちょうどいい魔法を。<\/h1>\n    <p>杖・ポーション・魔導書を、やさしくご案内します。<\/p>\n    <a class=\"btn\" href=\"#items\">商品を見る<\/a>\n  <\/section>\n\n  <!-- ★改造J（フロント・バックエンドの回）：お知らせ。文章を1つ書き換える -->\n  <section class=\"news\" aria-label=\"お知らせ\">\n    <h2>お知らせ<\/h2>\n    <p>はじめての方へ：初心者向けの「見習いセット」を、そろえました。<\/p>\n  <\/section>\n\n  <!-- ★改造C（バナーとLPの回）：バナー。文言と、ボタンの言葉を書き換える（色は改造Gの表と、この下の background で） -->\n  <div class=\"banner\" role=\"region\" aria-label=\"キャンペーンのバナー\">\n    <b>見習いセット 発売中<\/b>\n    <span>杖 ＋ ポーション ＋ 入門の魔導書<\/span>\n    <span class=\"b\">セットを見る<\/span>\n  <\/div>\n\n  <h2 class=\"sec\" id=\"items\">商品<\/h2>\n\n  <!-- ★改造D（ECサイトの回）：商品カード。<div class=\"card\">…<\/div> を1つ、コピーして増やす。名前・説明・価格を書き換える。 -->\n  <!-- ★改造H（素材の回）：絵の説明は aria-label の中の言葉。画像を見られない人にも伝わる説明に書き換える -->\n  <div class=\"items\">\n    <div class=\"card\">\n      <div class=\"pic\" role=\"img\" aria-label=\"先端に星のついた、木の杖\">🪄<\/div>\n      <h3>はじまりの杖<\/h3>\n      <p>軽くて、初心者でも持ちやすい杖です。<\/p>\n      <p class=\"price\">3,800円（税込）<\/p>\n    <\/div>\n    <div class=\"card\">\n      <div class=\"pic\" role=\"img\" aria-label=\"青い液体が入った小びん\">🧪<\/div>\n      <h3>ほんのり元気ポーション<\/h3>\n      <p>気分を明るくする、小びんの薬です。<\/p>\n      <p class=\"price\">980円（税込）<\/p>\n    <\/div>\n    <div class=\"card\">\n      <div class=\"pic\" role=\"img\" aria-label=\"表紙に星の模様のある、厚い本\">📖<\/div>\n      <h3>入門の魔導書<\/h3>\n      <p>はじめの呪文が、絵つきで載っています。<\/p>\n      <p class=\"price\">2,400円（税込）<\/p>\n    <\/div>\n  <\/div>\n\n  <h2 class=\"sec\" id=\"about\">お店について<\/h2>\n  <p>異世界魔法屋 ルーン堂は、授業のためにつくった、架空のお店です。商品・価格・会社は、すべて架空のものです。<\/p>\n\n<\/main>\n\n<footer>\n  <!-- ★改造I（著作権・セキュリティの回）：下の欄を書き換える。使った素材の出典、連絡先（ダミー）、©表記など -->\n  <p>© 2026 異世界魔法屋 ルーン堂（架空のお店）<\/p>\n  <p>絵：お使いの端末の絵文字を表示しています。<\/p>\n  <p>連絡先：info@runedou.example（架空のアドレスです）<\/p>\n<\/footer>\n\n<\/body>\n<\/html>\n";
+const LESSONS = [
+
+/* ブラウザ */
+{
+ id:"l12", title:"ブラウザとは",
+ lead:"ブラウザは、サーバから受け取ったファイルを画面に組み立てるソフトウェアです。",
+ body:`
+ <p class="note">この教材では、架空のコーヒー豆の店「ひだまり珈琲」を例に使います。</p>
+ <div class="etym"><b>ことばの由来</b>
+  <div class="eq"><span>browse</span><small>拾い読みする</small><span>＋ -er</span><small>〜するもの</small><span>＝ browser</span></div>
+  <p>browse は、もともと「木の芽や葉を食べる」という意味の言葉でした。そこから「本をざっと拾い読みする」の意味になり、Webでは、ページを見て回ることを指します。ブラウザは、<b>ページを見て回るためのもの</b>です。</p>
+ </div>
+ <h3>ブラウザの仕事</h3>
+ <ol class="plain">
+  <li><b>要求する：</b>URL（Uniform Resource Locator＝ウェブ上の住所）をもとに、サーバにファイルを頼む。</li>
+  <li><b>読み取る：</b>HTML（HyperText Markup Language）・CSS（Cascading Style Sheets）・JavaScriptを解釈する。</li>
+  <li><b>表示する：</b>文字や画像を並べて、画面を作る。</li>
+ </ol>
+ <h3>画面の各部分</h3>
+ <div class="try"><span class="tag">クリックしてみよう</span>
+  <div style="border:2px solid var(--line);border-radius:10px;overflow:hidden;max-width:560px">
+   <div style="background:var(--soft);padding:6px 8px"><button class="chip" data-i="0" style="border-radius:8px 8px 0 0">タブ：ひだまり珈琲 ×</button></div>
+   <div style="display:flex;gap:6px;padding:8px;align-items:center;border-bottom:1px solid var(--line)">
+    <button class="chip" data-i="1">←</button><button class="chip" data-i="1">→</button><button class="chip" data-i="2">更新</button>
+    <button class="chip" data-i="3" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🔒 https://www.hidamari-coffee.example/</button>
+   </div>
+   <div style="padding:14px 16px;min-height:80px"><button class="chip" data-i="4" style="border-radius:8px">ページの表示領域</button></div>
+   <div style="border-top:1px solid var(--line);padding:8px;background:var(--soft)"><button class="chip" data-i="5" style="border-radius:8px">検証ツール（F12）</button></div>
+  </div>
+  <div class="explain" id="bExp">部分をクリックしてください。</div>
+ </div>
+ <h3>見えているのは「受け取ったもの」</h3>
+ <div class="try"><span class="tag">切り替えてみよう</span>
+  <div class="btnrow"><button class="chip on" id="sv1">見た目</button><button class="chip" id="sv2">受け取ったHTML</button></div>
+  <div id="svOut"></div>
+ </div>
+ <h3>検証ツール</h3>
+ <p>Windowsは <code>F12</code>、Macは <code>Cmd + Option + I</code> で開きます。書き換えても、変わるのは自分の画面だけです。</p>
+ <h3>つまずきやすい点</h3>
+ <ul class="plain">
+  <li>ChromeはGoogleが開発したブラウザです。Googleの検索サイト（検索エンジン）とは、別のものです。ほかに、Safari（Apple）、Edge（Microsoft）、Firefox（Mozilla）などがあります。</li>
+  <li>ブラウザによって、表示が少し違うことがあります。</li>
+  <li>更新したのに古く見えるときは、保存されたファイル（キャッシュ）のせいです。<code>Ctrl + Shift + R</code>（Macは <code>Cmd + Shift + R</code>）で読み込み直します。</li>
+ </ul>`,
+ refs:[["browse（語源）","https://www.etymonline.com/word/browse","木の芽や葉を食べる意味から、拾い読みの意味へ"],["Google Chrome（Google）","https://www.google.com/intl/ja_jp/chrome/","Googleが提供するブラウザ"]],
+ init(root){
+  const E=[
+   "<b>タブ：</b>開いているページを切り替えます。",
+   "<b>戻る・進む：</b>見たページの履歴をたどります。",
+   "<b>更新：</b>ページを最新の情報に書き換えます。同じURLのファイルを、サーバにもう一度頼んでいます。",
+   "<b>アドレスバー：</b>URLを入力・表示します。鍵のマークは、通信が暗号化されている印です（https の S は Secure＝安全。HTTPS ＝ HyperText Transfer Protocol Secure）。",
+   "<b>表示領域：</b>ブラウザが画面を組み立てる場所です。",
+   "<b>検証ツール：</b>HTML・CSS・エラーを調べる道具です。"
+  ];
+  const ex=root.querySelector("#bExp");
+  root.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>{ex.innerHTML=E[+b.dataset.i];}));
+  const out=root.querySelector("#svOut"), a=root.querySelector("#sv1"), b2=root.querySelector("#sv2");
+  const src=`&lt;h1&gt;ひだまり珈琲&lt;/h1&gt;\n&lt;p&gt;自家焙煎のコーヒー豆を販売しています。&lt;/p&gt;\n&lt;a href="beans.html"&gt;コーヒー豆を見る&lt;/a&gt;`;
+  const set=k=>{
+   a.classList.toggle("on",k===1);b2.classList.toggle("on",k===2);
+   out.innerHTML=k===1
+    ?`<div class="ld"><h1 style="font-size:2em;margin:.3em 0">ひだまり珈琲</h1><p>自家焙煎のコーヒー豆を販売しています。</p><a href="#l12" onclick="return false">コーヒー豆を見る</a></div>`
+    :`<pre class="ld mono" style="white-space:pre-wrap;font-family:var(--mono);font-size:14px;margin-bottom:0">${src}</pre>`;
+  };
+  a.addEventListener("click",()=>set(1)); b2.addEventListener("click",()=>set(2)); set(1);
+ },
+ quiz:[
+  {q:"ブラウザの役割はどれですか。",o:["ファイルを保管して配る","受け取ったファイルを読み取り、画面に表示する","回線を提供する"],a:1,e:"保管して配るのはサーバの役割です。"},
+  {q:"次のうち、ブラウザはどれですか。",o:["Google（検索のサイト）","Chrome","Wi-Fi"],a:1,e:"Googleは検索エンジンのサイトです。"},
+  {q:"更新したのに、ブラウザで古いままに見えます。まず試すことは？",o:["パソコンを買い替える","保存を使わない読み込み直しをする","最初から書き直す"],a:1,e:"古い保存ファイル（キャッシュ）を使っている可能性があります。"}
+ ]
+},
+
+/* サーバ */
+{
+ id:"l13", title:"サーバとは",
+ lead:"サーバは、要求に応えてファイルやデータを返すコンピュータです。",
+ body:`
+ <div class="etym"><b>ことばの由来</b>
+  <div class="eq"><span>serve</span><small>提供する・仕える</small><span>＋ -er</span><small>〜するもの</small><span>＝ server</span></div>
+  <p>serve のもとは、ラテン語の「仕える」という意味の言葉です。サーバは、要求に応えてファイルやデータを<b>提供する側</b>、つまり「仕える側」です。</p>
+ </div>
+ <p>普通のパソコンでも動かせますが、世界中の人が見られるように、<b>常に電源が入り、安定した回線につながり、決まった住所（IPアドレス：IP＝Internet Protocol）を持つ</b>必要があります。そのため、多くは事業者から借りて公開します。</p>
+ <p>ブラウザとサーバが、要求と応答をやり取りするときの約束事を、<b>HTTP</b>（HyperText Transfer Protocol）といいます。</p>
+ <div class="table-wrap"><table>
+  <tr><th></th><th>ブラウザ</th><th>サーバ</th></tr>
+  <tr><td>立場</td><td>要求する側</td><td>応える側</td></tr>
+  <tr><td>仕事</td><td>受け取って、画面を組み立てる</td><td>保管して、要求に応じて返す</td></tr>
+  <tr><td>場所</td><td>手元のPC・スマホ</td><td>インターネットの向こう側</td></tr>
+ </table></div>
+ <h3>静的と動的</h3>
+ <ul class="plain">
+  <li><b>静的：</b>置いてあるファイルを、そのまま返す。</li>
+  <li><b>動的：</b>要求のたびに、プログラムで内容を作って返す。ログインや検索結果など。</li>
+ </ul>
+ <div class="try"><span class="tag">押してみよう</span>
+  <div class="btnrow"><button class="btn" id="reqBtn">要求する</button></div>
+  <div class="cmp">
+   <div><h5>静的</h5><div id="stOut">まだ要求していません。</div></div>
+   <div><h5>動的</h5><div id="dyOut">まだ要求していません。</div></div>
+  </div>
+ </div>
+ <h3>ステータスコード</h3>
+ <p>サーバは、返事に結果を表す3桁の数字を付けます。</p>
+ <div class="try"><span class="tag">選んでみよう</span>
+  <div class="btnrow" id="scBtns"></div>
+  <div class="explain" id="scExp">ケースを選んでください。</div>
+ </div>
+ <p class="note">400番台は要求側の問題、500番台はサーバ側の問題です。</p>
+ <p>サーバに置いたファイルは、URLを知っていれば誰でも取得できます。見せたくないものは置きません。</p>`,
+ refs:[["HTTP（とほほのWWW入門）","https://www.tohoho-web.com/ex/http.html","要求と応答、ステータスコードの分類と200・404・500の意味"],["serve（語源）","https://www.etymonline.com/word/serve","ラテン語の「仕える」にさかのぼる"],["server（語源）","https://www.etymonline.com/word/server","serve に -er がついた「〜するもの」"]],
+ init(root){
+  const st=root.querySelector("#stOut"), dy=root.querySelector("#dyOut"), btn=root.querySelector("#reqBtn"); let n=0;
+  btn.addEventListener("click",()=>{
+   n++;
+   st.innerHTML="営業時間：9時〜18時<br><span class='note'>何回押しても同じです。</span>";
+   dy.innerHTML="ブレンドの在庫：<b>残り"+(1+Math.floor(Math.random()*20))+"袋</b>（"+n+"回目）<br><span class='note'>押すたびに作り直されます。（数字は見本）</span>";
+  });
+  const C=[
+   ["200 OK","存在するページを開いた","ファイルが見つかり、正常に返ってきました。"],
+   ["404 Not Found","URLを間違えた","そのURLにファイルがありません。例：beans.html を beans.htm と打ち間違えた。"],
+   ["500 Internal Server Error","サーバの中で不具合が起きた","要求は届きましたが、サーバ側で問題が起きて返せませんでした。"]
+  ];
+  const w=root.querySelector("#scBtns"), ex=root.querySelector("#scExp");
+  C.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c[1];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");ex.innerHTML="<b>"+c[0]+"</b><br>"+c[2];});
+   w.appendChild(b);});
+ },
+ quiz:[
+  {q:"サーバの役割はどれですか。",o:["要求に応じて、ファイルやデータを返す","画面にページを組み立てる","キーボードの入力を受け付ける"],a:0,e:"画面の組み立てはブラウザの仕事です。"},
+  {q:"ログイン後に、利用者ごとに違う内容を出すページはどちらですか。",o:["静的","動的"],a:1,e:"サーバがプログラムで内容を作るため、動的です。"},
+  {q:"「404」の主な原因は？",o:["URLの間違いや、ファイルがない","サーバの中のプログラムの故障","パソコンの電源切れ"],a:0,e:"サーバ側の不具合は500番台です。"}
+ ]
+},
+
+/* Webのしくみ */
+{
+ id:"l1", title:"Webのしくみ",
+ lead:"URLの読み方と、ページが表示されるまでの流れをつかみます。",
+ body:`
+ <h3>URLは「ファイルの住所」</h3>
+ <div class="try"><span class="tag">クリックしてみよう</span>
+  <div class="url" id="urlparts">
+   <button class="u1" data-i="0">https://</button><button class="u2" data-i="1">www.hidamari-coffee.example</button><button class="u3" data-i="2">/shop/beans.html</button><button class="u4" data-i="3">#access</button>
+  </div>
+  <div class="explain" id="urlexp">部分をクリックしてください。</div>
+ </div>
+ <h3>表示されるまで</h3>
+ <div class="try"><span class="tag">進めてみよう</span>
+  <ol class="steps" id="flow">
+   <li><span><b>URLを入力する。</b></span></li>
+   <li><span><b>サーバの場所を調べる。</b>ドメイン名からIPアドレスを調べます。この仕組みが、<b>DNS</b>（Domain Name System＝名前解決システム）です。</span></li>
+   <li><span><b>ファイルを頼む。</b>ブラウザがサーバに要求します。</span></li>
+   <li><span><b>ファイルが返る。</b>HTMLに画像などの指定があれば、それも取りに行きます。</span></li>
+   <li><span><b>画面を組み立てる。</b>ブラウザが表示します。</span></li>
+  </ol>
+  <div class="btnrow"><button class="btn" id="flownext">次へ</button><button class="btn ghost" id="flowreset">最初から</button></div>
+ </div>
+ <h3>DNSは「名前から番地を引く電話帳」</h3>
+ <div class="etym">
+  <ul class="plain">
+   <li><b>ドメイン名</b>（例: example.com）は、人が覚えやすい店の名前です。</li>
+   <li><b>IPアドレス</b>（例: 203.0.113.5）は、コンピューターが使う番地です。</li>
+   <li><b>DNS</b>は、店の名前から番地を引く仕組みです。ブラウザは、まずDNSに「この名前の場所はどこ？」と聞いて、番地が分かってからサーバに会いに行きます。</li>
+  </ul>
+  <p>ひだまり珈琲なら、「www.hidamari-coffee.example（名前）」から、サーバの番地を調べる流れです。</p>
+ </div>
+ <p class="note">ページが重いのは、取りに行くファイルが多いか、大きいことが原因のひとつです。</p>`,
+ refs:[["HTTP（とほほのWWW入門）","https://www.tohoho-web.com/ex/http.html","ブラウザが要求を送り、サーバが応答を返す仕組み"],["DNS（MDN Web Docs）","https://developer.mozilla.org/ja/docs/glossary/dns","ドメイン名をIPアドレスに対応づける仕組み（DNSルックアップ）"],["DNSとは（お名前.com）","https://www.onamae.com/clever/dns/","IPアドレスは住所のようなもの、DNSはドメイン名と結びつける仕組み"]],
+ init(root){
+  const info=[
+   "<b>スキーム：</b>通信の方法です。https は暗号化されます。",
+   "<b>ドメイン名：</b>どのサーバかを表します。ここでは、ひだまり珈琲のサーバです。",
+   "<b>パス：</b>サーバの中の、どのファイルかを表します。ここでは、shopフォルダの beans.html です。",
+   "<b>フラグメント：</b>ページ内の特定の場所への印です。"
+  ];
+  const btns=root.querySelectorAll("#urlparts button"), exp=root.querySelector("#urlexp");
+  btns.forEach(b=>b.addEventListener("click",()=>{btns.forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");exp.innerHTML=info[+b.dataset.i];}));
+  const lis=[...root.querySelectorAll("#flow li")]; let n=0;
+  const show=()=>lis.forEach((l,i)=>l.classList.toggle("on",i<n));
+  const next=root.querySelector("#flownext");
+  next.addEventListener("click",()=>{if(n<lis.length)n++;show();next.disabled=n>=lis.length;});
+  root.querySelector("#flowreset").addEventListener("click",()=>{n=0;show();next.disabled=false;});
+  show();
+ },
+ quiz:[
+  {q:"「https://www.hidamari-coffee.example/shop/beans.html」のパスはどれですか。",o:["www.hidamari-coffee.example","/shop/beans.html","https://"],a:1,e:"パスは、サーバの中のファイルの場所です。"},
+  {q:"URLが https で始まることは、何を表しますか。",o:["通信が暗号化されている","内容が正しいと保証されている","表示が速い"],a:0,e:"内容の正しさまでは保証しません。"},
+  {q:"ドメイン名からサーバの場所（IPアドレス）を調べる仕組みは？",o:["DNS","HTML","CSS"],a:0,e:"DNS（Domain Name System＝名前解決システム）が、名前から住所を調べます。"}
+ ]
+},
+
+/* GitHub Pagesで公開 */
+{
+ id:"lgp", title:"GitHub Pagesで公開してみよう",
+ lead:"実際に架空のお店のサイトの見本を受け取り、インターネットに公開します。",
+ body:`
+ <h3>GitHub Pagesとは</h3>
+ <p>GitHubに置いたファイルを、そのままWebサイトとして公開できる無料のサービスです。置けるのは、HTML・CSS・JavaScriptのファイル（静的なサイト）です。</p>
+ <div class="cmp">
+  <div><h5>公開されるもの</h5>HTML・CSS・JavaScriptのファイル<br>（サーバでプログラムが動くサイトは、対象外）</div>
+  <div><h5>公開のURL</h5><span class="mono">ユーザー名.github.io</span><br>の形になります。</div>
+ </div>
+ <p class="note">この授業では、見本サイト「異世界魔法屋 ルーン堂」（架空のお店）を公開し、毎回少しずつ改造して、15回でお店を育てます。</p>
+ <h3>見本サイトを受け取る</h3>
+ <div class="try"><span class="tag">保存してみよう</span>
+  <p style="margin:4px 0 8px">見本は、<code>index.html</code> という1つのファイルです。HTMLを書く授業ではないので、改造は「決められた場所の文字や色を書き換える」だけです。</p>
+  <div class="btnrow"><button class="btn" id="tpldl">見本（index.html）を保存</button></div>
+  <p class="status" id="tplmsg" role="status"></p>
+  <details><summary>保存できないときは、コードをコピー</summary>
+   <p class="note">コードをすべてコピーして、メモ帳（Macはテキストエディット）などに貼り、<code>index.html</code> という名前で保存します。保存するときは、「ファイルの種類」を「すべてのファイル」にします（<code>index.html.txt</code> にならないように注意）。</p>
+   <div class="btnrow"><button class="btn ghost" id="tplcopy" type="button">コードをすべてコピー</button></div>
+   <textarea id="tplcode" readonly rows="8" aria-label="見本のコード" style="font-family:var(--mono);font-size:12px;width:100%"></textarea>
+  </details>
+ </div>
+ <h3>公開までの流れ</h3>
+ <div class="try"><span class="tag">進めてみよう</span>
+  <ol class="steps" id="gpflow"></ol>
+  <div class="mk" id="gpmock" aria-live="polite"></div>
+  <div class="btnrow"><button class="btn" id="gpnext">次へ</button><button class="btn ghost" id="gpreset">最初から</button></div>
+ </div>
+ <p class="note">GitHubの画面は、英語で表示されることがあります。言葉が少し違って見えても、同じ場所を探してください。画面は変わることがあります。</p>
+ <h3>気をつけること</h3>
+ <ul class="plain">
+  <li><b>ユーザー名は、公開URLの一部</b>になります。本名など、知られたくない名前は避けます。</li>
+  <li>無料のプランでは、<b>公開のリポジトリ</b>（誰でも見られる置き場）が対象です。個人情報や、人に見せたくないものは入れません。</li>
+  <li>反映には時間がかかることがあります。すぐ変わらなくても、少し待ってから開き直します。</li>
+ </ul>
+ <h3>うまくいかないとき</h3>
+ <div class="table-wrap"><table>
+  <tr><th>起きたこと</th><th>原因と直し方</th></tr>
+  <tr><td>Settings → Pages に「<b>Pagesを有効にするには、このリポジトリをアップグレードしてください</b>」（Upgrade or make this repository public など）と出る</td><td><b>リポジトリが「非公開（Private）」になっています。</b>無料プランでは、公開（Public）のリポジトリだけが対象です。<br>直し方：リポジトリの <b>Settings</b> → 一番下の <b>Danger Zone</b> → <b>Change repository visibility</b> → <b>Change to public</b> を選び、確認の画面でリポジトリ名を入力します。このあと、もう一度 Settings → Pages を開きます。<br>新しく作り直すときは、作成画面で「<b>Public</b>」を選びます。</td></tr>
+  <tr><td>URLを開いても、ページが出ない（404など）</td><td>待ち時間（最大10分ほど）をとる、ファイル名が <code>index.html</code> になっているか、リポジトリ名が「ユーザー名.github.io」になっているかを確かめます。</td></tr>
+ </table></div>
+ <h3>参考サイト</h3>
+ <p>手順を、別の説明でも読んでみたいときに使います。</p>
+ <p style="margin-bottom:2px"><b>この授業と同じ、ブラウザだけで進める方法</b></p>
+ <ul class="plain">
+  <li><a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages（公式トップ）</a>：リポジトリを作り、index.html をブラウザ上で作成して保存し、Settingsで公開元を選ぶ、短い手順です（英語）。</li>
+  <li><a href="https://docs.github.com/ja/pages/quickstart" target="_blank" rel="noopener noreferrer">GitHub Pagesのクイックスタート（GitHub Docs・日本語）</a>：画面の画像つきで、公開までを順に説明しています。</li>
+ </ul>
+ <p style="margin-bottom:2px"><b>Gitのコマンドを使う方法（興味のある人向け）</b></p>
+ <ul class="plain">
+  <li><a href="https://developer.mozilla.org/ja/docs/Learn_web_development/Howto/Tools_and_setup/Using_GitHub_pages" target="_blank" rel="noopener noreferrer">GitHub Pagesの使い方（MDN）</a>：Gitをインストールし、コマンドでファイルを送って公開する方法です。</li>
+  <li><a href="https://dev.classmethod.jp/articles/github-pages-create-static-site" target="_blank" rel="noopener noreferrer">GitHub Pagesで静的ウェブサイトを作ってみた（クラスメソッド）</a>：clone・add・commit・pushで、ファイルを置いて公開する流れです。</li>
+  <li><a href="https://qiita.com/takimo/items/5f8eccc465bccbe981fc" target="_blank" rel="noopener noreferrer">初心者向け！GitHub PagesでのWEBサイトの公開方法（Qiita）</a>：同じく、コマンドを使った手順です。</li>
+ </ul>
+ <p class="note">下の3つは、パソコンにGitを入れて、コマンドを入力する方法です。授業では、ブラウザだけで進めます。</p>
+ <h3>15回で育てる</h3>
+ <p>各回に「今日の改造」があります。見本の決められた場所（★印）を書き換えて、公開し直し、URLで確かめます。</p>
+ <div class="table-wrap"><table><thead><tr><th>回</th><th>改造</th><th>場所</th></tr></thead><tbody id="gprd"></tbody></table></div>`,
+ refs:[
+  ["GitHub Pagesとは（GitHub Docs）","https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages","静的サイトのホスティング、公開URLの形、無料プランでの対象"],
+  ["GitHub Pagesのクイックスタート（GitHub Docs）","https://docs.github.com/ja/pages/quickstart","リポジトリの作り方、公開の設定、反映までの時間"],
+  ["公開元の設定（GitHub Docs）","https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site","ブランチとフォルダを選んで公開する手順"],
+  ["リポジトリへのファイルの追加（GitHub Docs）","https://docs.github.com/ja/repositories/working-with-files/managing-files/adding-a-file-to-a-repository","ブラウザからファイルをアップロードする手順"],
+  ["ファイルの編集（GitHub Docs）","https://docs.github.com/ja/repositories/working-with-files/managing-files/editing-files","ブラウザでファイルを編集して保存する手順"],
+  ["HTTPSでの保護（GitHub Docs）","https://docs.github.com/ja/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https","github.ioのサイトはHTTPSで配信される"]
+ ],
+ init(root){
+  const $=q=>root.querySelector(q);
+  $("#tplcode").value=TPL;
+  const msg=$("#tplmsg");
+  $("#tplcopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(TPL);msg.textContent="コピーしました。メモ帳などに貼り付けます。";}catch(e){const t=$("#tplcode");t.focus();t.select();msg.textContent="自動でコピーできませんでした。選択したところを、自分でコピー（Ctrl+C / ⌘C）してください。";}});
+  $("#tpldl").addEventListener("click",async()=>{
+   const det=root.querySelector("details");
+   const manual=()=>{if(det)det.open=true;msg.textContent="ボタンでは保存できませんでした。下の欄にコードを出しました。「コードをすべてコピー」を押して、メモ帳などに貼り、index.html という名前で保存してください。";};
+   const blobSave=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([TPL],{type:"text/html"}));a.download="index.html";document.body.appendChild(a);a.click();a.remove();msg.textContent="保存を試しました。ダウンロードフォルダを確認してください。見当たらないときは、下の「コードをコピー」を使います。";if(det)det.open=true;}catch(e){manual();}};
+   if(!WSDL){blobSave();return;}
+   try{await WSDL.save({filename:"index.html",data:TPL});msg.textContent="保存しました。";}
+   catch(e){if(e&&e.code==="declined"){msg.textContent="保存を取りやめました。";}else{blobSave();}}
+  });
+  const ST=[
+   {t:"GitHubのアカウントを作る",d:"github.com で、無料のアカウントを作ります。ユーザー名は、公開URLの一部になります。",m:"<b>Sign up</b><br>Username：<span class='mkbtn'>例：rune-student-2026</span><br>Email：自分のメールアドレス"},
+   {t:"置き場（リポジトリ）を作る",d:"名前は「ユーザー名.github.io」にします。<b>必ず「Public（公開）」を選びます。</b>「Private」のままだと、あとで公開できません。READMEのチェックも入れて作ります。",m:"<b>Create a new repository</b><br>Repository name：<span class='mkbtn'>rune-student-2026.github.io</span><br>◉ Public　☑ Add a README file<br><span class='mkbtn'>Create repository</span>"},
+   {t:"index.html をアップロードする",d:"置き場のページで「Add file」→「Upload files」を選び、保存した index.html を入れて、保存（Commit）します。",m:"<b>Add file ▾</b> → <b>Upload files</b><br>📄 index.html をここへドラッグ<br>Commit message：<span class='mkbtn'>見本を追加</span>　<span class='mkbtn'>Commit changes</span>"},
+   {t:"公開の設定をする",d:"Settings → Pages を開きます。Source を「Deploy from a branch」にし、ブランチ（main）とフォルダ（/ (root)）を選んで Save します。",m:"<b>Settings</b> → <b>Pages</b><br>Source：<span class='mkbtn'>Deploy from a branch</span><br>Branch：<span class='mkbtn'>main</span> <span class='mkbtn'>/ (root)</span>　<span class='mkbtn'>Save</span>"},
+   {t:"少し待つ",d:"公開の反映には、最大10分ほどかかることがあります。",m:"<b>Your site is being published…</b><br>⏳ しばらくして、ページを開き直します"},
+   {t:"URLで開いて確かめる",d:"https://ユーザー名.github.io を開きます。ほかの人のスマホにも、URLを送れば同じページが見えます。",m:"<b>https://rune-student-2026.github.io</b><br>🪄 あなたのお店が、インターネットに出ました"},
+   {t:"直して、また公開する",d:"VS Codeで書き換えた index.html を、もう一度アップロードします（または、置き場の画面で鉛筆のボタンから直接編集します）。保存（Commit）すると、少し待って反映されます。",m:"<b>VS Code</b>で index.html を書き換えて保存<br><b>Add file ▾</b> → <b>Upload files</b> → 書き換えた index.html<br><span class='mkbtn'>Commit changes</span>　（鉛筆 <span class='mkbtn'>✏ Edit</span> で直接直す方法もあります）"}
+  ];
+  const ol=$("#gpflow"); ol.innerHTML=ST.map(x=>"<li><span><b>"+x.t+"</b>　"+x.d+"</span></li>").join("");
+  const lis=[...ol.querySelectorAll("li")], mock=$("#gpmock"), nx=$("#gpnext"); let n=1;
+  const sh=()=>{lis.forEach((l,i)=>l.classList.toggle("on",i<n)); mock.innerHTML="<span class='mku'>画面のイメージ（"+n+"）</span><br>"+ST[n-1].m; nx.disabled=n>=ST.length;};
+  nx.addEventListener("click",()=>{if(n<ST.length)n++;sh();});
+  $("#gpreset").addEventListener("click",()=>{n=1;sh();}); sh();
+  const rd=$("#gprd"); rd.innerHTML=LESSONS.map((L,i)=>{const k=KAIZO[L.id]; return k?"<tr><td>第"+(i+1)+"回</td><td>"+k.t+"</td><td>"+(k.mk||"設定画面")+"</td></tr>":"";}).join("");
+ },
+ quiz:[
+  {q:"GitHub Pagesで公開できるのは、どれですか。",o:["サーバでプログラムが動く会員システム","HTML・CSS・JavaScriptのファイル","データベース付きの通販システム"],a:1,e:"HTML・CSS・JavaScriptなどの静的なサイトを公開できます。"},
+  {q:"ユーザー名が octocat のとき、公開のURL（基本形）はどれですか。",o:["octocat.github.io","github.io.octocat","octocat.com"],a:0,e:"「ユーザー名.github.io」の形です。"},
+  {q:"無料のプランでGitHub Pagesを使うとき、置き場（リポジトリ）はどうなりますか。",o:["公開で、誰でも見られる","非公開のまま","自動で暗号化される"],a:0,e:"無料プランでは、公開のリポジトリが対象です。載せるものには気をつけます。"}
+ ]
+},
+
+/* フロントエンドとバックエンド */
+{
+ id:"l16", title:"フロントエンドとバックエンド",
+ lead:"Webサイトは、利用者の目に見える側と、裏で動く側に分かれています。",
+ body:`
+ <div class="cmp">
+  <div><h5><span class="sd fe">フロントエンド</span></h5>利用者が見る・触れる側。<br>動く場所：<b>ブラウザ</b></div>
+  <div><h5><span class="sd be">バックエンド</span></h5>裏で処理し、データを保管する側。<br>動く場所：<b>サーバ</b></div>
+ </div>
+ <p class="note">お店にたとえると、フロントは店内（売り場・接客）、バックは厨房と倉庫です。</p>
+ <h3>注文の流れで見る</h3>
+ <div class="try"><span class="tag">進めてみよう</span>
+  <svg id="bedg" viewBox="0 0 360 420" role="img" aria-label="注文の流れの図：ブラウザ、サーバのプログラム、データベースの間で、要求と返事がやりとりされる" style="width:100%;max-width:440px;display:block;margin:0 auto;font-family:inherit">
+   <g id="gB"><rect x="30" y="10" width="300" height="80" rx="10" fill="var(--soft)" stroke="#3d7bd9" stroke-width="2"/><text x="44" y="30" font-size="12" font-weight="700" fill="#3d7bd9">ブラウザ（フロント）</text><text id="bt" x="44" y="62" font-size="15" fill="var(--ink)"></text></g>
+   <g id="gS"><rect x="30" y="170" width="300" height="80" rx="10" fill="var(--soft)" stroke="#c0612b" stroke-width="2"/><text x="44" y="190" font-size="12" font-weight="700" fill="#c0612b">サーバのプログラム（バック）</text><text id="st" x="44" y="222" font-size="15" fill="var(--ink)"></text></g>
+   <g id="gD"><rect x="30" y="330" width="300" height="80" rx="10" fill="var(--soft)" stroke="#c0612b" stroke-width="2"/><text x="44" y="350" font-size="12" font-weight="700" fill="#c0612b">データベース（バック）</text><text id="dt" x="44" y="382" font-size="15" fill="var(--ink)"></text></g>
+   <g id="a1" fill="#3d7bd9" stroke="#3d7bd9"><line x1="100" y1="92" x2="100" y2="160" stroke-width="3"/><polygon points="93,158 107,158 100,170" stroke="none"/><text id="a1t" x="110" y="136" font-size="12" stroke="none"></text></g>
+   <g id="a2" fill="#3d7bd9" stroke="#3d7bd9"><line x1="260" y1="168" x2="260" y2="102" stroke-width="3"/><polygon points="253,104 267,104 260,92" stroke="none"/><text id="a2t" x="250" y="136" font-size="12" stroke="none" text-anchor="end"></text></g>
+   <g id="b1" fill="#c0612b" stroke="#c0612b"><line x1="100" y1="252" x2="100" y2="320" stroke-width="3"/><polygon points="93,318 107,318 100,330" stroke="none"/><text id="b1t" x="110" y="296" font-size="12" stroke="none"></text></g>
+   <g id="b2" fill="#c0612b" stroke="#c0612b"><line x1="260" y1="328" x2="260" y2="262" stroke-width="3"/><polygon points="253,264 267,264 260,252" stroke="none"/><text id="b2t" x="250" y="296" font-size="12" stroke="none" text-anchor="end"></text></g>
+  </svg>
+  <div class="explain" id="becap" style="margin-top:8px"></div>
+  <div class="btnrow"><button class="btn" id="benext">次へ</button><button class="btn ghost" id="bereset">最初から</button></div>
+ </div>
+ <p class="note">在庫が0なら、手順5は行わず、「売り切れ」の画面を返します。</p>
+ <h3>これはどっち？</h3>
+ <div class="try"><span class="tag">選んでみよう</span>
+  <div class="btnrow" id="bepick"></div>
+  <div class="explain" id="beexp">項目を選んでください。</div>
+ </div>
+ <p class="note">入力チェックはフロントでも行いますが、画面は利用者の手元で書き換えられてしまうため、バックでも必ず確認します。</p>
+ <h3>パスワードの照合は、バックエンド</h3>
+ <p>ログインするとき、「入力されたパスワードが、登録されているものと同じか」を調べることを、<b>パスワードの照合</b>といいます。この照合は、<b>サーバ（バックエンド）</b>で行います。</p>
+ <ul class="plain">
+  <li>登録されているパスワードの情報は、サーバのデータベースにあります。</li>
+  <li>もしブラウザ（フロント）で照合すると、正解がブラウザの中に入っていることになり、利用者に見られてしまいます。</li>
+  <li>そのため、ブラウザは入力を送るだけにして、「合っているか」の判断はサーバが行い、結果だけを返します。</li>
+ </ul>
+ <h3>求人を探すときのやり方</h3>
+ <ol class="plain">
+  <li>検索で「<b>Web制作 募集</b>」「<b>ホームページ制作 依頼</b>」などを調べる。仲介サイト（クラウドワークス、ランサーズなど）や、求人サイトの一覧が出ます。</li>
+  <li>気になる募集をひとつ開く。</li>
+  <li>「<b>必須スキル</b>」「<b>求めるスキル</b>」「<b>使用言語</b>」などの欄を探して、HTML・CSS・JavaScript・PHP など、この回に出てきた言語の名前を拾う。見つからないときは、別の募集を開きます。</li>
+  <li>ページのURLと、求められている言語を、ワークシートに書きます。</li>
+ </ol>
+ <p class="note">ページを開くだけです。応募や登録はしません。</p>
+ <p>Webサイトをつくる仕事も、大きくこの2つに分かれます。両方できる人を「フルスタックエンジニア」と呼ぶこともあります。</p>`,
+ refs:[["クライアント・サーバーの概要（MDN）","https://developer.mozilla.org/ja/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview","ブラウザ側とサーバ側の役割、データベースを使う動的サイトの流れ"]],
+ init(root){
+  const $=q=>root.querySelector(q); let n=0;
+  const ST=[
+   {bt:"ひだまりブレンド　[注文する]",st:"待機中",dt:"在庫：12袋",h:[],ar:null,c:"ここから始まります。「次へ」で1つずつ進めます。",f:""},
+   {bt:"[注文する] を押した",st:"待機中",dt:"在庫：12袋",h:["gB"],ar:null,c:"利用者が、画面でボタンを押します。",f:"fe"},
+   {bt:"送信中…",st:"注文を受け取った",dt:"在庫：12袋",h:["gB","gS"],ar:["a1","注文内容"],c:"ブラウザが、注文内容（商品・個数・お届け先）をサーバに送ります。",f:"fe"},
+   {bt:"待っている",st:"在庫を調べる",dt:"在庫：12袋",h:["gS","gD"],ar:["b1","在庫は？"],c:"サーバのプログラムが、データベースに在庫を尋ねます。",f:"be"},
+   {bt:"待っている",st:"在庫あり、と判断",dt:"在庫：12袋",h:["gD","gS"],ar:["b2","12袋"],c:"データベースが答えます。足りているので、注文を進めます。",f:"be"},
+   {bt:"待っている",st:"注文を確定する",dt:"在庫：11袋　注文：1件",h:["gS","gD"],ar:["b1","更新・保存"],c:"在庫を1袋減らし、注文を記録します。",f:"be"},
+   {bt:"待っている",st:"結果の画面を作る",dt:"在庫：11袋　注文：1件",h:["gS","gB"],ar:["a2","結果のHTML"],c:"サーバが、「注文完了」の画面（HTML）を作って返します。",f:"be"},
+   {bt:"ご注文ありがとうございます",st:"待機中",dt:"在庫：11袋　注文：1件",h:["gB"],ar:null,c:"ブラウザが、返ってきた画面を表示します。",f:"fe"}
+  ];
+  const nx=$("#benext");
+  const show=()=>{const t=ST[n];
+   $("#bt").textContent=t.bt;$("#st").textContent=t.st;$("#dt").textContent=t.dt;
+   ["gB","gS","gD"].forEach(g=>$("#"+g).style.opacity=(n===0||t.h.includes(g))?1:.35);
+   ["a1","a2","b1","b2"].forEach(g=>$("#"+g).style.opacity=(t.ar&&t.ar[0]===g)?1:.12);
+   ["a1","a2","b1","b2"].forEach(g=>$("#"+g+"t").textContent=(t.ar&&t.ar[0]===g)?t.ar[1]:"");
+   $("#becap").innerHTML=(n?"<b>"+n+"．</b> ":"")+(t.f?"<span class='sd "+t.f+"'>"+(t.f==="fe"?"フロント":"バック")+"</span> ":"")+t.c;
+   nx.disabled=n>=ST.length-1;};
+  nx.addEventListener("click",()=>{if(n<ST.length-1)n++;show();});
+  $("#bereset").addEventListener("click",()=>{n=0;show();});
+  const P=[
+   ["ボタンの色や形","fe","見た目は、ブラウザで表示します。"],
+   ["メニューの開け閉め","fe","画面上の動きは、ブラウザで処理します。"],
+   ["パスワードの照合","be","正しいかどうかは、サーバで確認します。画面側に正解を持たせると、見られてしまいます。"],
+   ["在庫の数を減らす","be","在庫のデータはサーバ側で管理し、更新します。"],
+   ["注文の保存","be","データベースに記録します。"],
+   ["入力欄の「必須」表示","fe","画面で、入力漏れを知らせます。ただし最終確認はバックでも行います。"]
+  ];
+  const w=root.querySelector("#bepick"), ex=root.querySelector("#beexp");
+  P.forEach(p=>{const b=document.createElement("button");b.className="chip";b.textContent=p[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
+    ex.innerHTML="<span class='sd "+p[1]+"'>"+(p[1]==="fe"?"フロント":"バック")+"</span> "+p[2];});
+   w.appendChild(b);});
+ },
+ quiz:[
+  {q:"ブラウザの中で動くのはどちらですか。",o:["フロントエンド","バックエンド"],a:0,e:"バックエンドはサーバで動きます。"},
+  {q:"ログインのパスワード照合は、どちらで行いますか。",o:["フロントエンド","バックエンド"],a:1,e:"パスワード照合は、サーバのバックエンドで行います。画面側（ブラウザ）で行うと、正解がブラウザの中に入っていて、利用者に見られてしまうからです。"},
+  {q:"「必須」の入力チェックを、フロントだけで済ませない理由は？",o:["画面は利用者の手元で書き換えられるから","フロントは入力を扱えないから","バックのほうが見た目がよいから"],a:0,e:"最終確認は、必ずバックで行います。"}
+ ]
+},
+
+/* Webの言語と技術 */
+{
+ id:"l17", title:"Webの言語と技術",
+ lead:"役割ごとに、使う言語が違います。ここでは、何をするものかをつかみます。",
+ body:`
+ <div class="table-wrap"><table>
+  <tr><th>名前</th><th>役割</th><th>側</th></tr>
+  <tr><td><b>HTML</b>（HyperText Markup Language）</td><td>文章の構造をつくる（見出し・本文・画像・リンク）</td><td><span class="sd fe">フロント</span></td></tr>
+  <tr><td><b>CSS</b>（Cascading Style Sheets）</td><td>見た目を整える（色・大きさ・配置）</td><td><span class="sd fe">フロント</span></td></tr>
+  <tr><td><b>JavaScript</b></td><td>ブラウザ上で動きをつける</td><td><span class="sd fe">フロント</span></td></tr>
+  <tr><td><b>PHP</b>（PHP: Hypertext Preprocessor）</td><td>サーバで、ページや処理をプログラムで作る</td><td><span class="sd be">バック</span></td></tr>
+  <tr><td><b>SQL</b>（Structured Query Language）</td><td>データベースに、データの取り出しや更新を頼む</td><td><span class="sd be">バック</span></td></tr>
+ </table></div>
+ <p class="note">書き方は、サイト制作の授業で学びます。ここでは役割だけで十分です。</p>
+ <h3>商品ページで見る</h3>
+ <div class="try"><span class="tag">選んでみよう</span>
+  <div class="btnrow" id="lgchips"></div>
+  <div class="mk" id="lgmk">
+   <div data-l="html css" style="display:flex;gap:10px;align-items:center">
+    <div data-l="html css" style="flex:none;width:64px;height:64px;border-radius:8px;background:#e8d5b5;display:grid;place-items:center;font-size:12px;color:#6b4a1f">写真</div>
+    <div>
+     <div data-l="html css" style="font-weight:700;font-size:16px;color:#6b3f12">ひだまりブレンド</div>
+     <div data-l="html" style="font-size:13px">やさしい苦みの中煎り。</div>
+    </div>
+   </div>
+   <div style="margin-top:8px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap">
+    <span data-l="html php sql" style="font-weight:700">¥980</span>
+    <span data-l="php sql" id="lgstock" style="font-size:13px;color:#555">在庫：残り5袋（見本）</span>
+   </div>
+   <div style="margin-top:8px;display:flex;gap:12px;align-items:center">
+    <button data-l="html css js" id="lgbtn" style="border:0;background:#8a5a1f;color:#fff;border-radius:6px;padding:6px 14px;cursor:pointer">カートに入れる</button>
+    <span data-l="js" style="font-size:13px">カート：<b id="lgcart">0</b>点</span><button id="lgreset" class="btn ghost" style="padding:2px 10px;font-size:12px" type="button">もとに戻す</button>
+   </div>
+  </div>
+  <div class="explain" id="lgexp">言語を選ぶと、関わる部分だけが濃く表示されます。</div>
+  <pre class="note" id="lgcode" style="white-space:pre-wrap;margin:6px 0 0;font-family:var(--mono)"></pre>
+ </div>
+ <p class="note">ボタンは押せます。カートの数が変わるのは JavaScript の仕事です。在庫がなくなったときの「売り切れ」の判定は、PHP の仕事です（この見本では、押した数だけ在庫が減るようにしています）。</p>
+ <h3>ほかにもあります</h3>
+ <div class="table-wrap"><table>
+  <tr><th>分類</th><th>例</th></tr>
+  <tr><td>サーバ側の言語</td><td>PHP、Python、Ruby、Java、Node.js（JavaScriptをサーバで動かす）</td></tr>
+  <tr><td>データベース</td><td>MySQL、PostgreSQL、SQLite（操作にSQLを使う）</td></tr>
+  <tr><td>CMS（Content Management System）</td><td>WordPress（PHPとデータベースで動く）</td></tr>
+ </table></div>
+ <p>ひとつのページでも、複数の言語が分担して動いています。</p>`,
+ refs:[
+  ["クライアント・サーバーの概要（MDN）","https://developer.mozilla.org/ja/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview","サーバ側がデータベースから取り出して、HTMLを作って返す流れ"],
+  ["HTML によるコンテンツの構造化（MDN）","https://developer.mozilla.org/ja/docs/Learn_web_development/Core/Structuring_content","HTMLはコンテンツと構造を定義する技術"]
+ ],
+ init(root){
+  const L=[
+   ["HTML","html","フロント","文章の構造を決めます。見出し、本文、画像、ボタンなど。","<h1>ひだまりブレンド</h1>"],
+   ["CSS","css","フロント","色・大きさ・配置を決めます。同じHTMLでも、見た目を変えられます。","h1 { color: brown; }"],
+   ["JavaScript","js","フロント","ブラウザの中で、動きをつけます。ボタンを押すとカートの数が増える、など。","cart = cart + 1;"],
+   ["PHP","php","バック","サーバの中で、在庫を調べて、「あり」か「なし」かを判定し、ページに入れます。カートに入れて、在庫を0にしてみましょう。","if ($stock > 0) { echo '在庫：あり'; } else { echo '売り切れ'; }"],
+   ["SQL","sql","バック","データベースに「この商品の情報をください」と頼みます。","SELECT name, price FROM items WHERE id = 1;"]
+  ];
+  const w=root.querySelector("#lgchips"), ex=root.querySelector("#lgexp"), cd=root.querySelector("#lgcode"), els=[...root.querySelectorAll("#lgmk [data-l]")];
+  L.forEach(l=>{const b=document.createElement("button");b.className="chip";b.textContent=l[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
+    els.forEach(e=>e.classList.toggle("dim",!e.dataset.l.split(" ").includes(l[1])));
+    ex.innerHTML="<span class='sd "+(l[2]==="フロント"?"fe":"be")+"'>"+l[2]+"</span> <b>"+l[0]+"：</b>"+l[3];
+    cd.textContent="例）"+l[4]+"　（読めなくて大丈夫です）";});
+   w.appendChild(b);});
+  const ST0=5; let c=0; const lgb=root.querySelector("#lgbtn"), lgs=root.querySelector("#lgstock");
+  const lgDraw=()=>{const left=ST0-c; root.querySelector("#lgcart").textContent=c;
+   lgs.textContent=left>0?"在庫：残り"+left+"袋（見本）":"在庫：なし　売り切れ（見本）";
+   lgb.disabled=left<=0; lgb.textContent=left>0?"カートに入れる":"売り切れ";
+   lgb.style.background=left>0?"#8a5a1f":"#999"; lgb.style.cursor=left>0?"pointer":"not-allowed";};
+  lgb.addEventListener("click",()=>{if(c<ST0){c++;lgDraw();}});
+  root.querySelector("#lgreset").addEventListener("click",()=>{c=0;lgDraw();});
+  lgDraw();
+ },
+ quiz:[
+  {q:"見た目（色・配置）を整えるのはどれですか。",o:["HTML","CSS","SQL"],a:1,e:"HTMLは構造、CSSは見た目です。"},
+  {q:"データベースに、データの取り出しを頼むための言葉はどれですか。",o:["SQL","CSS","HTML"],a:0,e:"SQLは、データベースを操作するための言語です。"},
+  {q:"サーバ側で動くものはどれですか。",o:["CSS","JavaScript（ブラウザ上）","PHP"],a:2,e:"PHPはサーバで動き、結果のHTMLを返します。"}
+ ]
+},
+
+/* クラウド */
+{
+ id:"l18", title:"クラウドとサーバの借り方",
+ lead:"サーバは、買わずに借りて使うのが一般的です。借り方はいくつかあります。",
+ body:`
+ <h3>3つの用意のしかた</h3>
+ <div class="table-wrap"><table>
+  <tr><th></th><th>自前で用意</th><th>レンタルサーバ</th><th>クラウド</th></tr>
+  <tr><td>イメージ</td><td>機器を買って、自分で置く</td><td>事業者のサーバの一部を借りる</td><td>必要な分だけ、ネット経由で借りる</td></tr>
+  <tr><td>手間</td><td>多い（設置・保守まで）</td><td>少ない（管理は事業者）</td><td>設定しだい</td></tr>
+  <tr><td>料金</td><td>先に購入費</td><td>月額が中心</td><td>使った分だけ</td></tr>
+ </table></div>
+ <h3>クラウドとは</h3>
+ <ul class="plain">
+  <li>ITの設備を、<b>インターネット経由で、使った分だけ支払って</b>使う方式です。</li>
+  <li>データセンターやサーバを、自分で買って保守する必要がありません。</li>
+  <li>アクセスの増減に合わせて、<b>設備を増やしたり減らしたり</b>できます。</li>
+  <li>世界各地の拠点（リージョン）に置けるため、利用者の近くに配置できます。</li>
+ </ul>
+ <div class="try"><span class="tag">動かしてみよう</span>
+  <p style="margin:4px 0 8px">ひだまり珈琲が、テレビで紹介された日のアクセス。</p>
+  <label>アクセスの多さ：<input type="range" id="clr" min="1" max="100" value="10" style="width:min(300px,70%)"> <b id="clv">10</b></label>
+  <div class="cmp">
+   <div><h5>固定のサーバ（3台分）</h5><div id="clF"></div></div>
+   <div><h5>クラウド（増減する）</h5><div id="clC"></div></div>
+  </div>
+  <p class="note">数字はすべて見本です。1台で10人分を処理し、1台1時間100円、としています。</p>
+ </div>
+ <h3>代表的なサービス</h3>
+ <div class="table-wrap"><table>
+  <tr><th>名前</th><th>一言</th></tr>
+  <tr><td><b>AWS</b>（Amazon Web Services）</td><td>Amazonのクラウド事業。コンピューティング、ストレージ、データベースなど、多くの機能を提供している。</td></tr>
+  <tr><td><b>Google Cloud</b></td><td>Googleが提供するクラウドサービス群。</td></tr>
+  <tr><td><b>Microsoft Azure</b></td><td>Microsoftが提供するクラウドのプラットフォーム。</td></tr>
+  <tr><td><b>GitHub Pages</b></td><td>HTML・CSS・JavaScriptのファイルを置いて公開できる、静的サイト向けのサービス。</td></tr>
+ </table></div>
+ <h3>どこまで任せるか</h3>
+ <div class="try"><span class="tag">選んでみよう</span>
+  <div class="btnrow" id="clt"></div>
+  <div class="explain" id="cle">選んでください。</div>
+ </div>
+ <p class="note">クラウドは使った分だけ料金がかかります。使い始める前に、料金の目安を確認しましょう。</p>`,
+ refs:[
+  ["クラウドコンピューティングとは（AWS）","https://aws.amazon.com/jp/what-is-cloud-computing/","従量課金、増減できること、リージョン、IaaS・PaaS・SaaSの違い"],
+  ["クラウド コンピューティングとは（Google Cloud）","https://cloud.google.com/learn/what-is-cloud-computing?hl=ja","Google Cloudの提供元、オンデマンド・従量課金、IaaS・PaaS・SaaSの違い"],
+  ["AWSとは（Amazon Web Services）","https://aws.amazon.com/jp/what-is-aws/","AWSの提供元と、提供サービスのカテゴリ"],
+  ["Microsoft Azureとは","https://azure.microsoft.com/ja-jp/resources/cloud-computing-dictionary/what-is-azure","Azureの提供元と、サービス内容"],
+  ["ホスティング（NTT東日本）","https://business.ntt-east.co.jp/bizdrive/word/hosting.html","データセンターのサーバの一部を、月額・年額で借りるサービス（レンタルサーバー）"],
+  ["レンタルサーバーとは（お名前.com）","https://www.onamae.com/business/article/3793/","事業者のサーバを月額・年額で借りる仕組みと、設備投資が不要なこと"],
+  ["GitHub Pagesについて（GitHub Docs）","https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages","静的サイトのホスティングサービスで、HTML・CSS・JavaScriptを公開できる"]
+ ],
+ init(root){
+  const r=root.querySelector("#clr"), v=root.querySelector("#clv"), F=root.querySelector("#clF"), C=root.querySelector("#clC");
+  const upd=()=>{const x=+r.value; v.textContent=x;
+   F.innerHTML=(x<=30?"<b>問題なし</b>":"<b style='color:var(--bad)'>処理しきれません</b><br>遅い、またはつながらない")+"<br>料金：<b>300円/時</b>（いつも同じ）"+(x<=10?"<br><span class='note'>使っていない分にも払っています。</span>":"");
+   const n=Math.ceil(x/10);
+   C.innerHTML="<b>"+n+"台</b>で対応<br>料金：<b>"+(n*100)+"円/時</b>"+(x>30?"<br><span class='note'>増えた分だけ、料金も増えます。</span>":"");};
+  r.addEventListener("input",upd); upd();
+  const T=[
+   ["サーバそのものを借りる","IaaS","IaaS＝Infrastructure as a Service。サーバやネットワークなどの基本部品を借ります。自由度は最も高い一方、設定や管理は自分で行います。"],
+   ["アプリを置けば動く","PaaS","PaaS＝Platform as a Service。土台（OS＝Operating Systemなど）の管理は任せて、アプリをつくって動かすことに集中できます。"],
+   ["完成品を使う","SaaS","SaaS＝Software as a Service。事業者が運営する完成したアプリを使います。例：Webメール。"]
+  ];
+  const w=root.querySelector("#clt"), ex=root.querySelector("#cle");
+  T.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");ex.innerHTML="<b>"+t[1]+"</b><br>"+t[2];});
+   w.appendChild(b);});
+ },
+ quiz:[
+  {q:"クラウドの料金の考え方はどれですか。",o:["使った分だけ支払う","最初に一生分を支払う","アクセスがなければ必ず無料"],a:0,e:"従量課金が基本です。使わなくなったものは止めましょう。"},
+  {q:"アクセスが急に増えたとき、クラウドが得意なことは？",o:["設備を増やして対応する","ページの内容を自動で書き換える","サーバを不要にする"],a:0,e:"需要に合わせて、容量を増減できます。"},
+  {q:"GitHub Pagesで公開に向いているのはどれですか。",o:["HTML・CSS・JavaScriptのファイルでできたサイト","ログイン機能のあるECサイト","データベースを使う会員サイト"],a:0,e:"静的サイト向けのサービスです。サーバ側の処理が必要なものは別の手段を使います。"}
+ ]
+},
+
+/* セキュリティ */
+{
+ id:"l19", title:"セキュリティの基本",
+ lead:"悪意のあるプログラムと、だます手口のしくみを知って、自分とサイトを守ります。",
+ body:`
+ <p class="note">この回では、しくみと守り方までを扱います。</p>
+ <h3>マルウェアとは</h3>
+ <p>利用者が気づかないうちに勝手に動き、大抵は被害を及ぼすプログラムをまとめて<b>マルウェア</b>（悪意のあるソフトウェア）と呼びます。</p>
+ <div class="table-wrap"><table>
+  <tr><th>名前</th><th>特徴</th></tr>
+  <tr><td><b>トロイの木馬</b></td><td>役に立つプログラムのふりをして、利用者に実行させる。自分では増えない。名前はギリシャ神話に由来する。</td></tr>
+  <tr><td><b>バックドア</b></td><td>正規の入り口とは別に、秘密裏に作られる「裏口」。ここから外部の人が出入りできてしまう。</td></tr>
+  <tr><td>ほかの例</td><td>ランサムウェア、スパイウェア、キーロガー、ボットなど。</td></tr>
+ </table></div>
+ <h3>トロイの木馬のしくみ</h3>
+ <div class="try"><span class="tag">進めてみよう</span>
+  <p style="margin:4px 0 8px"><span class="note">架空の例：</span>「ひだまり珈琲 レシピ集アプリ」と名乗るファイルが、知らないサイトで配られている。</p>
+  <div id="trstage"></div>
+  <div class="explain" id="trcap"></div>
+  <div class="btnrow"><button class="btn" id="trnext">次へ</button><button class="btn ghost" id="trreset">最初から</button></div>
+ </div>
+ <p class="note">入口は、利用者自身の操作です。メールの添付ファイルや、Webサイトで配られる無料アプリなどが使われます。</p>
+ <h3>こんなときどうする？</h3>
+ <div class="try"><span class="tag">選んでみよう</span>
+  <div class="btnrow" id="sct"></div>
+  <div class="explain" id="sce">場面を選んでください。</div>
+ </div>
+ <h3>サイトを運営する側として</h3>
+ <ul class="plain">
+  <li><b>更新する：</b>ソフトウェアの弱点（脆弱性）を狙って、裏口を仕掛ける手口があります。更新を後回しにしません。</li>
+  <li><b>パスワードを守る：</b>使い回さない。使えるなら、多要素認証やパスキーを設定する。</li>
+  <li><b>出どころを確かめる：</b>知らない配布元のテンプレートやプラグインを、安易に入れない。</li>
+ </ul>`,
+ refs:[
+  ["マルウェア（国民のためのサイバーセキュリティサイト・総務省）","https://www.soumu.go.jp/main_sosiki/cybersecurity/kokumin/basic/risk/01/","ウイルスとマルウェアの意味、トロイの木馬などの種類"],
+  ["「トロイの木馬」とは（＠IT）","https://atmarkit.itmedia.co.jp/aig/02security/trojanhorse.html","有用なプログラムを装うマルウェアで、自己増殖機能はない、名前の由来"],
+  ["トロイの木馬（ESET）","https://www.eset.com/jp/topics-home/trojan-horse/","バックドアの意味、侵入後にできること"],
+  ["トロイの木馬とは？（NTT東日本）","https://business.ntt-east.co.jp/content/cloudsolution/column-333.html","侵入経路（メール添付・無料アプリ）と被害"],
+  ["バックドアの対策（NordVPN）","https://nordvpn.com/ja/blog/backdoor-countermeasures/","脆弱性を狙ってバックドアを仕掛ける手口"],
+  ["フィッシング対策（警察庁）","https://www.npa.go.jp/bureau/cyber/countermeasures/phishing.html","SMSのURLに情報を入力してしまった被害の相談事例"],
+  ["情報セキュリティ10大脅威 2026（IPA）","https://www.ipa.go.jp/security/10threats/10threats2026.html","最新の脅威一覧。個人編では多要素認証やパスキーの利用が対策に挙げられている"]
+ ],
+ init(root){
+  const bd="style='display:inline-block;background:#d93a3a;color:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;font-weight:700;margin-right:4px'";
+  const FL=[
+   {t:"<b>1．ふりをする。</b>役に立つアプリのふりをして、配られています。",
+    m:`<div class="mk"><div style="background:#eef0f2;border-radius:99px;padding:3px 12px;font-size:12px;margin-bottom:8px"><span ${bd}>1</span>http://download.free-recipe.example/hidamari</div>
+     <div style="text-align:center;padding:10px 6px;background:#fff7e6;border-radius:8px">
+      <div style="font-weight:700;font-size:16px">ひだまり珈琲 レシピ集アプリ</div>
+      <div style="color:#d93a3a;font-weight:700;margin:6px 0"><span ${bd}>2</span>★今だけ！ 完全無料 ★</div>
+      <div style="display:inline-block;background:#d93a3a;color:#fff;border-radius:6px;padding:8px 24px;font-weight:700">ダウンロード</div>
+      <div style="margin-top:8px;font-size:12px;color:#888"><span ${bd}>3</span>運営者・連絡先の記載なし</div>
+     </div></div>
+     <ul class="plain" style="margin:4px 0"><li><b style="color:#d93a3a">①</b> 公式のURL（hidamari-coffee.example）と違う</li><li><b style="color:#d93a3a">②</b> 「今だけ」「完全無料」と急がせる</li><li><b style="color:#d93a3a">③</b> 配っている人が分からない</li></ul>`,
+    s:"URLと、配っている人を確かめる。公式サイトからだけ入手する。"},
+   {t:"<b>2．利用者が実行する。</b>入口は、利用者自身の操作です。",
+    m:`<div class="mk"><div style="font-size:13px;color:#555;margin-bottom:6px">ダウンロード済み：<b>hidamari-recipe-app.exe</b></div>
+     <div style="border:2px solid #d9822b;border-radius:8px;padding:10px;background:#fffaf0">
+      <div style="font-weight:700">このアプリを実行しますか？</div>
+      <div style="font-size:12px;color:#555;margin:4px 0 8px">発行元：<b>不明</b></div>
+      <span class="mkbtn" style="background:#0a6c8c;color:#fff">実行する</span> <span class="mkbtn">キャンセル</span>
+     </div></div>`,
+    s:"発行元が不明なら、「キャンセル」。ここで止められるのは、利用者だけです。"},
+   {t:"<b>3．裏口を作る。</b>画面にはレシピ集が出ますが、見えないところで裏口ができます。",
+    m:`<div class="mk" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
+     <div style="border:1px solid #ccc;border-radius:8px;padding:10px"><div style="font-size:12px;color:#555">画面に見えるもの</div><div style="font-weight:700;margin-top:6px">レシピ集が開く</div><div class="mku" style="margin-top:4px">普通に使えるように見える</div></div>
+     <div style="border:2px dashed #d93a3a;border-radius:8px;padding:10px;background:#fff1f1"><div style="font-size:12px;color:#d93a3a">見えないところで</div><div style="font-weight:700;margin-top:6px">裏口（バックドア）ができる</div><div class="mku" style="margin-top:4px">正規の入口とは別の出入口</div></div>
+    </div>`,
+    s:"セキュリティソフトウェアを最新にしておくと、検知して隔離や削除ができる場合があります。"},
+   {t:"<b>4．悪用される。</b>裏口から、外部の人に使われます。",
+    m:`<div class="mk" style="text-align:center">
+     <div style="border:1px solid #ccc;border-radius:8px;padding:8px;display:inline-block;min-width:150px">自分のパソコン</div>
+     <div style="color:#d93a3a;font-weight:700;margin:4px 0">↓　裏口から　↓</div>
+     <div style="display:grid;gap:6px;text-align:left">
+      <div style="border:1px solid #d93a3a;background:#fff1f1;border-radius:6px;padding:6px 10px">重要な情報（顧客情報など）を盗まれる</div>
+      <div style="border:1px solid #d93a3a;background:#fff1f1;border-radius:6px;padding:6px 10px">ほかへの攻撃の踏み台にされる</div>
+      <div style="border:1px solid #d93a3a;background:#fff1f1;border-radius:6px;padding:6px 10px">新しいウイルスを招き入れられる</div>
+     </div></div>`,
+    s:"被害に気づいたら、ネットワークから切り離して、学校や職場の担当者に連絡する。"}
+  ];
+  const st=root.querySelector("#trstage"), cp=root.querySelector("#trcap"), nx=root.querySelector("#trnext"); let n=0;
+  const show=()=>{
+   if(n===0){st.innerHTML="";cp.innerHTML="「次へ」で、流れを1つずつ見ます。";}
+   else{const f=FL[n-1];st.innerHTML=f.m;cp.innerHTML=f.t+"<div style='margin-top:6px;padding:6px 10px;border-left:4px solid var(--good);background:var(--good-bg);border-radius:4px'><b>止めどころ：</b>"+f.s+"</div>";}
+   nx.disabled=n>=FL.length;};
+  nx.addEventListener("click",()=>{if(n<FL.length)n++;show();});
+  root.querySelector("#trreset").addEventListener("click",()=>{n=0;show();});
+  show();
+  const C=[
+   ["知らないサイトの無料ソフトウェア",`<div class="mk"><div style="background:#eef0f2;border-radius:99px;padding:3px 12px;font-size:12px;margin-bottom:6px">http://soft-free.example/pro-editor</div><b>高機能エディタ 完全無料！</b><div style="display:inline-block;background:#d93a3a;color:#fff;border-radius:6px;padding:4px 16px;margin-top:6px">ダウンロード</div></div>`,"公式サイトなど、出どころが確かな場所から入手します。ふりをして実行させるのが、トロイの木馬の手口です。"],
+   ["知らない人からの添付ファイル",`<div class="mk" style="font-size:13px"><div class="mku">差出人：ひだまり珈琲 経理 &lt;keiri@hidamari-pay.example&gt;</div><div style="font-weight:700;margin:4px 0">【至急】請求書をご確認ください</div><div style="border:1px solid #ccc;border-radius:6px;padding:4px 10px;display:inline-block">📎 請求書_1124.zip</div></div>`,"開きません。差出人のアドレスが、いつものものと違わないか確認します。添付ファイルは、侵入の経路としてよく使われます。"],
+   ["「ロックしました」というSMS",`<div class="mk" style="background:#f2f2f2"><div style="background:#fff;border-radius:12px;padding:8px 12px;font-size:13px;max-width:290px">【ひだまりモール】アカウントで不正なログインが確認されたため、ロックしました。解除はこちら<br><span style="color:#1a0dab;text-decoration:underline">https://hidamari-mall-login.example/</span></div></div>`,"リンクを開かず、公式アプリや、いつも使うブックマークから確認します。偽サイトにIDとパスワードを入れてしまう被害が、実際に相談されています。"],
+   ["パスワードの使い回し",`<div class="mk" style="font-size:13px"><table style="min-width:0;font-size:13px"><tr><th>サービス</th><th>パスワード</th></tr><tr><td>ひだまりモール</td><td>●●●●●●●●</td></tr><tr><td>メール</td><td>●●●●●●●●</td></tr><tr><td>SNS</td><td>●●●●●●●●</td></tr></table><div style="color:#d93a3a;font-weight:700;margin-top:4px">全部同じ</div></div>`,"サービスごとに変えます。使えるなら、多要素認証やパスキーを設定します。"]
+  ];
+  const w=root.querySelector("#sct"), ex=root.querySelector("#sce");
+  C.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");ex.innerHTML=c[1]+"<span class='note'>架空の例</span><br><b>対応：</b>"+c[2];});
+   w.appendChild(b);});
+ },
+ quiz:[
+  {q:"トロイの木馬の特徴はどれですか。",o:["役に立つものを装い、利用者に実行させる","自分で勝手に増えて広がる","画面の色を変えるだけ"],a:0,e:"自分では増えません。利用者の操作が入口になります。"},
+  {q:"バックドアとは何ですか。",o:["正規の入り口とは別に作られる、秘密の裏口","サーバのバックアップ装置","データベースの別名"],a:0,e:"ここから外部の人が出入りできてしまいます。"},
+  {q:"「アカウントをロックしました」というSMSのリンクが届いたとき、まずどうしますか。",o:["リンクは開かず、公式アプリやブックマークから確認する","急いでリンク先にログインする","友達に転送する"],a:0,e:"偽サイトでIDやパスワードを盗む手口があります。"}
+ ]
+},
+
+/* ワイヤーフレーム */
+{
+ id:"lwf", title:"ワイヤーフレームとサイトマップ",
+ lead:"ページを作る前に、設計図を描きます。まず全体、次に1ページずつ。",
+ body:`
+ <p class="note" style="margin:0 0 6px">制作の流れ（例）</p>
+ <div class="btnrow" style="gap:6px;align-items:center"><span class="chip on">サイトマップ</span>→<span class="chip on">ワイヤーフレーム</span>→<span class="chip on">デザインカンプ</span>→<span class="chip on">コーディング</span>→<span class="chip on">公開</span></div>
+ <div class="table-wrap"><table>
+  <tr><th>名前</th><th>何を表す？</th></tr>
+  <tr><td><b>サイトマップ</b></td><td>サイト<b>全体</b>の構成。どんなページがあり、どうつながるか。</td></tr>
+  <tr><td><b>ワイヤーフレーム</b></td><td><b>1ページ</b>の設計図。何を、どこに、どの順で置くか。線と枠だけで描く。</td></tr>
+  <tr><td><b>デザインカンプ</b></td><td>色や写真まで入れた、完成見本。</td></tr>
+ </table></div>
+ <h3>線と枠だけで、ここまで</h3>
+ <div class="try"><span class="tag">切り替えてみよう</span>
+  <div class="btnrow" id="wfchips"></div>
+  <div id="wfmock" style="max-width:300px;margin:8px auto"></div>
+  <div class="explain" id="wfexp"></div>
+ </div>
+ <p class="note">ワイヤーフレームでは、要素・並び順・大きさの関係・ボタンの行き先を決めます。色や写真は、デザインカンプで決めます。</p>
+ <h3>ワイヤーフレームを組もう</h3>
+ <div class="try"><span class="tag">並べてみよう</span>
+  <p style="margin:4px 0 8px">ひだまり珈琲のトップページ（スマホ）。要素を選び、順番を決めます。</p>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:14px;align-items:start">
+   <div id="wfblocks"></div>
+   <div><div id="wfprev" style="border:2px solid #999;border-radius:10px;padding:8px;background:#fff"></div></div>
+  </div>
+  <div class="explain" id="wfhint"></div>
+ </div>
+ <h3>サイトマップの例</h3>
+ <div class="mk" style="font-size:13px;line-height:1.9">
+  <div><b>トップ</b></div>
+  <div style="margin-left:18px">├ 商品一覧
+   <div style="margin-left:18px">└ 商品詳細 → 注文内容の確認</div></div>
+  <div style="margin-left:18px">├ お知らせ</div>
+  <div style="margin-left:18px">├ 店舗情報</div>
+  <div style="margin-left:18px">└ お問い合わせ</div>
+ </div>
+ <p class="note">専用のデザインツール（Figmaなど）のほか、PowerPointなどの図形でも作れます。</p>`,
+ refs:[
+  ["ホームページのワイヤーフレームとは（Xserver）","https://www.xserver.ne.jp/bizhp/homepage-wire-frame/","ワイヤーフレームは「デザインの下書き」。位置や表現方法を決めるもの"],
+  ["デザインカンプとは（Xserver）","https://www.xserver.ne.jp/bizhp/homepage-design-comp/","サイトマップ、ワイヤーフレーム、デザインカンプ、コーディング、公開という制作の流れ"],
+  ["ワイヤーフレームとは（一創）","https://www.issoh.co.jp/md/column/17244","線と枠だけの設計図。決めるのは要素、並び順、大きさの関係、ボタンの遷移先。色や写真はデザインカンプ以降"],
+  ["ワイヤーフレームとは（Webkanji）","https://web-kanji.com/posts/what-is-wire-frame","ワイヤーフレームはページ単体、サイトマップはサイト全体の構成"],
+  ["ワイヤーフレームとモックアップの違い（Miro）","https://miro.com/ja/wireframe/wireframe-vs-mockup/","ワイヤーフレームは基本的な要素や機能に焦点を置く。モックアップは色やグラフィックを含む"]
+ ],
+ init(root){
+  const L=[
+   ["ワイヤーフレーム","線と枠だけ。何を、どこに、どの順で置くかだけを決める。"],
+   ["デザインカンプ","色や写真を入れる。ここで見た目を確定させる。"],
+   ["完成","文字や写真が入り、実際のページに近づく。"]];
+  const mock=root.querySelector("#wfmock"), exp=root.querySelector("#wfexp"), ch=root.querySelector("#wfchips");
+  const G="border:2px solid #999;background:#f4f4f4;color:#888;font-size:11px;text-align:center;border-radius:4px;";
+  const draw=n=>{
+   if(n===0)return `<div style="${G}padding:8px;margin-bottom:6px">ヘッダー（ロゴ・メニュー）</div>
+    <div style="${G}height:84px;display:grid;place-items:center;margin-bottom:6px;background:linear-gradient(to top right,transparent calc(50% - 1px),#aaa,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),#aaa,transparent calc(50% + 1px)),#f4f4f4"><span style="background:#f4f4f4;padding:0 6px">メイン画像・キャッチコピー</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px"><div style="${G}padding:18px 0">商品</div><div style="${G}padding:18px 0">商品</div><div style="${G}padding:18px 0">商品</div></div>
+    <div style="${G}padding:10px;margin-bottom:6px">お知らせ</div><div style="${G}padding:6px">フッター</div>`;
+   if(n===1)return `<div style="background:#6b3f12;color:#fff;font-size:11px;padding:8px;border-radius:4px;margin-bottom:6px">ひだまり珈琲　■ ■ ■</div>
+    <div style="background:#e8d5b5;color:#6b4a1f;height:84px;display:grid;place-items:center;border-radius:4px;margin-bottom:6px;font-size:11px">写真　＋　キャッチコピー</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px"><div style="background:#f6ead6;border-radius:4px;padding:18px 0;font-size:11px;text-align:center;color:#6b4a1f">商品</div><div style="background:#f6ead6;border-radius:4px;padding:18px 0;font-size:11px;text-align:center;color:#6b4a1f">商品</div><div style="background:#f6ead6;border-radius:4px;padding:18px 0;font-size:11px;text-align:center;color:#6b4a1f">商品</div></div>
+    <div style="background:#8a5a1f;color:#fff;font-size:11px;padding:8px;border-radius:99px;text-align:center;margin-bottom:6px">注文する</div><div style="background:#3a2306;color:#fff;font-size:11px;padding:6px;border-radius:4px;text-align:center">フッター</div>`;
+   return `<div style="background:#6b3f12;color:#fff;font-size:12px;padding:8px;border-radius:4px;margin-bottom:6px;font-weight:700">ひだまり珈琲　　商品　お知らせ　店舗</div>
+    <div style="background:#e8d5b5;color:#4a2c0a;height:84px;display:grid;place-items:center;border-radius:4px;margin-bottom:6px;font-size:14px;font-weight:700;text-align:center">新ブレンド、はじめました<br><span style="font-size:11px;font-weight:400">やさしい苦みの中煎り</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px"><div style="background:#f6ead6;border-radius:4px;padding:10px 4px;font-size:11px;text-align:center;color:#4a2c0a">ひだまり<br>ブレンド<br>¥980</div><div style="background:#f6ead6;border-radius:4px;padding:10px 4px;font-size:11px;text-align:center;color:#4a2c0a">深煎り<br>ブレンド<br>¥1,050</div><div style="background:#f6ead6;border-radius:4px;padding:10px 4px;font-size:11px;text-align:center;color:#4a2c0a">浅煎り<br>ブレンド<br>¥1,050</div></div>
+    <div style="background:#8a5a1f;color:#fff;font-size:12px;padding:8px;border-radius:99px;text-align:center;margin-bottom:6px;font-weight:700">注文する</div><div style="background:#3a2306;color:#fff;font-size:11px;padding:6px;border-radius:4px;text-align:center">© ひだまり珈琲（架空の店）</div>`;};
+  const sel=n=>{mock.innerHTML=draw(n);exp.innerHTML="<b>"+L[n][0]+"：</b>"+L[n][1];ch.querySelectorAll(".chip").forEach((b,i)=>b.setAttribute("aria-pressed",i===n?"true":"false"));};
+  L.forEach((l,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=l[0];b.addEventListener("click",()=>sel(i));ch.appendChild(b);}); sel(0);
+  // builder
+  const B=[
+   {k:"head",l:"ヘッダー（ロゴ・メニュー）",on:true,h:30},
+   {k:"hero",l:"メイン画像・キャッチコピー",on:true,h:80},
+   {k:"items",l:"おすすめ商品（3つ）",on:true,h:56},
+   {k:"news",l:"お知らせ",on:true,h:40},
+   {k:"shop",l:"店舗情報",on:true,h:40},
+   {k:"btn",l:"「注文する」ボタン",on:true,h:34},
+   {k:"foot",l:"フッター",on:true,h:30}];
+  [1,4,3].forEach(()=>{});
+  // start in a shuffled order so there is something to fix
+  [B[5],B[2]]=[B[2],B[5]]; [B[3],B[6]]=[B[6],B[3]];
+  const wrap=root.querySelector("#wfblocks"), prev=root.querySelector("#wfprev"), hint=root.querySelector("#wfhint");
+  const render=()=>{
+   wrap.innerHTML=""; B.forEach((b,i)=>{const r=document.createElement("div");r.style.cssText="display:flex;align-items:center;gap:6px;padding:4px 0";
+    r.innerHTML=`<input type="checkbox" ${b.on?"checked":""} aria-label="${b.l}を入れる"><span style="flex:1;font-size:14px">${b.l}</span><button class="chip" aria-label="上へ" ${i===0?"disabled":""}>↑</button><button class="chip" aria-label="下へ" ${i===B.length-1?"disabled":""}>↓</button>`;
+    const [c,,u,d]=r.children; c.addEventListener("change",()=>{b.on=c.checked;render();});
+    u.addEventListener("click",()=>{[B[i-1],B[i]]=[B[i],B[i-1]];render();}); d.addEventListener("click",()=>{[B[i+1],B[i]]=[B[i],B[i+1]];render();});
+    wrap.appendChild(r);});
+   const on=B.filter(b=>b.on);
+   prev.innerHTML=on.map(b=>`<div style="${G}height:${b.h}px;display:grid;place-items:center;margin-bottom:5px;${b.k==="btn"?"border-radius:99px;":""}">${b.l}</div>`).join("")||"<span class='note'>要素を選んでください</span>";
+   const h=[]; const idx=k=>on.findIndex(b=>b.k===k);
+   if(idx("head")>0)h.push("ヘッダーは、ふつう一番上に置きます。");
+   if(on.length&&on[on.length-1].k!=="foot"&&idx("foot")>=0)h.push("フッターは、ふつう一番下に置きます。");
+   if(idx("btn")<0)h.push("「注文する」ボタンがありません。見た人が次に何をするか、決まっていますか？");
+   else if(idx("btn")>3)h.push("ボタンがかなり下にあります。メイン画像のそばに置く例が多く、見つけやすさを考えます。");
+   hint.innerHTML=h.length?"<b>気づき：</b>"+h.join("<br>"):"<b>気づき：</b>基本の形になっています。自分なら、何を足し、何を減らしますか。";};
+  render();
+ },
+ quiz:[
+  {q:"ワイヤーフレームに、ふつう入れないものはどれですか。",o:["色や写真","ブロックの並び順","ボタンの行き先"],a:0,e:"色や写真は、デザインカンプで決めます。"},
+  {q:"サイト全体のページ構成を表したものはどれですか。",o:["サイトマップ","ワイヤーフレーム","デザインカンプ"],a:0,e:"ワイヤーフレームは、1ページの設計図です。"},
+  {q:"色や写真まで入れた、完成見本はどれですか。",o:["デザインカンプ","ワイヤーフレーム","サイトマップ"],a:0,e:"ワイヤーフレームは「下書き」、カンプは「清書」にあたります。"}
+ ]
+},
+
+/* サイトの種類 */
+{
+ id:"l9", title:"サイトの種類と目的",
+ lead:"サイトは種類ごとに、「誰に何をしてほしいか」が違います。",
+ body:`
+ <div class="table-wrap"><table>
+  <tr><th>種類</th><th>目的</th></tr>
+  <tr><td><b>コーポレートサイト</b></td><td>会社や団体を知ってもらい、信頼してもらう</td></tr>
+  <tr><td><b>LP</b>（Landing Page）</td><td>1つの商品に絞って、申込や購入を促す</td></tr>
+  <tr><td><b>ECサイト</b>（EC＝Electronic Commerce）</td><td>商品を並べて、買ってもらう</td></tr>
+  <tr><td><b>メディア・ブログ</b></td><td>記事を発信し続けて、読んでもらう</td></tr>
+  <tr><td><b>ポートフォリオ</b></td><td>自分の作品や経歴を見てもらう</td></tr>
+ </table></div>
+ <div class="try"><span class="tag">目的から選ぼう</span>
+  <div class="btnrow" id="goalbtns"></div>
+  <div class="explain" id="goalexp">目的を選んでください。</div>
+ </div>
+ <p>作る前に、「誰が」「最後に何をしてほしいか」を決めます。</p>`,
+ init(root){
+  const nav='display:flex;gap:10px;flex-wrap:wrap;font-size:12px;border-bottom:1px solid #ddd;padding-bottom:6px;margin-bottom:8px';
+  const G=[
+   ["会社を知ってもらいたい","コーポレートサイト","会社概要、事業、お知らせ、問い合わせ先を、探しやすく並べます。",
+    `<div class="mk" style="max-width:520px"><div style="${nav}"><b>ひだまり珈琲</b><span>お店について</span><span>メニュー</span><span>アクセス</span><span>お問い合わせ</span></div><div class="mkim" style="height:70px">お店の写真</div><b>営業時間</b>　9:00〜18:00（水曜定休）<br><b>お知らせ</b><br><span class="mku">11/20　新しいブレンドを販売開始</span></div>`],
+   ["新商品を1つ売り込みたい","LP","出口を減らし、申込のボタンに向けて1ページで説明します。",
+    `<div class="mk" style="max-width:520px;text-align:center"><div class="mkad" style="min-height:110px;font-size:17px;margin-top:0"><span class="adlbl">見本</span>朝がおいしくなる、自家焙煎ブレンド<span class="b">ご注文はこちら</span></div><div class="mkbar" style="margin:6px 0"></div><div class="mkbar s" style="margin:6px auto"></div><div class="mku">↓ 1ページを縦に読み進める（メニューなし）</div></div>`],
+   ["たくさんの商品を売りたい","ECサイト","一覧、詳細、カート、購入手続きと、送料や返品の表示が必要です。",
+    `<div class="mk" style="max-width:520px"><div style="${nav}"><b>ひだまり珈琲 ONLINE</b><span>豆</span><span>器具</span><span>ギフト</span><span style="margin-left:auto">🛒 カート(1)</span></div><div style="display:flex;gap:8px"><div style="flex:1"><div class="mkim" style="height:56px">豆A</div>ひだまりブレンド<br>1,200円</div><div style="flex:1"><div class="mkim" style="height:56px">豆B</div>深煎りブレンド<br>1,400円</div><div style="flex:1"><div class="mkim" style="height:56px">器具</div>ドリッパー<br>2,000円</div></div></div>`],
+   ["日々の話題を発信したい","メディア・ブログ","記事を追加し続けられる仕組みと、過去記事の探しやすさが大切です。",
+    `<div class="mk" style="max-width:520px"><b>ひだまり珈琲の焙煎日記</b><div style="border-top:1px solid #ddd;margin-top:8px;padding-top:6px">11/20　深煎りに挑戦した日<br><span class="mku">カテゴリ：焙煎</span></div><div style="border-top:1px solid #ddd;margin-top:8px;padding-top:6px">11/12　豆の保存のしかた<br><span class="mku">カテゴリ：豆の知識</span></div></div>`],
+   ["自分の作品を見てもらいたい","ポートフォリオ","作品の見せ方が中心です。制作の意図や担当範囲も添えます。",
+    `<div class="mk" style="max-width:520px"><b>焙煎士　〇〇 〇〇（架空）</b><div class="mku">経歴・実績</div><div style="display:flex;gap:8px;margin-top:6px"><div style="flex:1"><div class="mkim" style="height:56px">作品1</div>ブレンド開発</div><div style="flex:1"><div class="mkim" style="height:56px">作品2</div>イベント出店</div><div style="flex:1"><div class="mkim" style="height:56px">作品3</div>ワークショップ</div></div></div>`]
+  ];
+  const wrap=root.querySelector("#goalbtns"), exp=root.querySelector("#goalexp");
+  G.forEach(g=>{const b=document.createElement("button");b.className="chip";b.textContent=g[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{wrap.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");exp.innerHTML="<b>"+g[1]+"</b><br>"+g[2]+"<p class='note' style='margin:8px 0 0'>見本（架空のサイト）</p>"+g[3];});
+   wrap.appendChild(b);});
+ },
+ quiz:[
+  {q:"1つの商品の申込に絞って、1ページで説明するのはどれですか。",o:["コーポレートサイト","LP","ブログ"],a:1,e:"LPは、1つの行動に向けた1ページです。"},
+  {q:"サイトを作る前に、まず決めることは？",o:["使う色","誰に何をしてほしいか","ページ数"],a:1,e:"目的が決まると、色や構成を決めやすくなります。"},
+  {q:"記事を発信し続けて、読んでもらうのに向くのはどれですか。",o:["メディア・ブログ","LP","ポートフォリオ"],a:0,e:"記事を追加し続ける形が基本です。"}
+ ]
+},
+
+/* バナーとLP */
+{
+ id:"l10", title:"バナーとLP",
+ lead:"バナーは「ひと目で伝えてクリックさせる」画像、LP（Landing Page）は「迷わせず行動させる」ページです。",
+ body:`
+ <h3>バナー</h3>
+ <p>構成要素は、<b>キャッチコピー</b>、<b>ビジュアル</b>、<b>ボタン（CTA）</b>、ロゴです。</p>
+ <div class="table-wrap"><table>
+  <tr><th>名称</th><th>サイズ(px)</th><th>主な場所</th></tr>
+  <tr><td>ミディアムレクタングル</td><td>300 × 250</td><td>記事の途中</td></tr>
+  <tr><td>リーダーボード</td><td>728 × 90</td><td>ページの上部</td></tr>
+  <tr><td>モバイルバナー</td><td>320 × 50</td><td>スマホの上下</td></tr>
+ </table></div>
+ <div class="try"><span class="tag">作ってみよう</span>
+  <div class="btnrow" id="bsize">
+   <button class="chip on" data-w="300" data-h="250">300 × 250</button>
+   <button class="chip" data-w="728" data-h="90">728 × 90</button>
+   <button class="chip" data-w="320" data-h="50">320 × 50</button>
+  </div>
+  <div class="row">
+   <label class="field" for="bcopy" style="flex:1 1 220px;flex-direction:column;align-items:stretch">キャッチコピー<input id="bcopy" type="text" value="新ブレンド、はじめました" maxlength="30"></label>
+   <label class="field" for="bbtn" style="flex:1 1 140px;flex-direction:column;align-items:stretch">ボタン<input id="bbtn" type="text" value="詳しく見る" maxlength="12"></label>
+  </div>
+  <div class="btnrow" id="bcolor">
+   <button class="chip on" data-c="#0a6c8c" data-t="#ffffff">青緑</button>
+   <button class="chip" data-c="#c23b22" data-t="#ffffff">赤</button>
+   <button class="chip" data-c="#f4c430" data-t="#1a1a1a">黄</button>
+   <button class="chip" data-c="#222222" data-t="#ffffff">黒</button>
+  </div>
+  <div id="bwrap" style="overflow:hidden;margin-top:6px"><div id="bnr" style="transform-origin:0 0"></div></div>
+  <p class="note" id="bnote"></p>
+ </div>
+ <h3>LPの流れ</h3>
+ <div class="try"><span class="tag">クリックしてみよう</span>
+  <div class="row" style="align-items:flex-start;gap:16px">
+   <div id="lpstack" style="display:flex;flex-direction:column;gap:6px;flex:1 1 220px;max-width:320px"></div>
+   <div class="lpbox" id="lpbox" style="flex:1 1 260px;max-width:460px">
+    <div class="lps" data-k="0"><b>朝がおいしくなる、自家焙煎ブレンド</b><br>ひだまり珈琲の新ブレンド<br><span class="mkbtn" style="margin-top:6px">ご注文はこちら</span></div>
+    <div class="lps" data-k="1">朝のコーヒーが、なんとなく物足りない。そんな日はありませんか？</div>
+    <div class="lps" data-k="2"><b>注文を受けてから焙煎</b><br>挽きたての香りを、そのままお届けします。<div class="mkim" style="height:70px">商品の写真</div></div>
+    <div class="lps" data-k="3"><b>お客様の声</b>（見本）<br>「朝の香りが変わりました」</div>
+    <div class="lps" data-k="4"><b>よくある質問</b><br>Q. 豆のままですか？<br>A. 挽いた状態も選べます。（見本）</div>
+    <div class="lps" data-k="5"><span class="mkbtn">ブレンドを注文する</span></div>
+   </div>
+  </div>
+  <p class="note">見本（架空のLPです）。ブロックを選ぶと、該当する部分が光ります。</p>
+  <div class="explain" id="lpexp">ブロックを選んでください。</div>
+ </div>
+ <h3>実物を見てみよう</h3>
+ <ul class="plain">
+  <li><a href="https://bannnner.com/" target="_blank" rel="noopener noreferrer"><b>Bannnner.com</b></a>：バナーのギャラリー。サイズや業種で絞れます。</li>
+  <li><a href="https://rdlp.jp/lp-archive/" target="_blank" rel="noopener noreferrer"><b>LP ARCHIVE</b></a>：LPの実例集。色・イメージ・業種で探せます。</li>
+ </ul>
+ <ul class="plain">
+  <li>バナー：300×250に絞って、キャッチコピーの長さとボタンの文言を見る。</li>
+  <li>LP：1つ選んで、6つの流れのどれにあたるか探す。ボタンの数も数える。</li>
+ </ul>
+ <p class="note">載っているのは他の人の作品です。画像を保存して使うことはできません（「著作権とライセンス」の回で学びます）。</p>
+ <h3>画像生成AIで、バナーの素材をつくる</h3>
+ <p>言葉で指示すると画像をつくってくれる「画像生成AI」には、無料で試せるものがあります。バナーの背景や、イラストの素材づくりに使えます。</p>
+ <div class="table-wrap"><table><thead><tr><th>ツール</th><th>無料で使える範囲</th><th>商用利用</th><th>特徴</th></tr></thead><tbody>
+  <tr><td><a href="https://www.canva.com/ja_jp/features/generative-ai/" target="_blank" rel="noopener noreferrer">Canva</a></td><td>無料プランで、標準モデルは月に最大200回、高品質モデルは最大20回</td><td>規約を守れば可</td><td>生成した画像に文字を重ねて、バナーに仕上げるところまでできます</td></tr>
+  <tr><td><a href="https://www.adobe.com/jp/products/firefly.html" target="_blank" rel="noopener noreferrer">Adobe Firefly</a></td><td>無料プランに、1日あたりの無料の生成回数があります</td><td>Fireflyのモデルは、商用利用に適しているとされています</td><td>学習に、ライセンス取得済みの素材やパブリックドメインの素材が使われています</td></tr>
+  <tr><td><a href="https://gemini.google/jp/overview/image-generation/" target="_blank" rel="noopener noreferrer">Google Gemini</a></td><td>画像の生成・編集モデル（Nano Banana）を、無料で使えます。1日の使用量に上限があります</td><td>プランによって扱いが違うとする解説があります。公式の規約で確認</td><td>会話しながら、画像をつくり直せます。年齢の条件があります</td></tr>
+  <tr><td>ChatGPT</td><td>無料で試せますが、回数に制限があります（2026年7月時点の比較記事による）</td><td>公式の規約を確認</td><td>会話しながら、画像をつくり直せます</td></tr>
+ </tbody></table></div>
+ <p class="note">無料の範囲や条件は、変わることがあります。使う前に、各サービスの公式ページで確かめてください。Geminiは、<a href="https://support.google.com/gemini/answer/14286560?hl=ja" target="_blank" rel="noopener noreferrer">Googleのヘルプ</a>に、画像を生成・編集するときの年齢の条件や、学校用アカウントではアクセス制限が異なる場合があることが書かれています。</p>
+ <div class="try"><span class="tag">考えてみよう</span>
+  <p style="margin:4px 0 6px">ひだまり珈琲の新ブレンドのバナー用に、AIを使って背景の画像を生成します。指示（プロンプト）に入れるとよいことは、どれでしょう。</p>
+  <div class="btnrow" id="aipick"></div>
+  <div class="explain" id="aiexp">選んでください。</div>
+ </div>
+ <h3>AIで作った画像を使うときの注意</h3>
+ <ul class="plain">
+  <li>AIが作った画像が、自分だけのオリジナルになるとは限りません。<b>他の人の著作権・商標権・肖像権を侵していないか</b>、確かめてから使います。</li>
+  <li>有名なキャラクターやブランド、実在の人物に似せた画像は、使いません。</li>
+  <li>自分や他人の<b>個人情報・顔写真を、指示や素材として入れません</b>。</li>
+  <li>使ったら、ページの出典に、「AI生成（ツール名）」と書きます。</li>
+ </ul>
+ <p class="note">国の考え方は、文化庁の「AIと著作権」のページにまとまっています。生成AIと著作権の関係は、判例・裁判例の蓄積がない、とされています。</p>`,
+ refs:[["Canva AIの生成（公式）","https://www.canva.com/ja_jp/features/generative-ai/","無料プランの生成回数、商用利用の条件、確認事項"],["Gemini 画像生成（Google公式）","https://gemini.google/jp/overview/image-generation/","画像の生成・編集モデルが無料で使えること"],["Gemini アプリで画像を生成、編集する（Googleヘルプ）","https://support.google.com/gemini/answer/14286560?hl=ja","使い方、年齢の条件、学校用アカウントでの違い"],["Adobe Firefly（公式）","https://www.adobe.com/jp/products/firefly.html","無料プラン、商用利用に適しているとされる点"],["AIと著作権（文化庁）","https://www.bunka.go.jp/seisaku/chosakuken/aiandcopyright.html","生成AIと著作権の考え方"],["画像生成AIおすすめ比較（デジタルハリウッド）","https://school.dhw.co.jp/course/graphic/contents/r_ai-image-generation.html","2026年7月時点の無料枠の比較（ChatGPT・Geminiなど）"],["Bannnner.com","https://bannnner.com/","バナーのギャラリー"],["LP ARCHIVE","https://rdlp.jp/lp-archive/","LPのデザイン実例のギャラリー"]],
+ init(root){
+  {const P=[
+   ["朝の光、やわらかい色、バナーの背景に使う","ok","雰囲気と使い道を言葉で伝えるのが、基本です。ここから、色や構図を足していきます。"],
+   ["有名なキャラクターの名前","ng","似せた画像は、権利の問題になるおそれがあります。使いません。"],
+   ["自分の顔写真","ng","個人情報です。指示にも素材にも、入れません。"],
+   ["実在する他社のバナーの画像","ng","他の人の作品です。取り込んで作り変えることは、できません。"],
+   ["キャッチコピーを、そのまま画像の中に描かせる","tri","文字が崩れたり、間違ったりすることがあります。文字は、あとから自分で重ねると、直せます。"]];
+   const w=root.querySelector("#aipick"), ex=root.querySelector("#aiexp");
+   if(w&&ex)P.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).forEach(p=>{const b=document.createElement("button");b.className="chip";b.textContent=p[0];b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
+     ex.innerHTML="<b>"+(p[1]==="ok"?"よい例です。":(p[1]==="ng"?"避けます。":"工夫が要ります。"))+"</b> "+p[2];});
+    w.appendChild(b);});}
+  let W=300,H=250,col="#0a6c8c",tc="#ffffff";
+  const bn=root.querySelector("#bnr"), wr=root.querySelector("#bwrap"), cp=root.querySelector("#bcopy"), bt=root.querySelector("#bbtn"), note=root.querySelector("#bnote");
+  const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const draw=()=>{
+   const wide=W/H>3, fs=wide?(H<60?16:26):26, bs=wide?(H<60?13:16):16;
+   bn.style.cssText=`transform-origin:0 0;width:${W}px;height:${H}px;background:${col};color:${tc};display:flex;${wide?"flex-direction:row;align-items:center;justify-content:space-between;padding:0 "+(H<60?10:24)+"px;gap:10px":"flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px;text-align:center"};font-family:var(--font);overflow:hidden;border-radius:4px`;
+   bn.innerHTML=`<div style="font-weight:900;font-size:${fs}px;line-height:1.25;overflow:hidden;${wide?"white-space:nowrap;text-overflow:ellipsis;min-width:0":""}">${esc(cp.value)}</div><div style="flex:none;background:${tc};color:${col};font-weight:700;font-size:${bs}px;padding:${H<60?"4px 10px":"8px 18px"};border-radius:99px;white-space:nowrap">${esc(bt.value)}</div>`;
+   const s=Math.min(1,wr.clientWidth/W)||1;
+   bn.style.transform=`scale(${s})`; wr.style.height=(H*s)+"px";
+   const fc=bn.firstChild, over=fc.scrollWidth>fc.clientWidth+2||fc.scrollHeight>fc.clientHeight+Math.ceil(fs*0.4);
+   note.textContent="実寸 "+W+" × "+H+" px"+(over?"　文字が収まっていません。言葉を短くしましょう。":"");
+  };
+  root.querySelectorAll("#bsize .chip").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("#bsize .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");W=+b.dataset.w;H=+b.dataset.h;draw();}));
+  root.querySelectorAll("#bcolor .chip").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("#bcolor .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");col=b.dataset.c;tc=b.dataset.t;draw();}));
+  cp.addEventListener("input",draw); bt.addEventListener("input",draw); window.addEventListener("resize",draw);
+  draw();
+  const LP=[
+   ["ファーストビュー","最初に見える範囲。何のページかを、ここで伝えます。","#0a6c8c"],
+   ["課題の提示","読み手の困りごとを書いて、共感してもらいます。","#3d7bd9"],
+   ["解決策","商品が課題をどう解決するかを説明します。","#0a8f6a"],
+   ["根拠","実績や利用者の声で、裏づけます。","#d9822b"],
+   ["よくある質問","ためらう理由に、先回りして答えます。","#8a5cc2"],
+   ["行動を促す（CTA）","申込や購入のボタン。途中にも置きます。","#c23b22"]
+  ];
+  const st=root.querySelector("#lpstack"), ex=root.querySelector("#lpexp");
+  LP.forEach((p,i)=>{const b=document.createElement("button");b.className="chip";b.style.cssText="border-radius:8px;text-align:left;padding:10px 16px;border-left:8px solid "+p[2];b.textContent=(i+1)+". "+p[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{st.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");ex.innerHTML="<b>"+p[0]+"</b><br>"+p[1];const bx=root.querySelector("#lpbox");bx.querySelectorAll(".lps").forEach(x=>x.classList.toggle("hl",+x.dataset.k===i));const sc=bx.querySelector('[data-k="'+i+'"]');bx.scrollTo({top:sc.offsetTop-6,behavior:"smooth"});});
+   st.appendChild(b);});
+ },
+ quiz:[
+  {q:"バナーのボタン（CTA）の文言として適切なのは？",o:["こちら","詳しく見る","クリック"],a:1,e:"押すと何が起きるかがわかる言葉にします。"},
+  {q:"LPでほかのページへのリンクを少なくする理由は？",o:["ページを軽くするため","行動のボタンに集中させるため","検索で上位になるため"],a:1,e:"出口が多いと、行動する前に離れてしまいます。"},
+  {q:"LPの流れとして自然なのは？",o:["解決策 → 課題 → ボタン","ファーストビュー → 課題 → 解決策 → 根拠 → ボタン","ボタン → 根拠 → ファーストビュー"],a:1,e:"興味 → 共感 → 解決 → 裏づけ → 行動、の順です。"}
+ ]
+},
+
+/* EC */
+{
+ id:"l11", title:"ECサイトのしくみ",
+ lead:"ネットショップ（EC＝Electronic Commerce）は、お金と個人情報を扱います。購入の流れと、必要な表示を知ります。",
+ body:`
+ <h3>購入までの流れ</h3>
+ <div class="try"><span class="tag">選んでみよう</span>
+  <div class="btnrow" id="ecflow"></div>
+  <div class="explain" id="ecexp">ステップを選んでください。</div>
+ </div>
+ <h3>裏側と表示</h3>
+ <ul class="plain">
+  <li>商品・在庫・注文は、サーバのデータベースで管理します。</li>
+  <li>カード決済は、専門の決済サービスに任せることが多く、カード番号を自分のサーバで扱わずに済みます。</li>
+  <li>通信販売では、「特定商取引法に基づく表記」として、事業者名・住所・電話番号、価格と送料、支払い方法、引き渡し時期、返品条件などの表示が求められます。</li>
+ </ul>
+ <p><b>「特定商取引法に基づく表記」の見本</b>（架空の店）</p>
+ <div class="mk" style="max-width:560px"><table style="min-width:0;font-size:13.5px">
+  <tr><th>販売業者</th><td>ひだまり珈琲</td></tr>
+  <tr><th>所在地・電話</th><td>〇〇県〇〇市〇〇1-2-3　000-0000-0000</td></tr>
+  <tr><th>価格・送料</th><td>各商品ページに表示／全国一律600円</td></tr>
+  <tr><th>支払い方法</th><td>クレジットカード</td></tr>
+  <tr><th>引き渡し時期</th><td>注文から3営業日以内に発送</td></tr>
+  <tr><th>返品</th><td>商品に問題がある場合は、到着後7日以内に連絡</td></tr>
+ </table></div>
+ <h3>実物を見てみよう</h3>
+ <ul class="plain">
+  <li><a href="https://www.shopify.com/jp/blog/ec-website-design" target="_blank" rel="noopener noreferrer"><b>Shopifyで作られたECサイトの紹介記事</b></a>：実際のサイトが分野別に載っています。</li>
+  <li><a href="https://ecnomikata.com/ecnews/ec_construction/34490/" target="_blank" rel="noopener noreferrer"><b>売れるECサイトのデザインとは？</b></a>：デザインのコツとギャラリー。</li>
+ </ul>
+ <ul class="plain">
+  <li>送料は、どの段階で書かれているか。</li>
+  <li>ページ下の「特定商取引法に基づく表記」に、何が書かれているか。</li>
+ </ul>
+ <p class="note">実在のお店です。注文や個人情報の入力はしません。</p>`,
+ refs:[["Shopifyで構築されたECサイトの紹介記事","https://www.shopify.com/jp/blog/ec-website-design","ECサイトの実例"],["売れるECサイトのデザインとは？（ECのミカタ）","https://ecnomikata.com/ecnews/ec_construction/34490/","デザインのコツとギャラリー"]],
+ init(root){
+  const S=[
+   ["商品一覧","写真・名前・価格が並ぶ。絞り込みや並べ替えがあると探しやすい。",'<div class="mk" style="display:flex;gap:10px"><div style="flex:1"><div class="mkim" style="height:60px">豆A</div>ひだまりブレンド<br>1,200円</div><div style="flex:1"><div class="mkim" style="height:60px">豆B</div>深煎りブレンド<br>1,400円</div></div>'],
+   ["商品詳細","大きな写真、説明、在庫、送料、「カートに入れる」ボタン。",'<div class="mk"><div class="mkim">ひだまりブレンドの写真</div><b>ひだまりブレンド（200g）</b><br>1,200円　送料：全国一律600円<br>在庫：あり<br><span class="mkbtn">カートに入れる</span></div>'],
+   ["カート","商品と数量、小計の確認。変更や削除ができる。"],
+   ["お届け先・支払い","入力項目は最小限に。間違いは、どこをどう直すか伝える。"],
+   ["注文内容の確認","送料込みの合計金額を最終確認。ここで初めて送料がわかると、離脱の原因になる。",'<div class="mk"><table style="min-width:0;font-size:14px;margin-bottom:8px"><tr><td>ひだまりブレンド × 1</td><td>1,200円</td></tr><tr><td>送料</td><td>600円</td></tr><tr><td><b>合計</b></td><td><b>1,800円</b></td></tr></table><span class="mkbtn">注文を確定する</span></div>'],
+   ["注文完了","画面とメールで知らせる。注文番号と問い合わせ方法を載せる。"]
+  ];
+  const w=root.querySelector("#ecflow"), ex=root.querySelector("#ecexp");
+  S.forEach((s,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=(i+1)+". "+s[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");ex.innerHTML="<b>"+s[0]+"</b><br>"+s[1]+(s[2]?"<p class='note' style='margin:8px 0 0'>見本（架空の店です）</p>"+s[2]:"");});
+   w.appendChild(b);});
+ },
+ quiz:[
+  {q:"購入の流れの順番として正しいのは？",o:["カート → 商品一覧 → 注文完了","商品一覧 → 商品詳細 → カート → お届け先・支払い → 確認 → 完了","完了 → 支払い → 一覧"],a:1,e:"選んで、入力して、確認してから完了します。"},
+  {q:"通信販売のECサイトで、表示が求められるのは？",o:["販売業者の名称・住所・電話番号","運営者の好きな食べ物","使ったソフトウェア名"],a:0,e:"価格、送料、返品条件なども表示します。"},
+  {q:"カード決済を専門サービスに任せることが多いのは、なぜ？",o:["見た目がよくなるから","カード番号を自分のサーバで扱わずに済むから","必ず速くなるから"],a:1,e:"重要な情報を持たないほうが、安全に運用しやすくなります。"}
+ ]
+},
+
+/* SEO */
+{
+ id:"l14", title:"SEOとは",
+ lead:"SEO（Search Engine Optimization＝検索エンジン最適化）は、検索エンジンにページの内容を理解してもらい、検索結果で見つけてもらいやすくする取り組みです。",
+ body:`
+ <h3>検索結果に出るまで</h3>
+ <div class="try"><span class="tag">進めてみよう</span>
+  <ol class="steps" id="seoflow">
+   <li><span><b>クロール。</b>クローラーというプログラムが、Webを巡回してページを見つけます。</span></li>
+   <li><span><b>インデックス登録。</b>見つけたページを、検索用のデータベースに登録します。</span></li>
+   <li><span><b>検索結果に表示。</b>検索された言葉に合うページが、結果に出ます。</span></li>
+  </ol>
+  <div class="btnrow"><button class="btn" id="seonext">次へ</button><button class="btn ghost" id="seoreset">最初から</button></div>
+ </div>
+ <h3>検索結果での見え方</h3>
+ <div class="try"><span class="tag">書き換えてみよう</span>
+  <label class="field" for="stitle" style="flex-direction:column;align-items:stretch">ページのタイトル（title）<input id="stitle" type="text" value="自家焙煎コーヒー豆の通販｜ひだまり珈琲" maxlength="60"></label>
+  <label class="field" for="sdesc" style="flex-direction:column;align-items:stretch;margin-top:8px">説明文（description）<input id="sdesc" type="text" value="注文を受けてから焙煎する、ひだまり珈琲のコーヒー豆の通販ページです。" maxlength="120"></label>
+  <div class="ld" style="font-family:var(--font);margin-top:10px">
+   <div id="sTt" style="color:#1a0dab;font-size:18px;line-height:1.4"></div>
+   <div style="color:#006621;font-size:13px">https://www.hidamari-coffee.example/shop/beans.html</div>
+   <div id="sDs" style="color:#545454;font-size:14px;line-height:1.5"></div>
+  </div>
+  <p class="note" id="snote"></p>
+ </div>
+ <h3>基本の工夫</h3>
+ <ul class="plain">
+  <li>ページごとに、titleと説明文を書き分ける。</li>
+  <li>わかりやすい見出しと、内容が伝わるリンク文言にする。</li>
+  <li>画像にaltを付ける。</li>
+  <li>わかりやすいURLとメニューにする。</li>
+ </ul>
+ <p>順位を確実に上げる秘訣はありません。読む人に伝わるページを作ることが、基本です。公開後は、Googleの Search Console で、検索での表示状況を確認できます。</p>`,
+ refs:[["検索エンジン最適化（SEO）スターター ガイド（Google 検索セントラル）","https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=ja","SEOの考え方、クロールとインデックス登録、基本の工夫"]],
+ init(root){
+  const lis=[...root.querySelectorAll("#seoflow li")]; let n=0;
+  const show=()=>lis.forEach((l,i)=>l.classList.toggle("on",i<n));
+  const nx=root.querySelector("#seonext");
+  nx.addEventListener("click",()=>{if(n<lis.length)n++;show();nx.disabled=n>=lis.length;});
+  root.querySelector("#seoreset").addEventListener("click",()=>{n=0;show();nx.disabled=false;});
+  show();
+  const t=root.querySelector("#stitle"), d=root.querySelector("#sdesc"), tt=root.querySelector("#sTt"), ds=root.querySelector("#sDs"), no=root.querySelector("#snote");
+  const upd=()=>{
+   tt.textContent=t.value||"（タイトルがありません）"; ds.textContent=d.value||"（説明文がありません）";
+   no.textContent=!t.value?"タイトルが空です。ページの内容を短く書きましょう。":t.value.length>35?"タイトルが長いと、途中で省略されることがあります。":"";
+  };
+  t.addEventListener("input",upd); d.addEventListener("input",upd); upd();
+ },
+ quiz:[
+  {q:"SEOの説明として適切なのは？",o:["検索エンジンに内容を理解してもらい、見つけやすくする取り組み","検索結果の上位に、お金を払って出す方法","ページを速く表示する方法"],a:0,e:"お金を払って出すのは、検索広告です。"},
+  {q:"クローラーの役割は？",o:["Webを巡回して、ページを見つける","広告の料金を計算する","ページのデザインを作る"],a:0,e:"見つけたページは、インデックスに登録されます。"},
+  {q:"検索順位について、正しいのは？",o:["確実に1位になる裏ワザがある","裏ワザはなく、読む人に伝わるページを作るのが基本","タイトルを長くすれば必ず上がる"],a:1,e:"Googleのガイドも、確実にトップになる秘訣はないとしています。"}
+ ]
+},
+
+/* ネット広告 */
+{
+ id:"l15", title:"ネット広告の種類",
+ lead:"ネット広告には種類があり、どこに出すか、何に対して費用を払うかが違います。",
+ body:`
+ <h3>主な種類</h3>
+ <div class="try"><span class="tag">選んでみよう</span>
+  <div class="btnrow" id="adbtns"></div>
+  <div class="explain" id="adexp">種類を選んでください。</div>
+ </div>
+ <h3>Google広告の種類（キャンペーンタイプ）</h3>
+ <div class="table-wrap"><table>
+  <tr><th>種類</th><th>内容</th></tr>
+  <tr><td><b>検索</b></td><td>検索結果に表示される、テキスト広告</td></tr>
+  <tr><td><b>ディスプレイ</b></td><td>Webサイト上に表示される、画像の広告</td></tr>
+  <tr><td><b>動画</b></td><td>YouTubeでの動画広告</td></tr>
+  <tr><td><b>ショッピング</b></td><td>Googleでの商品の表示</td></tr>
+  <tr><td><b>P-MAX</b></td><td>1つのキャンペーンで、Googleの複数のチャネルに配信</td></tr>
+  <tr><td><b>デマンドジェネレーション</b></td><td>YouTube・Discover・Gmailなどのフィードに表示</td></tr>
+  <tr><td><b>アプリ／ローカル</b></td><td>アプリの宣伝／店舗の宣伝</td></tr>
+ </table></div>
+ <h3>費用の払い方（課金方式）</h3>
+ <div class="table-wrap"><table>
+  <tr><th>名称</th><th>費用がかかるとき</th></tr>
+  <tr><td><b>CPC</b>（Cost Per Click）</td><td>広告がクリックされるごと</td></tr>
+  <tr><td><b>CPM</b></td><td>広告が1,000回表示されるごと</td></tr>
+  <tr><td><b>CPA</b>（Cost Per Acquisition）</td><td>購入や登録などの成果が出るごと</td></tr>
+  <tr><td><b>CPV</b></td><td>動画広告が再生されるごと</td></tr>
+ </table></div>
+ <h3>数字で試す</h3>
+ <p class="note">数値は仮の例です。実際の単価や率は、広告ごとに違います。</p>
+ <div class="try"><span class="tag">動かしてみよう</span>
+  <label class="field" for="aImp">表示回数：<span class="mono" id="aImpV"></span> 回</label>
+  <input class="range" type="range" id="aImp" min="10000" max="1000000" step="10000" value="100000">
+  <label class="field" for="aCtr">クリック率：<span class="mono" id="aCtrV"></span> %</label>
+  <input class="range" type="range" id="aCtr" min="0.5" max="5" step="0.5" value="2">
+  <label class="field" for="aCpc">クリック単価：<span class="mono" id="aCpcV"></span> 円</label>
+  <input class="range" type="range" id="aCpc" min="10" max="300" step="10" value="50">
+  <label class="field" for="aCvr">成果率（クリックのうち購入などに至る割合）：<span class="mono" id="aCvrV"></span> %</label>
+  <input class="range" type="range" id="aCvr" min="1" max="10" step="1" value="3">
+  <div class="cmp" style="margin-top:10px">
+   <div>クリック数<div class="big" id="oClick"></div></div>
+   <div>広告費<div class="big" id="oCost"></div></div>
+   <div>成果の数<div class="big" id="oConv"></div></div>
+   <div>1件の成果にかかった費用（CPA）<div class="big" id="oCpa"></div></div>
+  </div>
+ </div>
+ <h3>実物を見てみよう</h3>
+ <ul class="plain">
+  <li><a href="https://adstransparency.google.com/?region=JP" target="_blank" rel="noopener noreferrer"><b>Googleの広告透明性センター</b></a>：広告主が配信した広告を調べられます。</li>
+  <li><a href="https://transparency.meta.com/ja-jp/researchtools/ad-library-tools" target="_blank" rel="noopener noreferrer"><b>Metaの広告ライブラリ</b></a>：FacebookやInstagramなどで配信中の広告を検索できます（説明ページは英語です）。</li>
+  <li><a href="https://business.google.com/jp/ad-solutions/" target="_blank" rel="noopener noreferrer">Google広告の種類の紹介ページ</a></li>
+ </ul>
+ <p class="note">広告を出すには費用がかかります。授業では、実際には出稿しません。</p>`,
+ refs:[["Google 広告のキャンペーン タイプ（Google 広告ヘルプ）","https://support.google.com/google-ads/answer/6324971?hl=ja","検索・ディスプレイ・動画・ショッピングなどの種類"],["中小機構 J-Net21 インターネット広告","https://j-net21.smrj.go.jp/startup/manual/list7/7-3-2.html","ディスプレイ広告・検索連動型広告・SNS広告"],["Web広告の費用と課金方式（Shopify）","https://www.shopify.com/jp/blog/paid-ad-strategy","CPC・CPM・CPAなどの課金方式"],["ステルスマーケティングは景品表示法違反（消費者庁）","https://www.caa.go.jp/policies/policy/representation/fair_labeling/stealth_marketing/","広告であることを隠す表示の規制"],["「広告の透明性について」（Google）","https://blog.google/intl/ja-jp/company-news/technology/2023_03_ads-transparency-center-announcemen/","広告主が配信した広告を調べられる仕組み"]],
+ init(root){
+  const L='<span class="adlbl">広告</span>';
+  const A=[
+   ["検索連動型（リスティング）","検索された言葉に合わせて、検索結果に出る広告です。探している人に届きます。",
+    `<div class="mk"><div class="mkq">🔍 コーヒー豆 通販</div>
+      <div class="mkr"><div>${L}<span class="mku">https://hidamari-coffee.example/</span></div><div class="mkt">ひだまり珈琲｜自家焙煎コーヒー豆の通販</div><div class="mkd">注文を受けてから焙煎します。</div></div>
+      <div class="mkr"><div><span class="mku">https://example.org/coffee-guide</span></div><div class="mkt">コーヒー豆の選び方ガイド</div><div class="mkd">広告ではない、通常の検索結果の例です。</div></div></div>`,
+    "Googleで、商品を探す言葉（例：「コーヒー豆 通販」）を検索して、「広告」と表示された結果を探します。"],
+   ["ディスプレイ（バナー）","Webサイトの広告枠に、画像や動画で出る広告です。まだ探していない人にも見てもらえます。",
+    `<div class="mk"><div class="mkbar"></div><div class="mkbar s"></div><div class="mkbar"></div>
+      <div class="mkad" style="width:300px;max-width:100%;min-height:250px"><span class="adlbl">広告</span><div>自家焙煎<br>コーヒー豆</div><span class="b">詳しく見る</span></div>
+      <div class="mkbar"></div><div class="mkbar s"></div></div>`,
+    "ニュースやブログの記事ページの、広告枠を見ます。バナーの実例は、「バナーとLP」の回で紹介したBannnner.comでも見られます。"],
+   ["動画","YouTubeなどで流れる広告です。映像で伝えられます。",
+    `<div class="mk"><div class="mkv"><div style="font-size:18px;font-weight:700">▶ ひだまり珈琲（15秒）</div><div class="mkvb"><span><span class="adlbl" style="color:#fff;border-color:#fff">広告</span>0:15</span><span class="mksk">スキップ ▶</span></div></div></div>`,
+    "YouTubeで動画を見ると、再生の前後や途中に出る広告です。「広告」の表示とスキップの有無を見ます。"],
+   ["SNS","SNS（Social Networking Service）のタイムラインなどに、自然に混ざって出る広告です。",
+    `<div class="mk"><div class="mkp"><div class="mkav"></div><div><b>ひだまり珈琲</b><br><span class="mku">${L}スポンサー</span></div></div>
+      <div>新しい豆が入りました。</div><div class="mkim">商品の写真</div><span class="mkbtn">詳しくはこちら</span></div>`,
+    "SNSのタイムラインで、「広告」「スポンサー」などの表示を探します。Metaの「広告ライブラリ」では、配信中の広告を誰でも検索できます。"],
+   ["リターゲティング","一度サイトを見た人に、もう一度出す広告です。",
+    `<div class="cmp" style="max-width:640px">
+      <div class="mk" style="margin:0"><b>① 商品ページを見る</b><div class="mkim" style="height:70px">コーヒー豆のページ</div><span class="mku">カートに入れずに閉じる</span></div>
+      <div class="mk" style="margin:0"><b>② 別のサイトで</b><div class="mkad" style="min-height:100px;padding:14px;font-size:15px"><span class="adlbl">広告</span><div>さっき見たコーヒー豆、まだあります</div></div></div></div>`,
+    "通販サイトで商品を見たあと、別のサイトやSNSで、同じ商品の広告が出るか見ます（出ない場合もあります）。"],
+   ["インフルエンサー","影響力のある人に報酬を払い、商品を紹介してもらう方法です。",
+    `<div class="mk"><div class="mkp"><div class="mkav"></div><div><b>coffee_diary</b><span class="mku">（架空のアカウント）</span></div></div>
+      <div><b>【PR】</b>ひだまり珈琲さんから商品をいただきました。香りがよくて、朝に飲んでいます。</div><div class="mku" style="margin-top:4px">#PR</div></div>`,
+    "SNSの投稿で、「PR」「広告」の表示を探します。広告であることを隠す「ステルスマーケティング」は、令和5年10月1日から景品表示法違反です。"]
+  ];
+  const w=root.querySelector("#adbtns"), ex=root.querySelector("#adexp");
+  A.forEach(a=>{const b=document.createElement("button");b.className="chip";b.textContent=a[0];b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{w.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
+    ex.innerHTML="<b>"+a[0]+"</b><br>"+a[1]+"<p class='note' style='margin:8px 0 0'>見本（架空の店・架空の広告です）</p>"+a[2]+"<p style='margin:0'><b>実物を探す：</b>"+a[3]+"</p>";});
+   w.appendChild(b);});
+  const g=id=>root.querySelector("#"+id), yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
+  const calc=()=>{
+   const imp=+g("aImp").value, ctr=+g("aCtr").value, cpc=+g("aCpc").value, cvr=+g("aCvr").value;
+   const clicks=imp*ctr/100, cost=clicks*cpc, conv=clicks*cvr/100;
+   g("aImpV").textContent=imp.toLocaleString("ja-JP"); g("aCtrV").textContent=ctr; g("aCpcV").textContent=cpc; g("aCvrV").textContent=cvr;
+   g("oClick").textContent=Math.round(clicks).toLocaleString("ja-JP")+"回"; g("oCost").textContent=yen(cost);
+   g("oConv").textContent=Math.round(conv).toLocaleString("ja-JP")+"件"; g("oCpa").textContent=conv>0?yen(cost/conv):"-";
+  };
+  ["aImp","aCtr","aCpc","aCvr"].forEach(id=>g(id).addEventListener("input",calc)); calc();
+ },
+ quiz:[
+  {q:"広告がクリックされたときに、費用がかかる課金方式はどれですか。",o:["CPC","CPM","CPV"],a:0,e:"CPMは1,000回表示ごと、CPVは動画の再生ごとです。"},
+  {q:"YouTubeで流れる動画の広告にあたるGoogle広告の種類は？",o:["検索","動画","ショッピング"],a:1,e:"検索は検索結果のテキスト広告、ショッピングは商品の表示です。"},
+  {q:"表示回数10万回、クリック率2%のとき、クリック数は？",o:["200回","2,000回","20,000回"],a:1,e:"100,000 × 0.02 = 2,000 回です。"}
+ ]
+},
+
+/* 文章 */
+{
+ id:"l3", title:"文章の書き方",
+ lead:"Webの読み手は、探して、拾い読みします。",
+ body:`
+ <ul class="plain">
+  <li><b>結論を先に。</b>最初の1〜2文で、何のページかわかるように。</li>
+  <li><b>1段落に1話題。</b>見出しで内容を予告する。</li>
+  <li><b>並列する情報は箇条書き。</b>日時・場所・持ち物など。</li>
+  <li><b>リンクは行き先がわかる言葉に。</b>「こちら」ではなく「申込フォームを開く」。</li>
+ </ul>
+ <p><b>リンクの文言を比べてみます。</b>リンクだけを拾い読みしたとき、行き先がわかるかです。</p>
+ <div class="table-wrap"><table>
+  <tr><th>リンクの文言</th><th>これだけ読んだときにわかるか</th></tr>
+  <tr><td>こちらをクリック</td><td>×　何が開くのかわからない</td></tr>
+  <tr><td>詳しくは→</td><td>×　何の詳しい説明かわからない</td></tr>
+  <tr><td>試飲会の申込フォームを開く</td><td>○　「試飲会の申し込み」だとわかる</td></tr>
+ </table></div>
+ <div class="try"><span class="tag">比べてみよう</span>
+  <div class="btnrow"><button class="chip on" id="tA">書き換え前</button><button class="chip" id="tB">書き換え後</button></div>
+  <div class="cmp single"><div id="txt"></div></div>
+ </div>`,
+ init(root){
+  const A=`<p style="margin:0">ひだまり珈琲では、来週の土曜日にコーヒー豆の試飲会を開催することになりました。時間は午前10時から12時までを予定しており、参加は自由ですが、豆の準備の都合がありますので参加される方は申し込みをお願いします。申し込みはこちらからできます。</p>`;
+  const B=`<h4 style="margin:0 0 4px">コーヒー豆の試飲会に参加しませんか</h4>
+  <p style="margin:0 0 6px">来週の土曜日、ひだまり珈琲で開きます。参加は自由です。</p>
+  <ul style="margin:0 0 6px;padding-left:1.2em"><li><b>日時：</b>来週土曜 10:00〜12:00</li><li><b>場所：</b>ひだまり珈琲 店内</li></ul>
+  <p style="margin:0"><u style="color:var(--accent)">試飲会の申込フォームを開く</u></p>`;
+  const t=root.querySelector("#txt"), a=root.querySelector("#tA"), b=root.querySelector("#tB");
+  const set=k=>{t.innerHTML=k==="A"?A:B;a.classList.toggle("on",k==="A");b.classList.toggle("on",k==="B");};
+  a.addEventListener("click",()=>set("A")); b.addEventListener("click",()=>set("B")); set("A");
+ },
+ quiz:[
+  {q:"リンクの文言として最も適切なのは？",o:["こちらをクリック","詳しくは→","試飲会の申込フォームを開く"],a:2,e:"リンクだけを拾っても、「試飲会の申込」と行き先がわかる書き方にします。"},
+  {q:"見出しを使う目的は？",o:["文字を大きくするため","内容の構造を示すため","文字を太くするため"],a:1,e:"大きさや太さは、見た目の調整です。"},
+  {q:"日時・場所・持ち物のような並列する情報には？",o:["長い1段落にまとめる","箇条書きにする","画像にして貼る"],a:1,e:"画像にした文字は、検索や読み上げの対象になりにくくなります。"}
+ ]
+},
+
+/* 画像 */
+{
+ id:"l4", title:"画像の扱い",
+ lead:"画像は印象を決めますが、ページを重くする原因にもなります。",
+ body:`
+ <div class="table-wrap"><table>
+  <tr><th>形式</th><th>向いているもの</th><th>特徴</th></tr>
+  <tr><td><b>JPEG</b>（Joint Photographic Experts Group）</td><td>写真</td><td>軽いが、透明にはできない</td></tr>
+  <tr><td><b>PNG</b>（Portable Network Graphics）</td><td>ロゴ、スクリーンショット</td><td>劣化しない。透明にできる</td></tr>
+  <tr><td><b>GIF</b>（Graphics Interchange Format）</td><td>簡単なアニメ</td><td>256色まで</td></tr>
+  <tr><td><b>SVG</b>（Scalable Vector Graphics）</td><td>ロゴ、アイコン</td><td>拡大しても粗くならない</td></tr>
+  <tr><td><b>WebP</b></td><td>写真・イラスト</td><td>小さくなりやすい</td></tr>
+ </table></div>
+ <h3>撮ったままの写真は大きい</h3>
+ <div class="try"><span class="tag">動かしてみよう</span>
+  <label class="field" for="imgw">幅：<span class="mono" id="imgwv"></span> px（4:3）</label>
+  <input class="range" type="range" id="imgw" min="400" max="4000" step="100" value="4000">
+  <div class="note">無圧縮のデータ量の目安（1ピクセル3バイト）</div>
+  <div class="big" id="imgmb"></div>
+ </div>
+ <h3>代替テキスト（alt）</h3>
+ <ul class="plain">
+  <li>内容が伝わる画像は、<b>何が写っているか</b>を書く。例：「焙煎機の前でコーヒー豆を確かめる店主」</li>
+  <li>飾りだけの画像は、空にする（<code>alt=""</code>）。</li>
+ </ul>`,
+ init(root){
+  const r=root.querySelector("#imgw"), v=root.querySelector("#imgwv"), m=root.querySelector("#imgmb");
+  const f=()=>{const w=+r.value,h=w*3/4,mb=w*h*3/1e6;v.textContent=w.toLocaleString("ja-JP");m.textContent=(mb>=10?mb.toFixed(0):mb.toFixed(1))+" MB";};
+  r.addEventListener("input",f); f();
+ },
+ quiz:[
+  {q:"ロゴを、拡大しても粗くならないようにするには？",o:["JPEG","GIF","SVG"],a:2,e:"SVGは点や線の情報で描きます。"},
+  {q:"風景写真に一般的に向くのは？",o:["JPEG（またはWebP）","GIF","どれでも同じ"],a:0,e:"写真は色数が多いため、JPEGやWebPなら軽くできます。"},
+  {q:"意味のない飾りの線の画像。altは？",o:["「線の画像」と書く","空にする","ファイル名を書く"],a:1,e:"読み上げの邪魔をしないようにします。"}
+ ]
+},
+
+/* 音声・動画 */
+{
+ id:"l5", title:"音声・動画",
+ lead:"音声や動画は、伝わる量が多い分、データ量も大きくなります。",
+ body:`
+ <p>データ量の目安は、<b>ビットレート（Mbps）× 秒 ÷ 8</b> で、MBになります。例：ひだまり珈琲の焙煎の様子を撮った、60秒の動画。</p>
+ <div class="try"><span class="tag">動かしてみよう</span>
+  <label class="field" for="br">ビットレート：<span class="mono" id="brv"></span> Mbps</label>
+  <input class="range" type="range" id="br" min="1" max="20" step="1" value="5">
+  <label class="field" for="len" style="margin-top:8px">長さ：<span class="mono" id="lenv"></span> 秒</label>
+  <input class="range" type="range" id="len" min="10" max="600" step="10" value="60">
+  <div class="big" id="vmb" style="margin-top:8px"></div>
+ </div>
+ <ul class="plain">
+  <li><b>自動再生しない。</b>再生は閲覧者に任せる。</li>
+  <li><b>字幕や文字起こしをつける。</b>聞こえにくい人や、音を出せない場所で見る人に役立つ。</li>
+  <li><b>強い点滅は避ける。</b></li>
+ </ul>`,
+ init(root){
+  const b=root.querySelector("#br"), l=root.querySelector("#len"), bv=root.querySelector("#brv"), lv=root.querySelector("#lenv"), o=root.querySelector("#vmb");
+  const f=()=>{const mb=(+b.value)*(+l.value)/8;bv.textContent=b.value;lv.textContent=l.value;o.textContent=(mb>=100?mb.toFixed(0):mb.toFixed(1))+" MB";};
+  b.addEventListener("input",f); l.addEventListener("input",f); f();
+ },
+ quiz:[
+  {q:"8 Mbps で 10 秒の動画は、およそ何MBですか。",o:["8 MB","10 MB","80 MB"],a:1,e:"8 × 10 ÷ 8 = 10 MB です。"},
+  {q:"ページを開いたら音楽が流れ出す設定は？",o:["雰囲気が出るので採用する","やめて、再生ボタンを置く","音量を最大にする"],a:1,e:"自動再生は避けます。"},
+  {q:"字幕が役立つのは、どんな人ですか。",o:["聞こえにくい人だけ","聞こえにくい人と、音を出せない場所で見る人","画面を見ない人だけ"],a:1,e:"電車の中などでも役立ちます。"}
+ ]
+},
+
+/* 色 */
+{
+ id:"l6", title:"色とアクセシビリティ",
+ lead:"きれいな配色でも、読めなければ伝わりません。",
+ body:`
+ <p>文字と背景の明るさの差を、コントラスト比（1:1〜21:1）で表します。通常の文字は<b>4.5:1以上</b>、大きな文字は<b>3:1以上</b>が目安です（WCAG＝Web Content Accessibility Guidelines・レベルAA）。</p>
+ <div class="try"><span class="tag">試してみよう</span>
+  <div class="btnrow">
+   <label class="field" for="fg">文字色 <input type="color" id="fg" value="#999999"></label>
+   <label class="field" for="bg">背景色 <input type="color" id="bg" value="#ffffff"></label>
+  </div>
+  <div class="btnrow">
+   <button class="chip" data-f="#999999" data-b="#ffffff">薄いグレー</button>
+   <button class="chip" data-f="#333333" data-b="#ffffff">濃いグレー</button>
+   <button class="chip" data-f="#ffffff" data-b="#f4a300">白と黄色</button>
+   <button class="chip" data-f="#ffffff" data-b="#0a6c8c">白と青緑</button>
+  </div>
+  <div class="sample" id="smp"><b style="font-size:24px">ひだまり珈琲</b><br>営業時間は9時から18時までです。</div>
+  <div class="big" id="ratio"></div>
+  <div class="badges" id="bd"></div>
+ </div>
+ <p>色だけに頼りません。「赤い欄は必須」とだけ書かず、「必須」の文字も添えます。</p>`,
+ init(root){
+  const fg=root.querySelector("#fg"), bg=root.querySelector("#bg"), smp=root.querySelector("#smp"), ra=root.querySelector("#ratio"), bd=root.querySelector("#bd");
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];};
+  const upd=()=>{
+   smp.style.color=fg.value; smp.style.background=bg.value;
+   const a=lum(fg.value), b=lum(bg.value), r=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05), rr=Math.floor(r*100)/100;
+   ra.textContent=rr.toFixed(2)+" : 1";
+   const t=[["通常の文字 4.5:1",rr>=4.5],["大きな文字 3:1",rr>=3]];
+   bd.innerHTML=t.map(x=>`<span class="badge ${x[1]?"p":"f"}">${x[0]}　${x[1]?"合格":"不合格"}</span>`).join("");
+  };
+  fg.addEventListener("input",upd); bg.addEventListener("input",upd);
+  root.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{fg.value=b.dataset.f;bg.value=b.dataset.b;upd();}));
+  upd();
+ },
+ quiz:[
+  {q:"通常の文字のコントラスト比の目安（AA）は？",o:["2:1以上","4.5:1以上","21:1"],a:1,e:"大きな文字は3:1以上です。"},
+  {q:"「赤い欄は必須です」とだけ案内するのが不十分なのは、なぜ？",o:["赤は目立ちすぎるから","色の見分けにくい人には伝わらないから","入力欄が小さくなるから"],a:1,e:"「必須」の文字や記号も添えます。"},
+  {q:"薄いグレー（#999999）の文字と白い背景は、通常の文字の基準を満たしますか。",o:["満たす","満たさない"],a:1,e:"約2.85:1で、4.5:1に届きません。"}
+ ]
+},
+
+/* 著作権 */
+{
+ id:"l7", title:"著作権とライセンス",
+ lead:"見られることと、使ってよいことは別です。",
+ body:`
+ <p class="note">授業の目安です。判断に迷うときは、学内の窓口や公式の解説で確認してください。</p>
+ <p>他人の作品を載せるには、原則として、許可か、認められた決まりが必要です。個人のページでも、第三者が見られる形で公開すれば、「私的使用」の範囲を超えます。例：有名なコーヒー店の写真を、ひだまり珈琲のサイトに無断で載せることはできません。</p>
+ <h3>引用の目安</h3>
+ <ul class="plain">
+  <li>自分の文章が主で、引用が従になっている。</li>
+  <li>引用部分が、自分の文章と区別されている。</li>
+  <li>必要な範囲にとどまっている。</li>
+  <li>出典を示している。</li>
+ </ul>
+ <h3>CCライセンス</h3>
+ <div class="table-wrap"><table>
+  <tr><td><b>BY</b></td><td>作者のクレジットを表示する</td></tr>
+  <tr><td><b>NC</b></td><td>営利目的で使わない</td></tr>
+  <tr><td><b>ND</b></td><td>加工せずそのまま使う</td></tr>
+  <tr><td><b>SA</b></td><td>改変したものも、同じ条件で公開する</td></tr>
+ </table></div>
+ <p>「フリー素材」でも、利用規約を読みます。素材の公開者が他人の権利を侵害している場合は、使えません。</p>`,
+ refs:[["著作権（とほほのWWW入門）","https://www.tohoho-web.com/wwwcopy.htm","引用の条件、私的使用とWebサイトの公開、フリー素材の注意点"]],
+ init(){},
+ quiz:[
+  {q:"好きなアーティストの公式写真を、許可なく自分のページに載せることは？",o:["ネットで見られるので自由","非営利なら必ず許される","原則として許可が必要"],a:2,e:"ネット上の作品にも著作権があります。"},
+  {q:"引用として、適切でないのはどれですか。",o:["出典を示す","引用部分を区別する","引用だけで記事の大半を占める"],a:2,e:"自分の文章が主で、引用が従である必要があります。"},
+  {q:"CCライセンスの「BY」が付いた画像を使うとき必要なのは？",o:["作者のクレジットを表示する","必ず加工する","作者にお金を払う"],a:0,e:"BYは、作者の表示を求める条件です。"}
+ ]
+},
+
+/* 公開前 */
+{
+ id:"l8", title:"公開前の確認",
+ lead:"公開すると、誰でも見られる状態になります。",
+ body:`
+ <ul class="plain">
+  <li>顔写真・学校名・最寄り駅などは、組み合わせると個人が特定されます。</li>
+  <li>住所・電話番号・個人のメールアドレスは載せない。</li>
+  <li>他人の顔や名前は、本人の了解なしに載せない。</li>
+  <li>写真には位置情報が入っていることがあります。公開前に取り除く。</li>
+  <li>連絡先は、お店の住所と電話にして、店主の自宅は載せない。</li>
+ </ul>
+ <div class="try"><span class="tag">チェックリスト</span>
+  <div id="checks"></div>
+  <p class="status" id="chkstat"></p>
+ </div>`,
+ init(root){
+  const items=[
+   "最初の数行で、何のページかわかる",
+   "リンクの文言から、行き先がわかる",
+   "画像にalt（代替テキスト）を付けた",
+   "画像を縮めて、重くしていない",
+   "文字と背景のコントラストが足りている",
+   "他人の素材は、許可・ライセンスを確認し、出典を書いた",
+   "住所・電話番号などを載せていない",
+   "他人の顔や名前を、了解なしに載せていない",
+   "スマホの画面でも確認した",
+   "最終更新日を載せた"
+  ];
+  let saved=[]; try{saved=JSON.parse(localStorage.getItem("wck-checks")||"[]");}catch(e){}
+  const box=root.querySelector("#checks"), st=root.querySelector("#chkstat");
+  box.innerHTML=items.map((t,i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${saved.includes(i)?"checked":""}><span>${t}</span></label>`).join("");
+  const upd=()=>{
+   const on=[...box.querySelectorAll("input")].filter(x=>x.checked).map(x=>+x.dataset.i);
+   try{localStorage.setItem("wck-checks",JSON.stringify(on));}catch(e){}
+   st.textContent=on.length+" / "+items.length+" 項目"+(on.length===items.length?"　確認が完了しました。":"");
+   st.classList.toggle("ok",on.length===items.length);
+  };
+  box.addEventListener("change",upd); upd();
+ },
+ quiz:[
+  {q:"公開するページに載せるのを避けるべきものは？",o:["位置情報を取り除いた風景写真","自宅の住所と電話番号","好きな本の感想"],a:1,e:"個人の特定や、望まない連絡につながります。"},
+  {q:"友達と写った写真を載せたいとき、まずすることは？",o:["そのまま載せる","写っている友達の了解を得る","名前だけ消して載せる"],a:1,e:"名前を消しても、顔で特定されることがあります。"},
+  {q:"最終更新日を載せる利点は？",o:["情報の新しさを、読み手が判断できる","検索で必ず上位になる","表示が速くなる"],a:0,e:"古い情報かどうかが、わかります。"}
+ ]
+}
+];
+
+/* ---------- state ---------- */
+let done=new Set();
+const doneN=()=>LESSONS.filter(l=>done.has(l.id)).length;
+try{JSON.parse(localStorage.getItem("wck-done")||"[]").forEach(x=>done.add(x));}catch(e){}
+const saveDone=()=>{try{localStorage.setItem("wck-done",JSON.stringify([...done]));}catch(e){}};
+const nav=document.getElementById("nav"), main=document.getElementById("main");
+const pcount=document.getElementById("pcount"), pbar=document.getElementById("pbar");
+
+function renderNav(cur){
+ nav.innerHTML=LESSONS.map((L,i)=>`<li><button data-id="${L.id}" class="${done.has(L.id)?"done":""}" ${L.id===cur?'aria-current="true"':""}><span class="num">${i+1}</span><span>${L.title}</span><span class="tick" aria-label="完了">✓</span></button></li>`).join("");
+ nav.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.id)));
+ pcount.textContent=doneN()+" / "+LESSONS.length+" 回";
+ pbar.style.width=(doneN()/LESSONS.length*100)+"%";
+}
+function go(id){ if(location.hash!=="#"+id) location.hash=id; else show(id); }
+
+function mergeLessons(ids,id,title,lead,labels,pick){
+ const parts=ids.map(i=>LESSONS.find(l=>l.id===i));
+ const M={id,title,lead,
+  body:parts.map((p,n)=>`<p class="part">${labels[n]}</p><p>${p.lead}</p>`+p.body).join(""),
+  refs:[].concat(...parts.map(p=>p.refs||[])),
+  init(root){parts.forEach(p=>p.init&&p.init(root));},
+  quiz:pick.map(x=>parts[x[0]].quiz[x[1]])};
+ LESSONS.splice(LESSONS.indexOf(parts[0]),0,M);
+ ids.forEach(i=>LESSONS.splice(LESSONS.findIndex(l=>l.id===i),1));
+}
+mergeLessons(["l16","l17"],"l1617","フロントエンド・バックエンドと言語","Webサイトを「見える側」と「裏側」に分けて、それぞれで使う言語の役割をつかみます。",["① フロントエンドとバックエンド","② Webの言語と技術"],[[0,0],[0,1],[1,0],[1,1]]);
+mergeLessons(["l3","l4","l5"],"l345","文章・画像・音声・動画","ページの素材（文章・画像・音声・動画）の扱い方を、まとめて学びます。",["① 文章","② 画像","③ 音声・動画"],[[0,0],[1,0],[2,0]]);
+const ORDER=["l12","l13","l1gp","l1617","l9wf","l10","l11","l14","l15","l345","l6","l7","l18","l19","l8"];
+mergeLessons(["l9","lwf"],"l9wf","サイトの種類と、設計図","サイトを目的で分け、作る前の設計図（サイトマップ・ワイヤーフレーム）を学びます。",["① サイトの種類と目的","② ワイヤーフレームとサイトマップ"],[[0,0],[0,1],[1,0],[1,1]]);
+mergeLessons(["l1","lgp"],"l1gp","Webのしくみと、公開してみよう","URLと表示のしくみを学び、見本サイトを実際に公開します。",["① Webのしくみ","② GitHub Pagesで公開してみよう"],[[0,0],[0,2],[1,0],[1,1],[1,2]]);
+LESSONS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+let SC={}; try{SC=JSON.parse(localStorage.getItem("wck-score")||"{}");}catch(e){}
+const scSave=()=>{try{localStorage.setItem("wck-score",JSON.stringify(SC));}catch(e){}};
+const scOf=L=>{const a=SC[L.id]||{}; const ok=Object.keys(a).reduce((t,k)=>t+(a[k]?1:0),0); return {ok,ans:ok,total:L.quiz.length};};
+const WSQ={
+ l1gp:[{k:"d",l:"好きなサイトのドメイン名",t:"text",p:"例：www.hidamari-coffee.example"},{k:"p",l:"そのサイトの、あるページのパス",t:"text",p:"例：/shop/beans.html"}],
+ l1617:[{k:"b",l:"通販サイトで注文するとき、バックエンドで動いていそうなことを2つ",t:"area"},{k:"u",l:"Web制作の仕事の募集を1つ探して、求められている言語（URL）",t:"area",p:"URLと、書かれていた言語"}],
+ l345:[{k:"w",l:"読みやすいと感じた文章のサイト（URL）と、その理由",t:"area"},{k:"m",l:"動画のあるページで、字幕や文字起こしがあるか（URL）",t:"area"}],
+ l8:[{k:"c",l:"自分が作りたいサイトで、公開前に確認する項目を3つ",t:"area"}],
+ l12:[{k:"b1",l:"自分がふだん使うブラウザ",t:"text"},{k:"b2",l:"ほかのブラウザを1つ調べて、名前と特徴",t:"area"}],
+ l13:[{k:"u",l:"よく見るサイトを1つ（URL）",t:"text",p:"https://"},{k:"d",l:"静的？ 動的？ その理由",t:"area",p:"例：ログインがあるから動的"}],
+ l18:[{k:"c",l:"AWS・Google Cloud・Azureのどれか1つの料金ページを見て、気づいたこと（URL）",t:"area"}],
+ l19:[{k:"p",l:"最近のフィッシングの注意喚起を1件探して、手口を書く（URL）",t:"area"}],
+ l9wf:[{k:"s",l:"好きなサイトを1つ選び、種類と目的を書く（URL）",t:"area"},{k:"w",l:"好きなサイトのトップページを、ブロックの名前で上から順に書き出す",t:"area",p:"例：ヘッダー → メイン画像 → …"}],
+ l10:[{k:"b",l:"気になったバナーを1つ。良い点（URL）",t:"area",p:"画像は貼らず、URLで示す"}],
+ l11:[{k:"t",l:"ECサイトを1つ開き、「特定商取引法に基づく表記」がどこにあったか（URL）",t:"area"}],
+ l14:[{k:"k",l:"好きな言葉で検索し、上位3件のタイトルと、気づいたこと",t:"area"}],
+ l15:[{k:"a",l:"広告の透明性センターなどで広告を1つ見て、種類と、誰に向けているか",t:"area"}],
+ l6:[{k:"c",l:"好きなサイトの、文字色と背景色。読みやすい？（URL）",t:"area"}],
+ l7:[{k:"f",l:"無料で使える画像のサイトを1つ調べ、利用条件で気づいたこと（URL）",t:"area"}]
+};
+
+const KAIZO={
+ l1gp:{t:"お店の名前を、自分のものにする",mk:"★改造A",fl:"今日の改造：やったことと、公開したURL",
+  s:["index.html を開き、✏で編集する","★改造A の「異世界魔法屋 ルーン堂」を、好きなお店の名前に変える","「Commit changes」で保存し、数分後に公開URLを開き直して、変わったか確かめる"]},
+ l1617:{t:"お知らせを書き換える",mk:"★改造J",fl:"今日の改造：やったことと、確認したURL",
+  s:["★改造J の文章（<p>と</p>の間）を、自分のお店のお知らせに変える","保存して、公開URLで確かめる","書き換えたのは、ブラウザが組み立てて見せる「見える側」の文字です"]},
+ l9wf:{t:"メニューを、設計図に合わせる",mk:"★改造B",fl:"今日の改造：メニューの名前と順番、確認したURL",
+  s:["サイトマップで考えたページ名を、メニューの名前にする","<li>…</li> の1行をコピーして、メニューを1つ増やす（リンク先がなくてもよい。開くと404になります）","お客さんに見つけてほしい順に、並べ替える"]},
+ l10:{t:"バナーを作り変える",mk:"★改造C",fl:"今日の改造：バナーの文言と、確認したURL",
+  s:["バナーの文言と、ボタンの言葉を書き換える","誰に・何を・どうしてほしいかが、一目で分かるか確かめる","色は <style> の中の .banner の background（#のあとの6けた）で変えられる"]},
+ l11:{t:"商品を1つ増やす",mk:"★改造D",fl:"今日の改造：増やした商品と、確認したURL",
+  s:["<div class=\"card\"> から </div> までを、コピーして貼り、商品を1つ増やす","名前・説明・価格を書き換える","本物のお店なら必要になる「特定商取引法に基づく表記」を、どこに置くとよいか考えて、メモする（作らなくてよい）"]},
+ l14:{t:"検索で伝わる言葉にする",mk:"★改造E・F",fl:"今日の改造：title・説明文・見出しの言葉、確認したURL",
+  s:["★改造E の title と description を、お店の内容が伝わる言葉に変える","★改造F の大きな見出しも、何のお店か分かる言葉にする","公開後、ブラウザのタブの名前が変わったか確かめる"]},
+ l15:{t:"広告の言葉と、着いたページを合わせる",mk:"★改造F",fl:"今日の改造：想定した広告の文言と、見出しの変更、確認したURL",
+  s:["お店の広告の例を1つ考える（見出しと説明文）","広告で言った内容が、着いたページの大きな見出しにもあるか確かめる","★改造F の見出しを、広告の言葉に合わせる"]},
+ l345:{t:"絵の説明と、文章を直す",mk:"★改造H・D",fl:"今日の改造：書いた絵の説明と、確認したURL",
+  s:["★改造H の aria-label の中の言葉を、絵を見られない人にも伝わる説明に変える","商品の説明文を、短く言い切る文に直す"]},
+ l6:{t:"色を変えて、読みやすさを確かめる",mk:"★改造G",fl:"今日の改造：変えた色と、読みやすさの確認、URL",
+  s:["★改造G の色を、お店の雰囲気に合う色に変える","文字と背景の組み合わせを、この回で学んだ方法で確かめる","読みにくければ、色を直す"]},
+ l7:{t:"出典と©を書く",mk:"★改造I",fl:"今日の改造：書いた出典・©の内容と、確認したURL",
+  s:["★改造I に、使った素材（絵・文章・フォントなど）の出典を書く。自分で作ったものは「自作」と書く","©の年と名前を、自分のお店のものにする","AIで作った画像を使ったときは、「AI生成（ツール名）」と書く","許可やライセンスを確認していない素材が入っていないか、見直す"]},
+ l18:{t:"公開の設定を、設定画面で確かめる",mk:"",fl:"今日の確認：設定画面で見たことと、公開URL",
+  s:["Settings → Pages を開き、公開されているURLを確認する","「Enforce HTTPS」にチェックが入っているか見る","公開URLが https:// で始まっているか見る（github.io のサイトは、自動でHTTPSで配信されます）"]},
+ l19:{t:"個人情報が載っていないか点検する",mk:"★改造I",fl:"今日の改造：点検して直した点と、確認したURL",
+  s:["公開URLのページを、知らない人になったつもりで上から見る","本名・住所・電話番号・実在のメールアドレスが載っていないか確かめる（連絡先は .example のダミーにする）","公開のリポジトリは、誰でも見られます。ファイルに書いたものは、公開されたと考える"]},
+ l8:{t:"期末課題：サイトを完成させて、最終公開",mk:"★改造C ほか",fl:"今日の改造：完成のために直した点と、最終の公開URL",
+  s:["期末課題のバナー案の文言・色を、★改造C に反映する","これまでの改造（店名・メニュー・商品・色・出典・連絡先）を見直し、足りないところを直す","この回の公開前の確認の項目で、チェックする（スマホの表示も）","最終の公開URLを、期末課題に書いて提出する"]}
+};
+Object.keys(KAIZO).forEach(id=>{(WSQ[id]=WSQ[id]||[]).push({k:"kz",l:KAIZO[id].fl,t:"area",p:"URLも書く（例：https://ユーザー名.github.io）"});});
+const JISHU={
+ l12:"まずは、つくりたいテーマを考えておく（好きなもの、趣味、サークル、架空のお店など）",
+ l13:"載せたいページを、3つ考えておく（紙やメモでよい）",
+ l1gp:"新しいリポジトリをつくり、index.html を1枚置いて、GitHub Pagesで公開する",
+ l1617:"お知らせなど、あとから書き換えたくなる場所を決める",
+ l9wf:"自分のサイトのサイトマップと、トップページのワイヤーフレームを描く（2〜3ページでよい）",
+ l10:"トップに置くバナーを1枚つくる（画像生成AIを使ったら、そのことを書く）",
+ l11:"ものや作品の紹介ページを1つつくる（売らなくてよい）",
+ l14:"title・説明文・見出しを、探す人の言葉で書く",
+ l15:"もし広告を出すなら、どんな言葉にするか考えて、見出しと合わせる",
+ l345:"文章・画像・音声・動画のうち、1つ以上を載せる。絵には説明を付ける",
+ l6:"色を決めて、文字が読みやすいか確かめる",
+ l7:"使った素材の出典と©表記を、ページの下に書く",
+ l18:"公開先の設定で、HTTPSになっているか確かめる",
+ l19:"本名・住所・顔写真などが載っていないか、点検する",
+ l8:"公開前の確認の表を、自分のサイトにも当てはめて、直してから公開する"};
+function renderJishu(L){
+ const art=main.querySelector("article"); if(!art) return; const pg=art.querySelector(".pager"); if(!pg) return;
+ const no=LESSONS.findIndex(x=>x.id===L.id)+1, pub=no>=3;
+ const el=document.createElement("section"); el.className="try"; el.setAttribute("aria-label","自主制作課題");
+ el.innerHTML="<span class='tag'>早く終わった人へ</span><h3 style='margin:4px 0 6px;padding:0;border:0'>自主制作課題：自分のサイトをつくって、公開する</h3>"
+  +"<p style='margin:4px 0'>今回の授業をもとに、<b>自分オリジナルのサイト</b>をつくって、公開します。（やって出すと、成績評価の加点になります。期末課題のルーン堂とは、別のサイトです。）</p>"
+  +"<p style='margin:6px 0 2px'><b>今回やってみること</b></p><ul class='plain'><li>"+JISHU[L.id].replace(/</g,"&lt;")+"</li></ul>"
+  +(pub?"<p style='margin:6px 0 2px'><b>進め方</b></p><ol class='plain'><li>テーマを決める（好きなもの、趣味、サークル、架空のお店など）</li><li>第3回の手順で、新しいリポジトリをつくり、GitHub Pagesで公開する</li><li>毎回、今回の内容を1つずつ足していく</li></ol>":"<p class='note'>公開のしかたは、第3回で学びます。それまでに、テーマを考えておきましょう。</p>")
+  +"<p class='note'>本名・住所・顔写真など、個人情報は載せません。素材は、自作か、使ってよいものにして、出典を書きます。</p>"
+  +"<p class='note'>この課題は、やらなくてもかまいません。やって出すと、成績評価の加点になります。出す場合は、最終回（第15回）の期末課題の欄に、テーマとURLを書きます。この回では、書く欄はありません。</p>";
+ pg.insertAdjacentElement("beforebegin",el);
+}
+function renderKaizo(L){
+ const k=KAIZO[L.id]; if(!k) return; const q=main.querySelector(".quiz"); if(!q) return;
+ const el=document.createElement("section"); el.className="try"; el.setAttribute("aria-label","今日の改造");
+ el.innerHTML="<span class='tag'>今日の改造</span><h3 style='margin:4px 0 6px;padding:0;border:0'>"+k.t+(k.mk?"　<span class='mono' style='font-size:14px'>"+k.mk+"</span>":"")+"</h3><ol class='plain'>"+k.s.map(x=>"<li>"+x.replace(/</g,"&lt;")+"</li>").join("")+"</ol>"
+  +"<details><summary>書き換えて公開し直す手順（2通り）</summary><p style='margin:8px 0 2px'><b>A．VS Codeで書き換えて、アップロードする</b>（おすすめ）</p><ol class='plain'><li>手元の index.html を、VS Codeで開く</li><li>★印の近くを書き換えて、保存する</li><li>index.html をブラウザで開いて、手元で見え方を確かめる</li><li>GitHubの置き場で「Add file」→「Upload files」を選び、書き換えた index.html を入れる（同じ名前のファイルを入れる）</li><li>「Commit changes」で保存し、数分待って、公開URLを開き直す</li></ol><p style='margin:8px 0 2px'><b>B．GitHubの画面で、直接書き換える</b></p><ol class='plain'><li>置き場で index.html を開き、右上の鉛筆（✏）で編集する</li><li>Preview（プレビュー）で、変わったか見る</li><li>「Commit changes」で保存し、数分待って、公開URLを開き直す</li></ol></details>"
+  +"<p class='note'>書いたあとは、公開URLで確かめます。確かめた内容は、下の出席ミニ課題に書きます。</p>";
+ q.insertAdjacentElement("beforebegin",el);
+}
+let WSV={}; try{WSV=JSON.parse(localStorage.getItem("wck-ws")||"{}");}catch(e){}
+const wsSave=()=>{try{localStorage.setItem("wck-ws",JSON.stringify(WSV));}catch(e){}};
+const wsEsc=x=>String(x||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function wsHTML(pre,fs){return fs.map(f=>{const id="ws_"+pre+f.k,req=f.r?" <span class='req'>*</span>":"";
+ if(f.t==="select") return `<label for="${id}">${f.l}${req}</label><select id="${id}" data-k="${pre}${f.k}">${f.o.map(o=>`<option>${o}</option>`).join("")}</select>`;
+ return f.t==="area"?`<label for="${id}">${f.l}${req}</label><textarea id="${id}" data-k="${pre}${f.k}" rows="2" placeholder="${wsEsc(f.p)}"></textarea>`
+  :`<label for="${id}">${f.l}${req}</label><input type="text" id="${id}" data-k="${pre}${f.k}" placeholder="${wsEsc(f.p)}">`;}).join("");}
+function wsBind(box){const grow=e=>{if(e.tagName==="TEXTAREA"){e.style.height="auto";e.style.height=Math.max(e.scrollHeight,48)+"px";}};
+ box.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k; if(WSV[k]!==undefined)e.value=WSV[k]; else if(e.tagName==="SELECT")WSV[k]=e.value; grow(e);
+  e.addEventListener("input",()=>{WSV[k]=e.value;wsSave();grow(e);});
+  e.addEventListener("change",()=>{WSV[k]=e.value;wsSave();});});}
+let WSDL=null; try{ if(window.claude&&claude.use) claude.use("downloads").then(d=>{WSDL=d;document.querySelectorAll(".wsave").forEach(b=>{if(!d)b.style.display="none";});},()=>{}); }catch(e){}
+function pdfFromCanvases(cs){
+ const enc=new TextEncoder(), parts=[], off=[]; let len=0;
+ const push=x=>{const u=typeof x==="string"?enc.encode(x):x;parts.push(u);len+=u.length;};
+ const n=cs.length, N=2+3*n;
+ push("%PDF-1.4\n"); push(new Uint8Array([37,226,227,207,211,10]));
+ const obj=(id,body)=>{off[id]=len;push(id+" 0 obj\n"+body+"\nendobj\n");};
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Kids ["+cs.map((c,i)=>(3+3*i)+" 0 R").join(" ")+"] /Count "+n+" >>");
+ cs.forEach((c,i)=>{
+  const pg=3+3*i, ct=pg+1, im=pg+2;
+  const d=c.toDataURL("image/jpeg",0.92), b=atob(d.split(",")[1]), jpg=new Uint8Array(b.length);
+  for(let k=0;k<b.length;k++)jpg[k]=b.charCodeAt(k);
+  obj(pg,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+ct+" 0 R >>");
+  const cont="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+  obj(ct,"<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream");
+  off[im]=len; push(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n"); push(jpg); push("\nendstream\nendobj\n");
+ });
+ const xr=len; let x="xref\n0 "+(N+1)+"\n0000000000 65535 f \n";
+ for(let i=1;i<=N;i++)x+=String(off[i]).padStart(10,"0")+" 00000 n \n";
+ push(x+"trailer\n<< /Size "+(N+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+ const out=new Uint8Array(len); let o=0; parts.forEach(u=>{out.set(u,o);o+=u.length;}); return out;
+}
+async function textToPDF(text,svg){
+ const W=1240,H=1754,M=110,FONT="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP','Yu Gothic','Meiryo',sans-serif";
+ try{ if(document.fonts&&document.fonts.load) await document.fonts.load("30px 'Zen Kaku Gothic New'"); }catch(e){}
+ let banner=null;
+ if(svg){ try{ banner=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;setTimeout(rej,3000);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);}); }catch(e){} }
+ const pages=[]; let cv,ctx,y;
+ const newPage=()=>{cv=document.createElement("canvas");cv.width=W;cv.height=H;ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);ctx.fillStyle="#111";y=M;pages.push(cv);};
+ newPage(); let bannerDone=!banner;
+ text.split("\n").forEach((line,idx)=>{
+  const head=line.startsWith("【"), sec=line.startsWith("■");
+  const fs=head?40:(sec?32:28), lh=Math.round(fs*1.65);
+  ctx.font=(head||sec?"700 ":"400 ")+fs+"px "+FONT;
+  const rows=[]; let cur="";
+  for(const ch of line){ if(ctx.measureText(cur+ch).width>W-2*M){rows.push(cur);cur=ch;} else cur+=ch; }
+  rows.push(cur);
+  if(sec) y+=Math.round(lh*0.5);
+  rows.forEach(r=>{ if(y+lh>H-M){newPage();ctx.font=(head||sec?"700 ":"400 ")+fs+"px "+FONT;} y+=lh; ctx.fillStyle="#111"; ctx.fillText(r,M,y-Math.round(fs*0.35)); });
+  if(!bannerDone&&line===""&&idx>3){ bannerDone=true; const sc=Math.min(700/banner.width,2), bw=banner.width*sc, bh=banner.height*sc;
+   if(y+bh+40>H-M)newPage(); y+=10; ctx.drawImage(banner,M,y,bw,bh); ctx.strokeStyle="#bbb"; ctx.strokeRect(M,y,bw,bh); y+=bh+30; }
+ });
+ pages.forEach((c,i)=>{const g=c.getContext("2d");g.font="400 22px "+FONT;g.fillStyle="#666";g.textAlign="center";g.fillText((i+1)+" / "+pages.length,W/2,H-50);g.textAlign="left";});
+ return pdfFromCanvases(pages);
+}
+function renderWS(L){main.__wsUpd=null; const fs=WSQ[L.id]; if(!fs) return;
+ const q=main.querySelector(".quiz"); if(!q) return;
+ const no=LESSONS.findIndex(x=>x.id===L.id)+1;
+ const el=document.createElement("section"); el.className="try ws"; el.setAttribute("aria-label","出席ミニ課題");
+ el.innerHTML="<span class='tag'>出席ミニ課題</span><p style='margin:4px 0 0' class='note'>この回の出席として、調べて数行で書き、クイズのあとに提出します。書いた内容は自動で保存されます。</p><p class='wsc' style='font-weight:700;margin:8px 0 0'></p>"
+  +wsHTML("",[{k:"name",l:"氏名",t:"text",r:1},{k:"sid",l:"学籍番号",t:"text",r:1}])
+  +wsHTML(L.id+".",fs.map(f=>Object.assign({},f,{r:1})))
+  +"<div class='btnrow' style='margin-top:12px'><button class='btn wmake'>この回を提出用にまとめる</button><button class='btn ghost wcopy' disabled>コピー</button><button class='btn ghost wsave' disabled>テキストで保存</button><button class='btn ghost wpdf' disabled>PDFで保存</button></div>"
+  +"<p class='status wmsg' role='status'></p><textarea class='wout' readonly rows='8' aria-label='提出用テキスト' style='display:none;font-family:var(--mono);font-size:13px;width:100%'></textarea>"
+  +"<p class='note'>提出は、授業で指定された方法で行います。提出日時は、この端末の時計で入ります。</p>";
+ q.insertAdjacentElement("afterend",el); wsBind(el);
+ const $=c=>el.querySelector(c), out=$(".wout"), msg=$(".wmsg"), cp=$(".wcopy"), sv=$(".wsave"), pf=$(".wpdf");
+ if(window.claude&&claude.use){}else sv.style.display="none";
+ const v=k=>String(WSV[k]||"");
+ const upd=()=>{const r=scOf(L); $(".wsc").textContent="クイズの点数："+r.ok+" / "+r.total+"問"+(r.ok<r.total?"　※まだ正解していない問題："+(r.total-r.ok)+"問":"");};
+ main.__wsUpd=upd; upd();
+ const build=()=>{
+  const miss=[]; if(!v("name").trim())miss.push("氏名"); if(!v("sid").trim())miss.push("学籍番号");
+  const n=new Date(), ts=n.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+" "+n.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+  let t="【Webコンテンツ基礎 出席ミニ課題】\n回：第"+no+"回 "+L.title+"\n氏名："+v("name")+"\n学籍番号："+v("sid")+"\n提出日時："+ts+"\n\n";
+  fs.forEach(f=>{const a=v(L.id+"."+f.k); if(!a.trim())miss.push(f.l); t+=f.l+"：\n"+a+"\n\n";});
+  const sc=scOf(L); if(sc.ans<sc.total)miss.push("クイズ（まだ正解していない問題）");
+  t+="クイズの点数："+sc.ok+" / "+sc.total+"問\n";
+  return {t,miss};};
+ $(".wmake").addEventListener("click",()=>{
+  upd(); const r=build(); out.value=r.t; out.style.display="block"; cp.disabled=false; sv.disabled=false; pf.disabled=false;
+  msg.textContent=r.miss.length?"未入力があります：「"+r.miss.join("」「")+"」":"入力は、そろっています。コピーか保存をして、提出してください。";});
+ cp.addEventListener("click",()=>{
+  const done=()=>{msg.textContent="コピーしました。";}, fb=()=>{out.select();try{document.execCommand("copy");done();}catch(e){msg.textContent="コピーできませんでした。テキストを選んでコピーしてください。";}};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done,fb); else fb();});
+ pf.addEventListener("click",async()=>{
+  if(!WSDL){msg.textContent="ここでは保存できません。「コピー」を使ってください。";return;}
+  const nm=(v("sid")+"_"+v("name")).replace(/[\\/:*?"<>|\s]/g,"");
+  try{msg.textContent="PDFを作っています…";const bytes=await textToPDF(out.value);await WSDL.save({filename:"出席_第"+no+"回_"+(nm.length>1?nm:"提出用")+".pdf",data:bytes});msg.textContent="保存しました。";}
+  catch(e){msg.textContent=(e&&e.code==="declined")?"保存をやめました。":"PDFを作れませんでした。テキストで保存してください。";}});
+ sv.addEventListener("click",async()=>{
+  if(!WSDL){msg.textContent="ここでは保存できません。「コピー」を使ってください。";return;}
+  const nm=(v("sid")+"_"+v("name")).replace(/[\\/:*?"<>|\s]/g,"");
+  try{await WSDL.save({filename:"出席_第"+no+"回_"+(nm.length>1?nm:"提出用")+".txt",data:out.value});msg.textContent="保存しました。";}
+  catch(e){msg.textContent=(e&&e.code==="declined")?"保存をやめました。":"保存できませんでした。「コピー」を使ってください。";}});
+}
+const BN={
+ "ルーンパープル":{bg:"#4b2e83",fg:"#ffffff",bt:"#e0a526",bf:"#2a2238"},
+ "ひだまりブラウン":{bg:"#6b3f12",fg:"#ffffff",bt:"#f4b942",bf:"#3a2306"},
+ "ミルクベージュ":{bg:"#f6ead6",fg:"#4a2c0a",bt:"#8a5a1f",bf:"#ffffff"},
+ "深いグリーン":{bg:"#2f5d50",fg:"#ffffff",bt:"#f4b942",bf:"#3a2306"}};
+const BS={"300×250":[300,250],"728×90":[728,90],"320×50":[320,50]};
+const svEsc=x=>String(x||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function bannerSVG(){
+ const g=k=>String(WSV["fin."+k]||""), sz=BS[g("size")]||BS["300×250"], c=BN[g("color")]||BN["ルーンパープル"];
+ const W=sz[0],H=sz[1], catchT=g("catch")||"キャッチコピー", sub=g("sub"), bt=g("btn")||"見てみる";
+ const T=(x,y,fs,fill,w,anc)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${w||400}" fill="${fill}" text-anchor="${anc||"start"}" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">${svEsc(x===undefined?"":"")}</text>`;
+ const t=(x,y,fs,fill,w,anc,str)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${w||400}" fill="${fill}" text-anchor="${anc||"start"}" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">${svEsc(str)}</text>`;
+ let b=`<rect width="${W}" height="${H}" fill="${c.bg}"/>`;
+ if(W===300){const n=9,ls=[];for(let i=0;i<catchT.length&&ls.length<3;i+=n)ls.push(catchT.slice(i,i+n));
+  ls.forEach((l,i)=>{b+=t(150,66+i*34,26,c.fg,700,"middle",l);});
+  if(sub)b+=t(150,66+ls.length*34+6,13,c.fg,400,"middle",sub.slice(0,24));
+  b+=`<rect x="95" y="190" width="110" height="38" rx="19" fill="${c.bt}"/>`+t(150,214,15,c.bf,700,"middle",bt);}
+ else if(W===728){b+=t(28,sub?42:55,28,c.fg,700,"start",catchT.slice(0,26));
+  if(sub)b+=t(28,70,14,c.fg,400,"start",sub.slice(0,40));
+  b+=`<rect x="548" y="23" width="150" height="44" rx="22" fill="${c.bt}"/>`+t(623,51,16,c.bf,700,"middle",bt);}
+ else{b+=t(12,31,15,c.fg,700,"start",catchT.slice(0,14));
+  b+=`<rect x="228" y="10" width="82" height="30" rx="15" fill="${c.bt}"/>`+t(269,30,12,c.bf,700,"middle",bt);}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${b}</svg>`;}
+function renderFinal(L){ if(L.id!=="l8") return;
+ const anchor=main.querySelector(".ws[aria-label]")||main.querySelector(".quiz"); if(!anchor) return;
+ const fs=[
+  {k:"shop",l:"お店の名前（自分の架空のお店）",t:"text",r:1,p:"例：異世界魔法屋 ルーン堂"},
+  {k:"url",l:"完成したサイトの公開URL",t:"text",r:1,p:"https://ユーザー名.github.io"},
+  {k:"site",l:"サイトで工夫した点を3つ（どの回で学んだことか）",t:"area",r:1,p:"例：色のコントラストを確かめて、文字を濃くした（色の回）"},
+  {k:"kind",l:"バナーの種類",t:"select",o:["新しいバナー案","既存のバナーの改善案"],r:1},
+  {k:"size",l:"サイズ",t:"select",o:Object.keys(BS),r:1},
+  {k:"color",l:"配色",t:"select",o:Object.keys(BN),r:1},
+  {k:"catch",l:"キャッチコピー（短く）",t:"text",r:1,p:"例：新ブレンド、はじめました"},
+  {k:"sub",l:"ひとこと（なくてもよい）",t:"text",p:"例：やさしい苦みの中煎り"},
+  {k:"btn",l:"ボタンの言葉",t:"text",r:1,p:"例：見てみる"},
+  {k:"who",l:"誰に見てほしい？",t:"area",r:1},
+  {k:"act",l:"見た人に、何をしてほしい？",t:"area",r:1},
+  {k:"why",l:"言葉・色・大きさを、そうした理由",t:"area",r:1},
+  {k:"old",l:"改善案のとき：元のバナー（URL）と、直した点",t:"area"},
+  {k:"ref",l:"参考にした実在のバナー・LP（URL）",t:"area",r:1,p:"例）https://…（まねるためではなく、よい点を学ぶために見たもの）"}];
+ const el=document.createElement("section"); el.className="try ws"; el.setAttribute("aria-label","期末課題");
+ el.innerHTML="<span class='tag'>期末課題</span><h3 style='margin:6px 0 4px;border:0;padding:0'>架空サイトのバナー案と、サイトを完成させる</h3>"
+  +"<p style='margin:0 0 4px'><b>最終的に出すものは、2つです。</b></p><ol class='plain'><li><b>公開したサイトのURL</b>：ルーン堂を、自分の架空のお店に変えて、GitHub Pagesで公開したもの</li><li><b>バナー案を1枚</b>：下の欄に、言葉・色・サイズを入れると、プレビューにバナーが出ます。それが「バナー案」（広告バナーの試作）です。このバナーを、サイトにも入れます</li></ol>"
+  +"<p class='note' style='margin:6px 0'>出し方：下の欄を全部書いて、「期末課題を提出用にまとめる」を押し、「PDFで保存（バナー入り）」を押します。URL・工夫した点・バナー・理由が、1つのPDFにまとまります。実在のバナーは、画像を貼らず、URLで示します。AIで作った画像を使うときは、ツール名と指示（プロンプト）を、「そうした理由」の欄に書きます。</p>"
+  +"<ul class='plain'><li><b>バナーの観点：</b>誰に、何を伝えるかが決まっている／言葉が短く伝わる／文字が読みやすい（色の組み合わせ）／参考にしたものを出典で示している</li><li><b>サイトの観点：</b>公開されていて、URLで開ける／各回で学んだことが反映されている／個人情報が載っていない／素材の出典が書かれている／スマホでも見られる</li></ul>"
+  +"<h3 style='margin:14px 0 4px;border:0;padding:0;font-size:16px'>① サイト</h3>"+wsHTML("fin.",fs.slice(0,3))
+  +"<h3 style='margin:16px 0 4px;border:0;padding:0;font-size:16px'>② バナー案（1枚）</h3>"+wsHTML("fin.",fs.slice(3))
+  +"<h3 style='margin:16px 0 4px;border:0;padding:0;font-size:16px'>③ 自主制作課題（加点・やった人だけ書く）</h3><p class='note' style='margin:0 0 4px'>各回の「早く終わった人へ」で、自分のサイトをつくった人が書きます。成績評価の加点になります。</p>"
+  +wsHTML("",[{k:"jishu.theme",l:"自分のサイトのテーマ",t:"text",p:"例）近所のパン屋さんの紹介"},{k:"jishu.url",l:"自分のサイトの公開URL",t:"text",p:"https://…github.io/…"},{k:"jishu.did",l:"つくったこと・工夫したこと",t:"area",p:"例）バナーをつくった。色を3色にした"}])
+  +"<h3 style='margin:14px 0 4px;border:0;padding:0;font-size:15px'>プレビュー</h3><div class='finprev' style='max-width:100%;overflow-x:auto'></div>"
+  +"<div class='btnrow' style='margin-top:12px'><button class='btn fmake'>期末課題を提出用にまとめる</button><button class='btn ghost fcopy' disabled>コピー</button><button class='btn ghost fsave' disabled>テキストで保存</button><button class='btn ghost fpdf' disabled>PDFで保存（バナー入り）</button><button class='btn ghost fimg'>バナーを保存（SVG）</button></div>"
+  +"<p class='status fmsg' role='status'></p><textarea class='fout' readonly rows='10' aria-label='期末課題の提出用テキスト' style='display:none;font-family:var(--mono);font-size:13px;width:100%'></textarea>";
+ anchor.insertAdjacentElement("afterend",el); wsBind(el);
+ const $=c=>el.querySelector(c), prev=$(".finprev"), out=$(".fout"), msg=$(".fmsg"), cp=$(".fcopy"), sv=$(".fsave"), pf=$(".fpdf");
+ const paint=()=>{prev.innerHTML=bannerSVG(); const sv0=prev.firstChild; sv0.style.maxWidth="100%"; sv0.style.height="auto"; sv0.style.border="1px solid var(--line)";};
+ paint(); el.addEventListener("input",paint); el.addEventListener("change",paint);
+ const v=k=>String(WSV[k]||"");
+ const build=()=>{
+  const miss=[]; ["name","sid"].forEach(k=>{if(!v(k).trim())miss.push(k==="name"?"氏名":"学籍番号");});
+  const n=new Date(), ts=n.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+" "+n.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+  let t="【Webコンテンツ基礎 期末課題】\n氏名："+v("name")+"\n学籍番号："+v("sid")+"\n提出日時："+ts+"\n\n";
+  fs.forEach(f=>{const a=v("fin."+f.k); if(f.r&&!a.trim())miss.push(f.l); t+=f.l+"：\n"+a+"\n\n";});
+  const jt=v("jishu.theme").trim(), ju=v("jishu.url").trim(), jd=v("jishu.did").trim();
+  if(jt||ju||jd){t+="【自主制作課題：自分のサイトをつくって、公開する（加点）】\nテーマ："+jt+"\n公開したURL："+ju+"\nつくったこと・工夫したこと：\n"+jd+"\n";}
+  return {t,miss};};
+ $(".fmake").addEventListener("click",()=>{const r=build(); out.value=r.t; out.style.display="block"; cp.disabled=false; sv.disabled=false; pf.disabled=false;
+  msg.textContent=r.miss.length?"未入力があります：「"+r.miss.join("」「")+"」":"入力は、そろっています。コピーや保存をして、提出してください。";});
+ cp.addEventListener("click",()=>{const done=()=>{msg.textContent="コピーしました。";}, fb=()=>{out.select();try{document.execCommand("copy");done();}catch(e){msg.textContent="コピーできませんでした。テキストを選んでコピーしてください。";}};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done,fb); else fb();});
+ const nm=()=>(v("sid")+"_"+v("name")).replace(/[\\/:*?"<>|\s]/g,"");
+ const save=async(name,data)=>{ if(!WSDL){msg.textContent="ここでは保存できません。";return;}
+  try{await WSDL.save({filename:name,data});msg.textContent="保存しました。";}catch(e){msg.textContent=(e&&e.code==="declined")?"保存をやめました。":"保存できませんでした。";}};
+ sv.addEventListener("click",()=>save("期末課題_"+(nm().length>1?nm():"提出用")+".txt",out.value));
+ pf.addEventListener("click",async()=>{ if(!WSDL){msg.textContent="ここでは保存できません。";return;}
+  try{msg.textContent="PDFを作っています…";const bytes=await textToPDF(out.value,bannerSVG());await WSDL.save({filename:"期末課題_"+(nm().length>1?nm():"提出用")+".pdf",data:bytes});msg.textContent="保存しました。";}
+  catch(e){msg.textContent=(e&&e.code==="declined")?"保存をやめました。":"PDFを作れませんでした。テキストで保存してください。";}});
+ $(".fimg").addEventListener("click",()=>save("期末課題バナー_"+(nm().length>1?nm():"提出用")+".svg",bannerSVG()));
+}
+function show(id){
+ const idx=Math.max(0,LESSONS.findIndex(l=>l.id===id)); const L=LESSONS[idx];
+ const prev=LESSONS[idx-1], next=LESSONS[idx+1];
+ main.innerHTML=`<article>
+  ${doneN()===LESSONS.length?`<div class="finish"><h2>全${LESSONS.length}回を終えました</h2><p style="margin:0">各回の出席ミニ課題の提出も、忘れずに確認してください。</p></div>`:""}
+  <p class="kicker">第${idx+1}回 / ${LESSONS.length}</p>
+  <h2>${L.title}</h2>
+  <p class="lead">${L.lead}</p>
+  <div id="body">${L.body}</div>
+  <section class="quiz" aria-label="確認クイズ"><h3>確認クイズ</h3><div id="qs"></div><p class="status" id="qstat"></p></section>
+  ${L.refs?`<section class="refs" aria-label="出典"><h3>出典</h3><ul>${L.refs.map(r=>`<li><a href="${r[1]}" target="_blank" rel="noopener noreferrer">${r[0]}</a>（${r[2]}）</li>`).join("")}</ul></section>`:""}
+  <div class="pager">
+   <button class="btn ghost" id="pv" ${prev?"":"disabled"}>← ${prev?prev.title:""}</button>
+   <button class="btn" id="nx" ${next?"":"disabled"}>${next?next.title:""} →</button>
+  </div>
+ </article>`;
+ renderNav(L.id);
+ if(L.init) L.init(main);
+ renderKaizo(L);
+ renderWS(L);
+ renderFinal(L);
+ renderJishu(L);
+ renderQuiz(L);
+ if(prev) main.querySelector("#pv").addEventListener("click",()=>go(prev.id));
+ if(next) main.querySelector("#nx").addEventListener("click",()=>go(next.id));
+ window.scrollTo(0,0);
+}
+
+function renderQuiz(L){
+ const qs=main.querySelector("#qs"), stat=main.querySelector("#qstat"); const right=new Set();
+ const refresh=()=>{
+  if(right.size===L.quiz.length){
+   stat.textContent="全問正解です。この回は完了です。"; stat.className="status ok";
+   if(!done.has(L.id)){done.add(L.id);saveDone();renderNav(L.id);
+    if(doneN()===LESSONS.length&&!main.querySelector(".finish")) show(L.id);}
+  } else if(done.has(L.id)){ stat.textContent="この回は完了済みです。"; stat.className="status ok"; }
+  else { stat.textContent=right.size+" / "+L.quiz.length+" 問正解"; stat.className="status"; }
+ };
+ qs.innerHTML=L.quiz.map((q,i)=>`<div class="q" data-i="${i}"><p class="qt">問${i+1}．${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div><p class="fb" hidden></p></div>`).join("");
+ qs.querySelectorAll(".q").forEach(box=>{
+  const q=L.quiz[+box.dataset.i], fb=box.querySelector(".fb");
+  box.querySelectorAll(".opt").forEach(btn=>btn.addEventListener("click",()=>{
+   const j=+btn.dataset.j;
+   {const sc=SC[L.id]=SC[L.id]||{}, qi=+box.dataset.i; if(j===q.a){sc[qi]=1;scSave();}else if(sc[qi]===undefined){sc[qi]=0;scSave();}}
+   box.querySelectorAll(".opt").forEach(x=>x.classList.remove("wrong","right"));
+   fb.hidden=false;
+   if(j===q.a){btn.classList.add("right");fb.className="fb ok";fb.textContent="正解です。"+q.e;right.add(+box.dataset.i);box.querySelectorAll(".opt").forEach(x=>x.disabled=true);}
+   else{btn.classList.add("wrong");fb.className="fb ng";fb.textContent="もう一度考えてみましょう。";}
+   refresh();
+   if(main.__wsUpd)main.__wsUpd();
+  }));
+ });
+ refresh();
+}
+
+document.getElementById("sub").textContent="大学1年生向け・全"+LESSONS.length+"回";
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||LESSONS[0].id);
+</script>
+</body>
+</html>
