@@ -583,6 +583,13 @@ const LESSONS=[
   <li>承認する前に確かめる責任は、使う人にあります。</li>
   <li>自動検査は、問題の一部しか見つけられません。残りは、自分で確かめます。</li>
  </ul>`+SS(["gh", "cc", "axe"])+`
+ <h3>「自分で説明できない部分」とは</h3>
+ <p>AIが書いたコードのうち、<b>その行が何をしているのか、自分の言葉で言えない所</b>のことです。たとえば、<code>flex-wrap</code> という見慣れない言葉が出てきたとき、「何のための行か」を言えなければ、説明できない部分です。</p>
+ <ol class="plain">
+  <li>AIに、「この行は何をしているの？」と聞く。</li>
+  <li>返ってきた説明を、そのまま信じない。MDN などの、別の資料でも調べて、合っているか確かめる。</li>
+  <li>それでも分からないときは、先生や友だちに聞く。分からないまま提出しない。</li>
+ </ol>
  <h3>「バイブコーディング」</h3>
  <p>AIにまかせてコードを書かせる作り方を指す言葉です。Andrej Karpathy が、2025年2月に使い始めました。この授業では、確かめる側のやり方をとります。</p>`+SS(["wil"])+``,
  refs:[["Simon Willison: Not all AI-assisted programming is vibe coding","https://simonwillison.net/2025/Mar/19/vibe-coding/","言葉の由来（2025年2月6日の記事）"],["GitHub Docs: Copilot のベストプラクティス","https://docs.github.com/en/copilot/using-github-copilot/best-practices-for-using-github-copilot","提案コードの理解と検証"],["Claude Code セキュリティ","https://code.claude.com/docs/en/security","承認前の確認は利用者の責任"],["axe-core（GitHub）","https://github.com/dequelabs/axe-core","自動検出の範囲と、人の確認が必要な項目"]],
@@ -619,7 +626,17 @@ const LESSONS=[
  <h3>色だけで伝えない</h3>
  <p>Apple、Android、Meta は、どれも、色だけで情報を伝えず、形・記号・文字を併用するよう述べています。</p>`+SS(["apple", "andp", "metaa"])+`
  <h3>ブラウザで確かめる</h3>
- <p>Chrome の検証ツールは、低コントラストの文字を見つけ、代わりの色を提案できます。Lighthouse の Accessibility の結果でも、文字の比率を確認できます。使い方は、第5回で説明します。</p>`+SS(["dev"])+``,
+ <p>Chrome の検証ツールは、低コントラストの文字を見つけ、代わりの色を提案できます。Lighthouse の Accessibility の結果でも、文字の比率を確認できます。使い方は、第5回で説明します。</p>`+SS(["dev"])+`
+ <h3>配布サイトで、直す所のやり方</h3>
+ <ol class="plain">
+  <li><b>色の場所：</b>色は <code>css/style.css</code> に書いてあります。<code>color:#b8b8b8</code> は文字の色、<code>background:#fff</code> は背景の色です。<code>#</code> のあとの6けたが、色の番号です。</li>
+  <li><b>文字の色を決める：</b>背景が白（<code>#ffffff</code>）なら、<code>#333333</code> や <code>#212121</code> のような、濃い色にします。</li>
+  <li><b>比率を調べる：</b>上の「自分で試す」に、文字の色と背景の色を入れると、比率が出ます。4.5:1 以上になるまで、色を濃くします。</li>
+  <li><b>背景の色を探す：</b>題名（<code>.top h1</code>）のように、背景の色が、別の場所に書かれていることがあります。配布サイトでは、<code>.top</code> に <code>background</code> があります。その色と比べて調べます。</li>
+  <li><b>全部を同じ色にしない：</b>文字の色を、すべて同じ色（たとえば <code>#333333</code>）にそろえると、背景も同じ色の場所で、文字が消えます。「送信」のボタンは、背景（<code>background</code>）と文字（<code>color</code>）を、別の色にします。例：背景 <code>#333333</code>、文字 <code>#ffffff</code>。</li>
+  <li><b>色だけで区別している所：</b>リンクの色を本文と近くするときは、下線（<code>text-decoration:underline</code>）を付けます。エラー文は、文字の前に「×」を付けます。色以外の手がかりを足します。</li>
+  <li><b>保存して確かめる：</b>css を保存して、ブラウザを再読み込みします。直す前と後の画像を撮ります。</li>
+ </ol>`,
  refs:[["W3C: 1.4.3 最低限のコントラスト","https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html","比率の基準と、計算式"],["W3C: 1.4.11 非テキストのコントラスト","https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html","ボタンの枠などの基準"],["Apple HIG: Accessibility","https://developer.apple.com/design/human-interface-guidelines/accessibility","色だけで伝えない"],["Android Developers: アクセシビリティの原則","https://developer.android.com/guide/topics/ui/accessibility/principles","色以外の手がかり"],["Chrome DevTools: アクセシビリティ機能","https://developer.chrome.com/docs/devtools/accessibility/reference","低コントラストの検出"]],
  init(root){I(3)(root);},
  quiz:[Q("文字と背景の差が小さいと、どうなりますか。",["読みにくくなる","読みやすくなる","変わらない"],0,"差が小さいほど、読みにくくなります。"),
@@ -675,6 +692,16 @@ const LESSONS=[
   <li><b>Show accessibility tree</b> をオンにすると、支援技術から見たページの構造が見られる。</li>
  </ol>
  <p class="note">axe は、ページの問題を探すライブラリです。この教材では、使い方の手順は扱いません（手順を確認できていないため）。</p>`+SS(['lhov','dev'])+``+SS(["lh", "axe"])+`
+ <h3>入力欄にラベルを付けるやり方</h3>
+ <p>ラベルは、<code>label</code> 要素で書きます。入力欄（<code>input</code>）に <code>id</code> を付け、ラベルの <code>for</code> に、同じ名前を書くと、2つが結びつきます。</p>
+ <pre><code>&lt;label for="name"&gt;お名前&lt;/label&gt;
+&lt;input type="text" id="name"&gt;</code></pre>
+ <ol class="plain">
+  <li>register.html を開き、<code>&lt;input&gt;</code> を探します。入力欄は、3つあります。</li>
+  <li>それぞれの <code>input</code> に、別々の <code>id</code> を付けます（例：name、mail、party）。</li>
+  <li>各 <code>input</code> の前に、<code>label</code> を書きます。<code>for</code> の名前は、その <code>input</code> の <code>id</code> と、同じにします。</li>
+ </ol>
+ <p class="note">Lighthouse の結果は、英語で出ます。翻訳ツールやAIで、日本語にして読んでかまいません。ただし、直し方は、そのまま信じず、第1回のとおり、確かめます。課題で選ぶ不合格の項目は、Accessibility のものから選びます。</p>
  <p class="note">基準：エラーの場所と内容を文字で伝える（3.3.1）。入力欄にラベルか説明（3.3.2）。押す部分は 24×24 CSS px 以上（2.5.8）。</p>`+SS(["f331", "f332", "t258"])+``,
  refs:[["W3C: 3.3.1 エラーの特定","https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html","エラーの伝え方"],["W3C: 3.3.2 ラベルまたは説明","https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html","ラベルの必要"],["W3C: 2.5.8 ターゲットのサイズ（最小）","https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html","24×24 CSS px"],["Lighthouse のスコア","https://developer.chrome.com/docs/lighthouse/accessibility/scoring","合格か不合格のみ"],["axe-core（GitHub）","https://github.com/dequelabs/axe-core","自動検出と incomplete"]],
  init(root){I(5)(root);},
@@ -699,7 +726,16 @@ const LESSONS=[
   <li><b>全ページをそろえる：</b>メニューは、全ページ（6ページ）で、同じ内容にします。1ページだけ直さないようにします。</li>
   <li><b>ボタンの大きさ（フィッツ）：</b>「送信」のボタンは、幅46px、高さ18px（css/style.css）です。ポインターで押す部分は、24×24 CSS pixels 以上が目安です（WCAG 2.5.8）。高さが足りません。</li>
   <li><b>メニューの項目：</b>メニューの項目も、押す部分が小さいです。同じ目安で見直します。</li>
- </ul>`+SS(["hk", "ft", "t258"])+``,
+ </ul>
+ <h3>メニューを減らすやり方</h3>
+ <ol class="plain">
+  <li>index.html を VS Code で開き、<code>class="nav"</code> と書かれた行を探します。メニューは、その中にあります。</li>
+  <li>メニュー1つは、<code>&lt;div onclick="location.href='quests.html'"&gt;クエスト&lt;/div&gt;</code> のように、<code>&lt;div</code> から <code>&lt;/div&gt;</code> までの、ひとかたまりです。</li>
+  <li>残さないメニュー（例：討伐、採集、護衛、報酬）の、<code>&lt;div</code> から <code>&lt;/div&gt;</code> までを、まるごと消します。</li>
+  <li>同じ作業を、news・quests・about・register・sitemap の各ページでも行い、6ページとも同じメニューにします。</li>
+ </ol>
+ <h3>「送信」ボタンを大きくするやり方</h3>
+ <p>css/style.css の <code>.btn</code> に、<code>width:46px;height:18px;line-height:18px</code> と書かれています。<code>width</code> は幅、<code>height</code> は高さ、<code>line-height</code> は文字を縦の真ん中に置く高さです。24×24 以上にするには、たとえば、<code>width:80px;height:32px;line-height:32px</code> に書き換えます。<code>height</code> と <code>line-height</code> は、同じ数にします。</p>`+SS(["hk", "ft", "t258"])+``,
  refs:[["Laws of UX: ヤコブの法則","https://lawsofux.com/jakobs-law/","定義"],["Laws of UX: ヒックの法則","https://lawsofux.com/hicks-law/","定義"],["Laws of UX: フィッツの法則","https://lawsofux.com/fittss-law/","定義"],["Apple HIG: Accessibility","https://developer.apple.com/design/human-interface-guidelines/accessibility","コントロールのサイズ"],["Android Developers: アクセシビリティ","https://developer.android.com/guide/topics/ui/accessibility/apps","48dp"]],
  init(root){I(6)(root);},
  quiz:[Q("ヒックの法則では、選択肢が増えると、どうなりますか。",["決めるのに、時間がかかる","決めるのが、速くなる","変わらない"],0,"選択肢が増えるほど、決める時間が長くなります。"),
@@ -778,7 +814,18 @@ const LESSONS=[
   <li><b>viewport：</b>各ページの head に、viewport の meta 要素を書きます（上の「viewport がないと」を参照）。</li>
   <li><b>固定の幅：</b>css/style.css の body は、幅が1000pxに固定されています。画面の幅に合わせて変わる書き方にします。</li>
   <li><b>横に並んだ部分：</b>メニューや「本日の依頼」は横に並んでいます。幅が狭いときに収まるように、メディアクエリで切り替えます。</li>
- </ul>`+SS(["vp", "mdnr"])+`
+ </ul>
+ <h3>直し方の例（コードの意味つき）</h3>
+ <div class="table-wrap"><table>
+  <tr><th>直す所</th><th>書き方の例</th><th>意味</th></tr>
+  <tr><td>viewport</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td><td>各ページの <code>&lt;head&gt;</code> と <code>&lt;/head&gt;</code> の間（<code>&lt;meta charset="UTF-8"&gt;</code> の次の行）に、1行書く。<b>6ページすべて</b>に書く。</td></tr>
+  <tr><td>固定の幅</td><td><code>body{max-width:1000px}</code>（<code>width:1000px</code> を置き換える）</td><td><code>max-width</code> は、これより広くならない、という意味。画面が狭いときは、画面の幅に合わせて縮む。</td></tr>
+  <tr><td>横並びの折り返し</td><td><code>.nav{display:flex;flex-wrap:wrap}</code></td><td><code>flex-wrap:wrap</code> は、入りきらないときに、次の行へ折り返す、という意味。<code>.row</code> にも同じように書く。</td></tr>
+  <tr><td>画像のはみ出し</td><td><code>.photo{max-width:100%;height:auto}</code></td><td>画像が、画面の幅より大きくならないようにする。</td></tr>
+  <tr><td>表のはみ出し</td><td><code>table{width:100%}</code></td><td><code>width:700px</code> を、画面の幅に合わせる書き方に変える。</td></tr>
+  <tr><td>狭いときだけ変える</td><td><code>@media (max-width:600px){ .row{display:block} }</code></td><td>画面の幅が600px以下のときだけ、<code>{ }</code> の中の書き方を使う。</td></tr>
+ </table></div>
+ <p class="note">CSSがエラーになったら、<code>{</code> と <code>}</code> が、同じ数でペアになっているか、各行の終わりに <code>;</code> があるかを確かめます。VS Code では、書き間違えた所から下の色が変わることがあります。</p>`+SS(["vp", "mdnr"])+`
  <h3>ライトモードとダークモード</h3>
  <p>OS の設定に合わせて、色を切り替えられます（prefers-color-scheme）。単純に色を反転させず、両方でコントラストを確かめます。このサイトも、設定に合わせて切り替わります。</p>`+SS(["pcs", "mcol"])+``,
  refs:[["A List Apart: Responsive Web Design","https://alistapart.com/article/responsive-web-design/","レスポンシブの提唱"],["MDN: レスポンシブデザイン","https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design","3つの要素と相対単位"],["MDN: viewport meta 要素","https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Viewport_meta_element","viewport の指定"],["Android Developers: Adapt layouts","https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout","画面サイズへの適応"],["Meta Horizon OS: カラー","https://developers.meta.com/horizon/design/styles_color/","ライトとダークの両対応"]],
@@ -813,6 +860,20 @@ const LESSONS=[
  body:`
  <p>ここまで少しずつ直してきた配布サイト「異世界ギルド」を、仕上げます。第9回で決めた、使う人のことも、思い出します。</p>
  <h3>自己チェック</h3>`+D(14)+`
+ <h3>自己チェックの言葉</h3>
+ <div class="table-wrap"><table>
+  <tr><th>言葉</th><th>確かめること</th></tr>
+  <tr><td>選択肢の数</td><td>メニューやボタンが、多すぎないか（第6回・ヒックの法則）</td></tr>
+  <tr><td>まとまり</td><td>関係のあるものが近くにあり、枠などで、まとまって見えるか（第7回）</td></tr>
+  <tr><td>ヒューリスティクス</td><td>10の目安で、問題を探したか（第8回）</td></tr>
+  <tr><td>viewport</td><td>各ページの head に、viewport の meta 要素を書いたか（第10回）</td></tr>
+  <tr><td>狭い画面</td><td>幅375px（Mobile M）で見て、文字が読め、横にはみ出さないか（第10回）</td></tr>
+  <tr><td>ライトとダーク</td><td>OSの設定を切り替えて、どちらでも文字が読めるか（第10回）</td></tr>
+  <tr><td>閃光</td><td>1秒に3回より多く、ちかちか点滅する所がないか。配布サイトの「★今日だけ！★」は点滅しています。</td></tr>
+  <tr><td>一時停止</td><td>動く・点滅する内容が5秒より長く続くとき、止められるか</td></tr>
+  <tr><td>動きを減らす設定</td><td>OSで「動きを減らす」を選んだ人に、動きを出さないか（CSSの <code>prefers-reduced-motion</code>）</td></tr>
+  <tr><td>AIの記録</td><td>AIを使った部分に、指示と、確かめた結果の記録があるか（第13回）</td></tr>
+ </table></div>
  <h3>提出するもの</h3>
  <ul class="plain">
   <li>直す前と後の画像。</li>
